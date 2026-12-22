@@ -1,5 +1,5 @@
 //! Path privacy for exports: the home directory as `~` and anonymised user
-//! names (roadmap, section 13).
+//! names (`SPEC.md`, section Export).
 //!
 //! Works on every string of the serialised report, so paths inside message
 //! texts and parameters are covered as well as path fields.

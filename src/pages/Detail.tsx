@@ -12,7 +12,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-/** Detail view (roadmap section 12.3). */
+/** Detail view (SPEC.md, Detail view). */
 export function Detail({ finding, findings, onSelect }: Props) {
   const { t, tm } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);

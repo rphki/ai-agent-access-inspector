@@ -44,7 +44,7 @@ These documented ground rules govern the translation into findings:
 Consequences for the scanner:
 
 - Configured paths and rules → findings with status `Configured`.
-- Shell without sandbox → one summarising `Potential` finding "effectively user rights" (roadmap 4.4).
+- Shell without sandbox → one summarising `Potential` finding "effectively user rights" ([SPEC.md](../SPEC.md#potential-access)).
 - Shell with sandbox → `Potential` findings for the areas the sandbox allows; reading stays computer-wide.
 - Every MCP server with a local process → its own finding with subject `McpServer`.
 

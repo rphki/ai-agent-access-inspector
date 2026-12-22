@@ -12,7 +12,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-/** Results view (roadmap section 12.2). */
+/** Results view (SPEC.md, Results). */
 export function Results({ findings, selectedId, onSelect }: Props) {
   const { t } = useI18n();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);

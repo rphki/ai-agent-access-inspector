@@ -26,7 +26,7 @@ CLI archives, built in the job `build`:
 
 Each CLI archive contains the binary, `LICENSE`, `README.md` and `CHANGELOG.md`.
 
-Builds are **not signed** yet (roadmap, section 17.4). The macOS app is signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper; Windows builds carry no signature. The README explains how users open them (*Open Anyway* on macOS, *Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute. Real signing (Apple Developer ID with notarisation, a Windows code signing certificate, both as GitHub secrets) is planned for `1.0.0`.
+Builds are **not signed** yet (roadmap, section 4). The macOS app is signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper; Windows builds carry no signature. The README explains how users open them (*Open Anyway* on macOS, *Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute. Real signing (Apple Developer ID with notarisation, a Windows code signing certificate, both as GitHub secrets) is planned for `1.0.0`.
 
 Versions `0.x` are published as pre-releases.
 

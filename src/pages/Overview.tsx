@@ -11,7 +11,7 @@ interface Props {
   onScan: () => void;
 }
 
-/** Main view (roadmap section 12.1). */
+/** Main view (SPEC.md, Overview). */
 export function Overview({ scan, running, onScan }: Props) {
   const { t, tm, language } = useI18n();
   const { report } = scan;

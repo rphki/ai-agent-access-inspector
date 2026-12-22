@@ -10,11 +10,14 @@ Prerequisites, the first build, the test setup and CI are described in [docs/onb
 
 Further reading:
 
-- [docs/architecture.md](docs/architecture.md): crates, scan flow, scan context, path analysis
+- [SPEC.md](SPEC.md): what the application does today
+- [ARCHITECTURE.md](ARCHITECTURE.md): code map, scan flow, scan context, path analysis
+- [AGENTS.md](AGENTS.md): working rules, also for coding agents
+- [change-specs/](change-specs/README.md): how changes are specified
 - [docs/findings-model.md](docs/findings-model.md): data model and JSON format
 - [docs/adding-a-scanner.md](docs/adding-a-scanner.md): step-by-step guide for a new agent scanner
 - [docs/privacy.md](docs/privacy.md): what is read, redaction, export anonymisation
-- [docs/roadmap.md](docs/roadmap.md): planning and status
+- [docs/roadmap.md](docs/roadmap.md): goals, decisions and status
 
 ## Before you open a pull request
 
@@ -59,7 +62,7 @@ Add sandbox findings for Linux fixtures
 - Document the new keys in docs/claude-code-scanner.md
 ```
 
-When a feature or phase is done, update `CHANGELOG.md` (section `Unreleased`) and, if applicable, the status in `docs/roadmap.md`.
+Update the documents that your change affects; the table in [AGENTS.md](AGENTS.md#task-lifecycle) lists them. Anything users notice goes into `CHANGELOG.md`, section `Unreleased`.
 
 ## Security issues
 

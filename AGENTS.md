@@ -1,6 +1,44 @@
-# AGENTS.md
+# Guide for coding agents
 
-Guidance for all coding agents (Claude Code, Codex, Cursor and others) in this repository. Read [CLAUDE.md](CLAUDE.md) as well: it holds the project overview, layout, commands and rules, and they apply to every agent.
+The only instruction file for all coding agents (Claude Code, Codex, Cursor and others) and people working in this repository.
+
+AI Agent Access Inspector: a local, cross-platform tool that shows which folders local AI agents can access according to their configuration. Read-only, no network, no telemetry.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) is imported at the end, so Claude Code always has the code map in context; other agents read it first. Read the other files when the table says so, instead of scanning the code:
+
+| File | What it contains | Read it when |
+|---|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | code map, scan flow, scan context, path analysis, commands, export | always |
+| [SPEC.md](SPEC.md) | what the application does today: terms, GUI, CLI, export, limitations | you change or add behaviour, or need to know how something should work |
+| [change-specs/](change-specs/README.md) | one spec per change or fix, naming rules, template | you start or implement a change |
+| [docs/roadmap.md](docs/roadmap.md) | goals, decisions, versions, open items, status | you plan, or finish a feature |
+| [docs/claude-code-scanner.md](docs/claude-code-scanner.md), [docs/codex-scanner.md](docs/codex-scanner.md) | files and keys each scanner reads and how they become findings | you work on that scanner |
+| [docs/adding-a-scanner.md](docs/adding-a-scanner.md) | step-by-step guide | you add a scanner |
+| [docs/findings-model.md](docs/findings-model.md) | data model and JSON format | you touch the model, the export or `src/types/report.ts` |
+| [docs/privacy.md](docs/privacy.md), [docs/threat-model.md](docs/threat-model.md), [docs/security-checks.md](docs/security-checks.md) | what is read, redaction, threats, record of the security checks | you change what is read, shown, opened or exported |
+| [docs/onboarding.md](docs/onboarding.md) | build setup, tests, CI | you need setup, or change the build or CI |
+| [docs/release-process.md](docs/release-process.md) | how a release is made | a release is requested |
+
+## Task lifecycle
+
+- **Discussion, inspection and review are read-only.** For a plan or proposal, change nothing and wait. Respect pauses and "only locally".
+- **Start a change** from the freshly fetched `main` on a new branch, never on `main` itself. Write the change spec first if one is needed (see [change-specs/README.md](change-specs/README.md)).
+- **Do only what was requested:** no extra features, frameworks, abstractions or infrastructure. Ask before taking on more.
+- **Finish** with the local checks, the updated documents (see below), a commit, a push and a pull request against `main`. Report what ran, what did not and what is unverified.
+- **Never merge, tag or publish** without being asked. Check that a pull request is still open before pushing to its branch; if it was merged, continue on a new branch.
+- Preserve edits you did not make. Never stash, discard, force-push or include them silently.
+- **Progress lives in files:** note open points in the change spec or in `docs/roadmap.md`, so that work can continue in a fresh session.
+
+After a change, keep the documents current:
+
+| Changed | Update |
+|---|---|
+| behaviour | `SPEC.md`: the current state only, as briefly as possible, no history |
+| structure (module, command, data flow) | `ARCHITECTURE.md` |
+| what a scanner reads or evaluates | its specification and `docs/privacy.md` |
+| build, tests, CI | `docs/onboarding.md` |
+| anything users notice | `CHANGELOG.md`, section `Unreleased` |
+| feature or version done | status in `docs/roadmap.md` |
 
 <!-- Shared standard for the maintainer's Tauri and Rust projects. Keep this section identical in all of them. -->
 ## Checks and security
@@ -30,3 +68,43 @@ Combine the rows that apply. If in doubt, run everything.
 | `.github/workflows/` | check the YAML syntax; report that the workflow itself has not run |
 
 Platform-specific code (`#[cfg(...)]`) additionally needs Clippy for the other targets, see [docs/onboarding.md](docs/onboarding.md), section 5. Commands and details of the workflows are in sections 5 and 6 there.
+
+## Commands
+
+```bash
+cargo fmt --all
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo run -p inspector-cli -- scan --agent demo     # CLI with example data
+pnpm typecheck && pnpm lint && pnpm test
+pnpm tauri dev                                      # GUI
+pnpm dev:demo                                       # GUI in the browser with example data
+```
+
+If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install missing tools only after asking.
+
+## Rules
+
+- **Never modify agent configuration.** The tool only reads.
+- **Scanners access the system only through `ScanContext`**, never `std::env` or the real home directory directly. Paths are target paths of the scanned system (`analysis::path::TargetPath`, never `std::path` logic, which follows the host); files are read via `context.host_path(...)`.
+- **Scanners never fail as a whole.** Problems become `Diagnostic`s.
+- **Privacy:** read only the keys a scanner needs; never output secrets (MCP `env`, `headers`, tokens). When inspecting the maintainer's local configuration for research, look at structure and key names only, not values.
+- **Undocumented sources** are marked `heuristic` and get at most medium confidence.
+- **Texts:** user-facing texts in `inspector-core` are never plain strings but `Message`s with a key from the English catalog (`model/message.rs`). Only the GUI is translated (German, English), the CLI is English only. After changing the catalog, regenerate `src/locales/en.json` with `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to `src/locales/de.json`.
+- **Fixtures** contain invented paths and values only. `fixtures/*/*/expected.json` are reviewed expectations: after an intended scanner change, regenerate with `UPDATE_EXPECT=1 cargo test -p inspector-core --test claude_code_fixtures` (or `--test codex_fixtures`) and review the diff before committing.
+- **Dependencies in `inspector-core`** are added sparingly.
+- **Security check:** a change to what is read, shown, opened or exported needs a security check, recorded in [docs/security-checks.md](docs/security-checks.md).
+
+## Language and commits
+
+- **English** for everything written into the repository: documentation, code, comments, CLI output, commit messages, pull requests, issues. Conversation with the maintainer may be in German.
+- Commit messages: imperative English subject line (≤ 72 characters), blank line, bullet list of changes.
+- Commits use the repository-local GitHub noreply address; do not change the git identity.
+
+## Working style
+
+- **Fast inner loop:** `cargo check`, then targeted tests (`cargo test -p <crate> --test <name>` or a name filter). Run the checks that match the change once at the end of a step, before a commit.
+- **Be economical:** don't repeat checks that already passed without a reason; fix problems in a targeted way instead of rewriting; keep command output short (`-q`, `| tail`) and don't load large files or logs into context.
+- **Claude models:** Sonnet with medium effort for routine implementation; Opus or higher effort for architecture decisions and hard problems (chosen per session in the app).
+
+@ARCHITECTURE.md
