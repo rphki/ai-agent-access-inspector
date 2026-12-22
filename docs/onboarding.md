@@ -82,7 +82,7 @@ Current external dependencies: `serde` and `serde_json` (core), `clap` and `serd
 - **bans:** duplicate versions of a crate produce a warning, wildcard version requirements an error,
 - **sources:** crates may only come from crates.io.
 
-Run it whenever you add or update a dependency. CI runs it on every push and weekly (see 6.2).
+Run it whenever you add or update a dependency. CI runs it on Dependabot updates, weekly and before every release (see 6.1).
 
 ### 3.5 Lints and formatting
 
@@ -158,14 +158,14 @@ Things worth knowing:
 
 ## 5. Checks before every commit
 
-These are exactly the checks CI runs:
+Pull requests are not checked by CI (except those from Dependabot), so these checks have to pass locally. [AGENTS.md](../AGENTS.md) lists which of them a change needs; this is the full set:
 
 ```bash
 cargo fmt --all
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo deny check          # when dependencies changed
-pnpm typecheck && pnpm lint && pnpm test
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
 pnpm audit                # when frontend dependencies changed
 ```
 
@@ -183,7 +183,7 @@ cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-gnu -
 cargo clippy --workspace --all-targets --locked --target x86_64-unknown-linux-gnu -- -D warnings
 ```
 
-This only *checks* the code for the other platform; it does not run the tests there. Running tests on all platforms is what CI is for. The GUI crate cannot be cross-checked from macOS (its build script needs the target's resource compiler or system libraries); add `--exclude inspector-gui` and rely on CI for it.
+This only *checks* the code for the other platform; it does not run the tests there. For that, start CI by hand (see 6.1). The GUI crate cannot be cross-checked from macOS (its build script needs the target's resource compiler or system libraries); add `--exclude inspector-gui` and use a manual CI run for it.
 
 ## 6. Continuous integration
 
@@ -191,26 +191,43 @@ This only *checks* the code for the other platform; it does not run the tests th
 
 CI is a single file: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It runs on **GitHub Actions**, i.e. on virtual machines provided by GitHub. Nothing runs on your machine.
 
-It starts on every push to `main`, on every pull request and once a week (Monday 06:00 UTC). Pushes and pull requests that only change Markdown files or `docs/` are skipped (`paths-ignore`). A full run can also be started by hand under *Actions → CI → Run workflow* (`workflow_dispatch`). The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. GitHub uses the workflow file from the pushed commit, so a change to the CI configuration is tested by the same push.
+Pull requests, pushes and merges start **no** CI; the local checks from section 5 apply (rules: [AGENTS.md](../AGENTS.md)). A run starts in these cases:
+
+| Trigger | What runs |
+|---|---|
+| Pull request from Dependabot | all checks, on Ubuntu only |
+| Weekly (Monday 06:00 UTC) | the two dependency audits |
+| By hand | all checks, on the selected systems |
+| Release (`release.yml`) | all checks on all systems, before anything is built |
+
+Start a run by hand under *Actions → CI → Run workflow*, or in the terminal. All systems are selected by default:
+
+```bash
+gh workflow run ci.yml --ref <branch>
+gh workflow run ci.yml --ref <branch> -f macos=false    # Windows and Linux only
+```
+
+The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. Other pull requests that touch the same files show the jobs as "skipped"; no virtual machine starts for them. Independently of `ci.yml`, GitHub runs its CodeQL security scan on every pull request; it is configured in the repository settings and required for a merge.
 
 ### 6.2 What runs where
 
-A run consists of **jobs**. Each job gets a fresh virtual machine (a *runner*), and all jobs start in parallel:
+A run consists of **jobs**. Each job gets a fresh virtual machine (a *runner*), and all jobs start in parallel. A full run:
 
 ```text
-git push
+manual run or release
    │
    ▼
 GitHub Actions
    ├── Format                        → Ubuntu runner
    ├── Dependencies (cargo deny)     → Ubuntu runner
+   ├── Dependencies (pnpm audit)     → Ubuntu runner
    ├── Clippy and tests (macos)      → macOS runner (Apple Silicon)
    ├── Clippy and tests (ubuntu)     → Ubuntu runner
    ├── Clippy and tests (windows)    → Windows runner
    └── Frontend                      → Ubuntu runner
 ```
 
-The three "Clippy and tests" jobs come from one definition with a **matrix** over `macos-latest`, `windows-latest` and `ubuntu-latest`. `fail-fast: false` lets all three finish even if one fails, so you always see which platforms pass.
+The three "Clippy and tests" jobs come from one definition with a **matrix** over `macos-latest`, `windows-latest` and `ubuntu-latest`. The systems that are not selected are left out. `fail-fast: false` lets the others finish even if one fails, so you always see which platforms pass.
 
 Steps of a "Clippy and tests" job:
 
@@ -221,18 +238,18 @@ Steps of a "Clippy and tests" job:
 5. **Clippy** with `-D warnings` and `--locked` (see 3.3 and 3.5).
 6. **Tests** with `--locked`.
 
-The format check and the dependency audit (`EmbarkStudios/cargo-deny-action`, see 3.4) run only once, on Ubuntu, because their results do not depend on the platform. So does the **Frontend** job: `pnpm install --frozen-lockfile`, type check, ESLint, Vitest, production build and `pnpm audit`.
+The format check and the dependency audits (`EmbarkStudios/cargo-deny-action`, see 3.4, and `pnpm audit`) run only once, on Ubuntu, because their results do not depend on the platform. So does the **Frontend** job: `pnpm install --frozen-lockfile`, type check, ESLint, Vitest and production build.
 
 Further settings in the workflow:
 
-- **`concurrency`** with `cancel-in-progress`: if you push twice in a row, the older run on the same branch is cancelled.
+- **`concurrency`** with `cancel-in-progress`: if you push to a pull request twice in a row, the older run is cancelled. Other runs are not cancelled.
 - **`permissions: contents: read`**: the workflow can only read the repository. It cannot push, create releases or comment, and it uses no secrets.
 
 Releases are built by a separate workflow, [`release.yml`](../.github/workflows/release.yml), triggered by a `v*` tag; see [release-process.md](release-process.md).
 
 Runners for public repositories are free of charge.
 
-**Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml)) is not part of CI but a GitHub service: once a week it checks Cargo and npm dependencies and GitHub Actions for new versions and opens one grouped pull request per ecosystem. These pull requests go through CI like any other.
+**Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml)) is not part of CI but a GitHub service: once a week it checks Cargo and npm dependencies and GitHub Actions for new versions and opens one grouped pull request per ecosystem. These pull requests are checked on Ubuntu (see 6.1).
 
 ### 6.3 Why three operating systems
 
@@ -261,10 +278,10 @@ The same source code compiles and behaves differently per platform:
 |---|---|---|
 | Format job fails | code not formatted | `cargo fmt --all`, commit |
 | Clippy fails on one platform only | platform-specific code (see 6.3) | reproduce with `--target` (section 5), fix, push |
-| Dependencies job fails | new advisory, disallowed license or source | read the report; update the crate (`cargo update -p <crate>`) or replace it |
+| Dependencies (cargo deny) job fails | new advisory, disallowed license or source | read the report; update the crate (`cargo update -p <crate>`) or replace it |
 | "the lock file needs to be updated" | `Cargo.lock` does not match `Cargo.toml` | `cargo build`, commit `Cargo.lock` |
 | `gui_catalog_is_in_sync` fails | core catalog changed without regenerating the GUI file | `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog`, add the German text |
-| Frontend job: `pnpm audit` fails | new advisory in an npm package | update the package; for a transitive dev dependency, an `overrides` entry in `pnpm-workspace.yaml` |
+| Dependencies (pnpm audit) job fails | new advisory in an npm package | update the package; for a transitive dev dependency, an `overrides` entry in `pnpm-workspace.yaml` |
 | Test fails on Windows only | path separators, letter case, `C:\` paths | test with Windows paths in the target path type; check `#[cfg]` usage |
 
 ## 7. Where to go next

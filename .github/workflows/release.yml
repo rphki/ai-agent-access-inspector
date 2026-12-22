@@ -1,9 +1,9 @@
 name: Release
 
-# A tag `vX.Y.Z` builds the CLI and the GUI for all platforms and publishes
-# a GitHub release. Running the workflow manually only builds the archives
-# and installers (no release), which is useful to check the build before
-# tagging.
+# The full checks on all platforms (ci.yml) run first; nothing is built or
+# published unless they pass. A tag `vX.Y.Z` then builds the CLI and the GUI
+# for all platforms and publishes a GitHub release. Running the workflow manually only checks and builds the
+# archives and installers (no release), which is useful before tagging.
 on:
   push:
     tags: ["v*"]
@@ -19,8 +19,17 @@ env:
   BINARY: ai-agent-access-inspector
 
 jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/ci.yml
+    with:
+      linux: true
+      macos: true
+      windows: true
+
   build:
     name: Build (${{ matrix.target }})
+    needs: verify
     strategy:
       fail-fast: false
       matrix:
@@ -43,9 +52,6 @@ jobs:
       - name: Install musl tools
         if: contains(matrix.target, 'musl')
         run: sudo apt-get update && sudo apt-get install -y musl-tools
-      # The GUI is tested in its own job, which has the system packages.
-      - name: Test
-        run: cargo test --workspace --exclude inspector-gui --locked
       - name: Build
         run: cargo build --release --locked -p inspector-cli --target ${{ matrix.target }}
       - name: Package
@@ -72,6 +78,7 @@ jobs:
 
   gui:
     name: GUI (${{ matrix.target }})
+    needs: verify
     strategy:
       fail-fast: false
       matrix:
@@ -110,10 +117,6 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - name: Test
-        run: |
-          pnpm test
-          cargo test -p inspector-gui --locked
       # Unsigned: macOS is signed ad hoc (tauri.conf.json), Windows not at
       # all. See docs/release-process.md.
       - name: Build

@@ -4,6 +4,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- CI: pull requests and pushes no longer start checks on GitHub, except Dependabot pull requests, which are checked on Ubuntu; audits run weekly, and the platforms can be selected in a manual run
+- Releases are only built after the full checks (format, Clippy, tests, frontend, audits) have passed on macOS, Windows and Linux
+- New `AGENTS.md` with the rules on checks and security for all coding agents
+
 ## [0.6.0] - 2026-11-03
 
 ### Added
