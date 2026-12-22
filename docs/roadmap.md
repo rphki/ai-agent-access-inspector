@@ -98,6 +98,7 @@ ai-agent-access-inspector/
 │   └── ISSUE_TEMPLATE/
 ├── Cargo.toml                     # workspace
 ├── deny.toml                      # cargo deny configuration
+├── AGENTS.md                      # checks and security rules for all agents
 ├── CLAUDE.md                      # guidance for Claude Code
 ├── crates/
 │   ├── inspector-core/            # no Tauri dependency
@@ -482,7 +483,7 @@ The repository contains `docs/privacy.md` and `SECURITY.md`.
 
 Security work happens on three levels:
 
-1. **Automated dependency audit** (from phase 3.5): `cargo deny` checks known vulnerabilities (RustSec), licenses and crate sources in every CI run and weekly; Dependabot proposes updates for Cargo dependencies and GitHub Actions.
+1. **Automated dependency audit** (from phase 3.5): `cargo deny` checks known vulnerabilities (RustSec), licenses and crate sources on every dependency change, weekly and before every release; Dependabot proposes updates for Cargo dependencies and GitHub Actions.
 2. **Security check per phase** (from phase 4): each phase lists what to check; a phase is only accepted when its check is done.
 3. **Full security review** before the first public release (phase 7): threat model, review of all security-relevant code, release pipeline and signing.
 
@@ -541,7 +542,14 @@ Before the first stable release:
 
 ## 16. Continuous integration
 
-On every pull request `ci.yml` runs:
+Ordinary pull requests, pushes and merges start no CI; the local checks apply (decided 2026-12-22, see `AGENTS.md`). `ci.yml` runs
+
+- on pull requests that change dependencies, the toolchain or workflows (Ubuntu only),
+- weekly (audits only), so that newly published advisories are noticed without a code change,
+- on demand, with selectable operating systems,
+- before every release, on all three systems (called by `release.yml`).
+
+The checks:
 
 - Rust format check
 - Clippy
@@ -552,9 +560,7 @@ On every pull request `ci.yml` runs:
 - production build
 - dependency and security audit: `cargo deny` (from phase 3.5), `pnpm audit` (from phase 5)
 
-CI additionally runs weekly, so that newly published advisories are noticed without a code change.
-
-Operating system matrix:
+Operating system matrix of a full run:
 
 ```yaml
 matrix:
@@ -564,7 +570,7 @@ matrix:
     - ubuntu-latest
 ```
 
-Rust tests and builds run on all three systems. Frontend tests need not run three times.
+In a full run, Clippy and the Rust tests run on all three systems. Frontend tests need not run three times.
 
 ## 17. GitHub Releases
 
@@ -587,17 +593,18 @@ From `v0.4.0` (see [release-process.md](release-process.md); Windows ARM64 is no
 
 ### 17.3 Workflow (`release.yml`)
 
+The full checks of `ci.yml` run first; the build only starts when they pass.
+
 1. check out the repository
 2. install Rust
 3. install Node.js and pnpm (once the GUI exists)
 4. install platform-specific dependencies
-5. run tests
-6. build the CLI or Tauri application
-7. create installers
-8. create checksums
-9. create the GitHub release
-10. upload artifacts
-11. generate release notes from the changelog or Git history
+5. build the CLI or Tauri application
+6. create installers
+7. create checksums
+8. create the GitHub release
+9. upload artifacts
+10. generate release notes from the changelog or Git history
 
 ### 17.4 Signing
 
@@ -779,6 +786,8 @@ These features are only considered once the plain, traceable configuration scann
 ## 22. Open items
 
 - `rust-version` in `Cargo.toml` was raised to `1.88` in phase 5, because the lower value kept `cargo update` from picking security fixes (see [security checks](security-checks.md)). It is still not verified in CI. Decide whether to drop the field or verify it with a CI job.
+
+- Shared check and security standard for the maintainer's Tauri and Rust projects (`AGENTS.md`, *Checks and security*): implemented here first. Open: the platform selection and the checks before a release have not run on GitHub yet, check them at the next release; then the same standard in PhotoWrench.
 
 ## 23. Status
 

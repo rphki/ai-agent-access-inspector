@@ -48,7 +48,7 @@ Not in scope:
 
 ## How the project handles security
 
-- Dependencies are checked for known vulnerabilities, licenses and sources with `cargo deny` on every CI run and weekly; Dependabot proposes updates.
+- Dependencies are checked for known vulnerabilities, licenses and sources with `cargo deny` on every dependency change, weekly and before every release; Dependabot proposes updates.
 - Each development phase includes a security check ([`docs/security-checks.md`](docs/security-checks.md)); a full security review took place before the first public GUI release.
 - The threat model is in [`docs/threat-model.md`](docs/threat-model.md); privacy properties in [`docs/privacy.md`](docs/privacy.md).
 - GitHub Actions are pinned to commit SHAs; the release workflow uses no secrets besides its own token.

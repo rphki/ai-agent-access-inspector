@@ -32,11 +32,11 @@ Versions `0.x` are published as pre-releases.
 
 ## 2. Making a release
 
-1. Make sure `main` is green in CI.
+1. Make sure `main` contains everything for the release. Ordinary merges start no CI; the release workflow itself runs the full checks. To find problems early, start them by hand: `gh workflow run ci.yml`.
 2. Set the version in the root `Cargo.toml` (`[workspace.package] version`) **and** in `package.json`, then run `cargo build` so `Cargo.lock` is updated. The GUI takes its version from `Cargo.toml`; the workflow fails if `package.json` differs.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]` section above it. The release notes are taken from this section.
 4. Commit these changes ("Release vX.Y.Z") and push.
-5. Recommended: run the workflow manually (*Actions → Release → Run workflow*, or `gh workflow run release.yml`). This builds all archives and installers without publishing anything; they are attached to the workflow run. Install at least the installer for your own system from there.
+5. Recommended: run the workflow manually (*Actions → Release → Run workflow*, or `gh workflow run release.yml`). This runs the full checks and builds all archives and installers without publishing anything; they are attached to the workflow run. Install at least the installer for your own system from there.
 6. Tag and push:
 
    ```bash
@@ -46,8 +46,8 @@ Versions `0.x` are published as pre-releases.
 
 The workflow then
 
-1. builds and tests the CLI and the GUI on macOS, Linux and Windows,
-2. packages the archives and installers,
+1. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
+2. builds the CLI and the GUI on all three systems and packages the archives and installers,
 3. checks that the tag matches the version in `Cargo.toml` and `package.json` and that `CHANGELOG.md` has a section for it (otherwise it fails before publishing),
 4. creates `SHA256SUMS`,
 5. creates the GitHub release with all files, the checksums and the changelog section as notes.
@@ -69,5 +69,5 @@ The build jobs only read the repository. Only the final publish job has `content
 
 ## 5. If something goes wrong
 
-- **Build fails:** fix on `main`, delete the tag locally and on GitHub (`git tag -d vX.Y.Z`, `git push origin :refs/tags/vX.Y.Z`), tag again.
+- **Checks or build fail:** fix on `main`, delete the tag locally and on GitHub (`git tag -d vX.Y.Z`, `git push origin :refs/tags/vX.Y.Z`), tag again.
 - **Release published with a problem:** do not replace artifacts of a published release; publish a new patch version instead.

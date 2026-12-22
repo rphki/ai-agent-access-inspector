@@ -18,7 +18,7 @@ Further reading:
 
 ## Before you open a pull request
 
-All of these checks must pass. CI runs them on macOS, Windows and Linux.
+All of these checks must pass on your machine. CI does not run them automatically for ordinary pull requests; the maintainer starts it for other platforms when needed. Which checks a small change needs is listed in [AGENTS.md](AGENTS.md).
 
 ```bash
 cargo fmt --all

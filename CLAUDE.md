@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in this repository.
+Guidance for Claude Code when working in this repository. Rules on checks, CI and security that apply to all agents are in `AGENTS.md`:
+
+@AGENTS.md
 
 ## Language
 
@@ -41,7 +43,7 @@ pnpm typecheck && pnpm lint && pnpm test
 pnpm tauri dev
 ```
 
-The Cargo checks and the frontend checks must pass before a commit. CI runs them on macOS, Windows and Linux. Platform-specific code (`#[cfg(...)]`) should also be checked with `--target x86_64-pc-windows-gnu` and `--target x86_64-unknown-linux-gnu` and `--exclude inspector-gui` (see `docs/onboarding.md`, section 5).
+Before a commit, the checks that match the change must pass (`AGENTS.md`, *Local checks by change*). Platform-specific code (`#[cfg(...)]`) should also be checked with `--target x86_64-pc-windows-gnu` and `--target x86_64-unknown-linux-gnu` and `--exclude inspector-gui` (see `docs/onboarding.md`, section 5).
 
 ## Rules
 
@@ -59,8 +61,8 @@ The Cargo checks and the frontend checks must pass before a commit. CI runs them
 ## Working style
 
 - **Local first.** Build and test on the maintainer's Mac. If `cargo` is not on `PATH` in the shell, run `. "$HOME/.cargo/env"` first. Install missing tools only after asking.
-- **Fast inner loop:** `cargo check`, then targeted tests (`cargo test -p <crate> --test <name>` or a name filter). Run the full checks from *Commands* once at the end of a step, before a commit. Cross-target clippy only when `#[cfg]` code changed.
-- **CI is the final gate**, not part of the inner loop: do not wait for CI after every push. Full cross-platform builds run in the release workflow (tag or manual).
+- **Fast inner loop:** `cargo check`, then targeted tests (`cargo test -p <crate> --test <name>` or a name filter). Run the checks that match the change (`AGENTS.md`) once at the end of a step, before a commit. Cross-target clippy only when `#[cfg]` code changed.
+- **CI is not part of the inner loop:** ordinary pull requests start none. The full checks and builds on all platforms run in the release workflow (tag or manual).
 - **No over-implementation:** do only the requested roadmap step; no unrequested features, frameworks, abstractions or infrastructure. Ask before taking on extra tasks.
 - **Be economical:** don't repeat checks that already passed without a reason; fix problems in a targeted way instead of rewriting; keep command output short (`-q`, `| tail`) and don't load large files or logs into context.
 - **Progress lives in files:** after each step, update status and open points in `docs/roadmap.md`, so work can continue in a fresh session.

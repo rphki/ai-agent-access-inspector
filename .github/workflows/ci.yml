@@ -1,25 +1,61 @@
 name: CI
 
+# Ordinary pull requests, pushes and merges start nothing here: the local
+# checks apply (AGENTS.md). The full run on all platforms is mandatory before
+# a release, release.yml calls this workflow for it.
 on:
-  push:
-    branches: [main]
-    # Documentation-only changes do not need the full platform matrix.
-    paths-ignore: ["**.md", "docs/**"]
+  # Dependency, toolchain and workflow changes (including Dependabot): all
+  # checks, but on Ubuntu only.
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
-  # Manual full run, e.g. before tagging a release.
-  workflow_dispatch:
-  # Weekly run, so that newly published advisories are noticed without a
-  # code change (Mondays, 06:00 UTC).
+    paths:
+      - "**/Cargo.toml"
+      - Cargo.lock
+      - deny.toml
+      - rust-toolchain.toml
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - ".github/workflows/**"
+  # Weekly, audits only, so that newly published advisories are noticed
+  # without a code change (Mondays, 06:00 UTC).
   schedule:
     - cron: "0 6 * * 1"
+  # On demand; untick the systems that are not needed.
+  workflow_dispatch:
+    inputs:
+      linux:
+        description: Linux
+        type: boolean
+        default: true
+      macos:
+        description: macOS
+        type: boolean
+        default: true
+      windows:
+        description: Windows
+        type: boolean
+        default: true
+  # Called by release.yml, always with all systems.
+  workflow_call:
+    inputs:
+      linux:
+        type: boolean
+        default: true
+      macos:
+        type: boolean
+        default: true
+      windows:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # In a release run `github.workflow` is "Release", so a CI run on the same
+  # ref does not interfere with it.
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -27,6 +63,7 @@ env:
 jobs:
   fmt:
     name: Format
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,15 +83,28 @@ jobs:
         with:
           command: check
 
+  npm-audit:
+    name: Dependencies (pnpm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm audit
+
   test:
     name: Clippy and tests (${{ matrix.os }})
+    if: github.event_name == 'pull_request' || inputs.linux || inputs.macos || inputs.windows
     strategy:
       fail-fast: false
       matrix:
         os:
-          - macos-latest
-          - windows-latest
-          - ubuntu-latest
+          - ${{ inputs.macos && 'macos-latest' || 'none' }}
+          - ${{ inputs.windows && 'windows-latest' || 'none' }}
+          - ${{ (inputs.linux || github.event_name == 'pull_request') && 'ubuntu-latest' || 'none' }}
+        exclude:
+          - os: none
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,6 +122,7 @@ jobs:
 
   frontend:
     name: Frontend
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,4 +138,3 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm audit
