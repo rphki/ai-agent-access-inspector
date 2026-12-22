@@ -21,7 +21,7 @@ Further reading:
 
 ## Before you open a pull request
 
-All of these checks must pass on your machine. CI does not run them automatically for pull requests; the maintainer starts it for other platforms when needed. Which checks a small change needs is listed in [AGENTS.md](AGENTS.md).
+All of these checks must pass on your machine. CI does not run them automatically for pull requests; the maintainer starts it for other platforms when needed. `pnpm check:changes` runs the ones your change needs (see [AGENTS.md](AGENTS.md#local-checks-by-change)); `pnpm install` also activates Git hooks that run them before a commit and a push. The full set:
 
 ```bash
 cargo fmt --all

@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Releases are only built after the full checks (format, Clippy, tests, frontend, audits) have passed on macOS, Windows and Linux
 - `AGENTS.md` is the only instruction file for coding agents and replaces `CLAUDE.md`
 - Documentation: new `SPEC.md` (what the application does today) and `change-specs/`, `ARCHITECTURE.md` moved to the root and updated, roadmap shortened
+- Development: `pnpm check:changes` runs the local checks that match a change; Git hooks and a Claude Code hook call it
 
 ## [0.6.0] - 2026-11-03
 

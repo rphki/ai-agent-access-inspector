@@ -158,7 +158,16 @@ Things worth knowing:
 
 ## 5. Checks before every commit
 
-Pull requests are not checked by CI (except those from Dependabot), so these checks have to pass locally. [AGENTS.md](../AGENTS.md) lists which of them a change needs; this is the full set:
+Pull requests are not checked by CI (except those from Dependabot), so these checks have to pass locally. [AGENTS.md](../AGENTS.md#local-checks-by-change) lists which of them a change needs, and a script selects and runs them:
+
+```bash
+pnpm check:changes        # checks that match the branch and the working tree
+pnpm check:all            # everything
+```
+
+`pnpm install` sets `core.hooksPath` to `.githooks/`. From then on, the fast checks run before a commit and all matching ones before a push. A passed check is not repeated until one of its files or tools changes. `cargo-deny` and Ruby (for the YAML syntax) are optional; without them the script reports the check as `unavailable`.
+
+The single commands:
 
 ```bash
 cargo fmt --all

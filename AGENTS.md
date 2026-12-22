@@ -1,6 +1,6 @@
 # Guide for coding agents
 
-The only instruction file for all coding agents (Claude Code, Codex, Cursor and others) and people working in this repository.
+The only instruction file for all coding agents (Claude Code, Codex, Cursor and others) and people working in this repository. The short files in `.claude/rules/` only remind Claude Code of steps for certain files.
 
 AI Agent Access Inspector: a local, cross-platform tool that shows which folders local AI agents can access according to their configuration. Read-only, no network, no telemetry.
 
@@ -53,19 +53,24 @@ After a change, keep the documents current:
 
 ## Local checks by change
 
-Combine the rows that apply. If in doubt, run everything.
+`pnpm check:changes` selects and runs the checks for the current branch; `pnpm check:all` runs everything. Git hooks run the fast ones before a commit and all matching ones before a push, and Claude Code runs them at the end of a turn. Never skip the hooks with `--no-verify` without being asked. Unchanged checks are not repeated. Report checks the script lists as `unavailable`.
+
+The selection, defined in `scripts/local-checks.mjs` (keep both in step):
 
 | Change | Checks |
 |---|---|
 | Only Markdown or `docs/` | none |
 | `src/` | `pnpm typecheck && pnpm lint && pnpm test`, `pnpm build` |
 | `src/locales/` | the `src/` checks and `cargo test -p inspector-core gui_catalog` |
-| `crates/`, `src-tauri/`, `fixtures/` | `cargo fmt --all --check`, Clippy, `cargo test --workspace --locked` |
+| `crates/`, `src-tauri/` | `cargo fmt --all --check`, Clippy, `cargo test --workspace --locked` |
+| `fixtures/` | the Rust and the `src/` checks (frontend tests import `expected.json` files) |
 | Core message catalog (`model/message.rs`) | the Rust and the `src/` checks |
 | `Cargo.toml`, `Cargo.lock`, `deny.toml` | the Rust checks and `cargo deny check` |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, frontend tool configuration | the `src/` checks and `pnpm audit` |
+| `.github/` | YAML syntax; report that the workflow itself has not run |
+| `scripts/`, `.githooks/` | `node --test scripts/local-checks.test.mjs` |
+| `LICENSE`, `NOTICE`, `.gitignore`, `.claude/*.json` | none |
 | `rust-toolchain.toml`, anything not listed | everything |
-| `.github/workflows/` | check the YAML syntax; report that the workflow itself has not run |
 
 Platform-specific code (`#[cfg(...)]`) additionally needs Clippy for the other targets, see [docs/onboarding.md](docs/onboarding.md), section 5. Commands and details of the workflows are in sections 5 and 6 there.
 
@@ -77,6 +82,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo run -p inspector-cli -- scan --agent demo     # CLI with example data
 pnpm typecheck && pnpm lint && pnpm test
+pnpm check:changes                                  # checks that match the change
 pnpm tauri dev                                      # GUI
 pnpm dev:demo                                       # GUI in the browser with example data
 ```

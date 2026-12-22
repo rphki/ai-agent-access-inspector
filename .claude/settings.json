@@ -9,6 +9,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node scripts/local-checks.mjs stop",
+            "timeout": 600
+          }
+        ]
+      }
     ]
   }
 }
