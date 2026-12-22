@@ -207,7 +207,9 @@ gh workflow run ci.yml --ref <branch>
 gh workflow run ci.yml --ref <branch> -f macos=false    # Windows and Linux only
 ```
 
-The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. Other pull requests that touch the same files show the jobs as "skipped"; no virtual machine starts for them. Independently of `ci.yml`, GitHub runs its CodeQL security scan on every pull request; it is configured in the repository settings and required for a merge.
+The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. Other pull requests that touch the same files show the jobs as "skipped"; no virtual machine starts for them.
+
+The **CodeQL** security scan is a separate workflow, [`codeql.yml`](../.github/workflows/codeql.yml): weekly (Monday 06:30 UTC), before a release and by hand (`gh workflow run codeql.yml`). It does not run on pull requests, because the Rust analysis takes several minutes. A finding does not fail the run; look under *Security → Code scanning* on GitHub.
 
 ### 6.2 What runs where
 
