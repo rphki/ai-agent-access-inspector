@@ -1,7 +1,7 @@
 import { useI18n } from "../i18n";
 import type { ReportState } from "../report";
 
-/** Presentations for the scan states of roadmap section 12.4. */
+/** Banners for the scan states (SPEC.md, Overview). */
 export function StateBanner({ state }: { state: ReportState }) {
   const { t } = useI18n();
   const messages: { tone: "info" | "warning" | "error"; text: string }[] = [];

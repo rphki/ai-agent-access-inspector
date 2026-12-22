@@ -1,6 +1,6 @@
 # Onboarding: building, testing and CI
 
-This guide is for anyone who checks out the repository and wants to understand how it is built, tested and checked. For what the tool does and why, start with the [README](../README.md) and the [roadmap](roadmap.md); for how the code is structured, see [architecture](architecture.md).
+This guide is for anyone who checks out the repository and wants to understand how it is built, tested and checked. For what the tool does and why, start with the [README](../README.md) and the [roadmap](roadmap.md); for how the code is structured, see [architecture](../ARCHITECTURE.md).
 
 ## 1. Prerequisites
 
@@ -154,7 +154,7 @@ Things worth knowing:
   Git cannot store `.git` directories or symlinks portably, so cases that need them are unit tests with temporary directories.
 - **Temporary directories.** Tests that need real files create a uniquely named directory in the system temp directory (`test_support::TempDir`) and delete it afterwards.
 - **Platform-specific tests.** Some tests only exist on some systems, e.g. symlink tests are marked `#[cfg(unix)]` because creating symlinks on Windows needs special privileges. Code used only by such tests can trigger "unused" warnings on the other systems (see 6.3).
-- **Cross-platform logic is tested everywhere.** Windows path handling, for example, is tested on Linux and macOS too, because the code uses its own target path type instead of the host's path rules (see [architecture](architecture.md), section 5).
+- **Cross-platform logic is tested everywhere.** Windows path handling, for example, is tested on Linux and macOS too, because the code uses its own target path type instead of the host's path rules (see [architecture](../ARCHITECTURE.md), section 5).
 
 ## 5. Checks before every commit
 
@@ -290,11 +290,13 @@ The same source code compiles and behaves differently per platform:
 
 | Document | Content |
 |---|---|
-| [roadmap.md](roadmap.md) | goals, decisions, phases and status |
-| [architecture.md](architecture.md) | crates, scan flow, scan context, path analysis, CLI |
+| [SPEC.md](../SPEC.md) | what the application does today |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | code map, scan flow, scan context, path analysis |
+| [roadmap.md](roadmap.md) | goals, decisions, versions and status |
+| [change-specs/](../change-specs/README.md) | how changes are specified |
 | [findings-model.md](findings-model.md) | data model and JSON format |
 | [release-process.md](release-process.md) | how releases are built and published |
 | [claude-code-scanner.md](claude-code-scanner.md) | specification of the Claude Code scanner |
 | [adding-a-scanner.md](adding-a-scanner.md) | step-by-step guide for a scanner for a new agent |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | setup, checks and rules for pull requests |
-| [`CLAUDE.md`](../CLAUDE.md) | working rules (language, privacy, commits), also used by Claude Code |
+| [`AGENTS.md`](../AGENTS.md) | working rules for people and coding agents |

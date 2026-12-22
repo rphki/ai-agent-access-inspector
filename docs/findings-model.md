@@ -41,7 +41,7 @@ A finding is a path or rule that grants, restricts or suggests file access for a
 | `target` | path or rule, see 3.1 |
 | `effect` | `allow`, `ask`, `deny` or `notApplicable`: not from a rule (e.g. an observed project path) or an exception inside a deny rule (e.g. a `!` negation) |
 | `access` | `read`, `write`, `execute`, `readWrite`, `unknown` |
-| `status` | `configured`, `observed`, `potential`, `blocked`, `unknown` (meaning see roadmap 4.1) |
+| `status` | `configured`, `observed`, `potential`, `blocked`, `unknown` (meaning see [SPEC.md](../SPEC.md#terms)) |
 | `scope` | `managed`, `user`, `project`, `projectLocal`, `session`, `runtime`, `operatingSystem` |
 | `source` | origin, see 3.2 |
 | `additionalSources` | further sources with the same content, merged by deduplication (same structure as `source`) |

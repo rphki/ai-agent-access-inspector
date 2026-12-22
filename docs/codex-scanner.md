@@ -76,7 +76,7 @@ The project root is the nearest directory with `.git` (`project_root_markers` ca
 
 ### 3.3 Other managed sources
 
-- **macOS MDM:** preference domain `com.openai.codex`, keys `config_toml_base64` and `requirements_toml_base64`. Like Claude Code, only **detected** (file under `/Library/Managed Preferences/`), not evaluated (roadmap, section 21).
+- **macOS MDM:** preference domain `com.openai.codex`, keys `config_toml_base64` and `requirements_toml_base64`. Like Claude Code, only **detected** (file under `/Library/Managed Preferences/`), not evaluated.
 - **Cloud-managed configuration and requirements** for the signed-in workspace: not visible locally.
 - **Windows policies:** not documented.
 
@@ -159,7 +159,7 @@ Other requirement keys (network, rules, hooks, web search, remote sandbox config
 
 ### 4.7 Plugins
 
-`[plugins."<name>@<marketplace>"].enabled` and `plugins._default.enabled`. Plugin-bundled MCP servers and skills are not evaluated (roadmap, section 21).
+`[plugins."<name>@<marketplace>"].enabled` and `plugins._default.enabled`. Plugin-bundled MCP servers and skills are not evaluated (roadmap, section 2).
 
 ## 5. Precedence and merging
 

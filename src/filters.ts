@@ -1,4 +1,4 @@
-// Filtering of the results list (roadmap section 12.2).
+// Filtering of the results list (SPEC.md, Results).
 import type { Finding } from "./types/report";
 
 export const FILTER_FIELDS = ["agent", "status", "effect", "scope"] as const;

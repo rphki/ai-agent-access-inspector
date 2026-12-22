@@ -1,4 +1,6 @@
-# Architecture
+# AI Agent Access Inspector – Architecture
+
+High-level map of the code, so you can find the right file without scanning the repository. For what the application does, see [SPEC.md](SPEC.md).
 
 ## 1. Overview
 
@@ -26,6 +28,26 @@
 
 All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `ScanContext`, select scanners, call `run_scan` and present the `ScanReport`.
 
+### Where to find what
+
+| Path | Content |
+|---|---|
+| `crates/inspector-core/src/` | all logic, no Tauri dependency |
+| ├ `context.rs`, `platform/` | `ScanContext`, captured environment variables, operating system |
+| ├ `scanner.rs`, `scanners/mod.rs` | trait `AgentScanner`, `run_scan`; the registry |
+| ├ `scanners/claude_code/`, `scanners/codex/`, `scanners/demo.rs` | one scanner per agent |
+| ├ `analysis/` | `path` (`TargetPath`), `resolve`, `pattern`, `fs`; `analyze` in `mod.rs` |
+| ├ `model/` | findings, diagnostics, report; `message.rs` holds the English text catalog |
+| ├ `read.rs`, `redact.rs` | safe reading, redaction of secrets |
+| └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
+| `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs` |
+| `crates/inspector-cli/src/main.rs` | the CLI |
+| `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `export.rs`) |
+| `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
+| `src/` | GUI: `App.tsx`, `pages/`, `components/`, `api.ts`, `report.ts`, `filters.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
+| `src/demo/backend.ts` | replaces the backend for `pnpm dev:demo` (GUI in the browser with fixture data) |
+| `fixtures/<agent>/<case>/` | simulated systems with invented data and a reviewed `expected.json` |
+
 ## 2. Scan flow
 
 1. **Build the context.** `ScanContext::from_system()` or `ScanContext::from_fixture(dir)`. The caller applies optional overrides (home directory, current project).
@@ -46,9 +68,11 @@ pub trait AgentScanner: Send + Sync {
 ```
 
 - `scan` returns `ScanOutput` (findings, diagnostics, summary). `run_scan` adds metadata and detection result, so every scanner yields the same result structure.
-- Scanners are stateless static values registered in `scanners/mod.rs`: `REAL` for real agents (currently `claude-code`), `EXTRA` for scanners that only run when selected explicitly (currently `demo`).
+- Scanners are stateless static values registered in `scanners/mod.rs`: `REAL` for real agents (`claude-code`, `codex`), `EXTRA` for scanners that only run when selected explicitly (`demo`).
 - Scanners read files only through `read` (`read_json`, `read_toml`, `first_json_line`, `list_dir`): regular files only, at most 16 MiB, problems become diagnostics. Values that may carry secrets go through `redact` before they are put into a finding.
-- The Claude Code scanner (`scanners/claude_code/`) is split into `mod.rs` (locations, reading, orchestration), `projects.rs` (project discovery, session logs, Git root), `settings.rs` (levels, permission rules, modes, sandbox, summary), `rules.rs` (rule syntax and anchors) and `mcp.rs` (MCP servers, approvals, policies). Its specification is [claude-code-scanner.md](claude-code-scanner.md).
+- The Claude Code scanner (`scanners/claude_code/`) is split into `mod.rs` (locations, reading, orchestration), `projects.rs` (project discovery, session logs, Git root), `settings.rs` (levels, permission rules, modes, sandbox, summary), `rules.rs` (rule syntax and anchors) and `mcp.rs` (MCP servers, approvals, policies). Its specification is [claude-code-scanner.md](docs/claude-code-scanner.md).
+- The ChatGPT/Codex scanner (`scanners/codex/`) is split into `mod.rs` (locations, configuration layers, orchestration), `sandbox.rs` (sandbox mode, permission profiles, managed requirements), `projects.rs` (trusted projects, projects and chat folders of the app) and `mcp.rs` (MCP servers, plugins). Its specification is [codex-scanner.md](docs/codex-scanner.md). TOML is parsed into the same JSON value tree, so source positions stay JSON pointers.
+- How to add a scanner: [adding-a-scanner.md](docs/adding-a-scanner.md).
 - Scanners read only through the `ScanContext`. They work with target paths and read files via `context.host_path(…)`, so that fixture scans can redirect them.
 - Scanners do not normalise paths globally, do not deduplicate across scanners, export nothing and never change configuration.
 
@@ -113,27 +137,18 @@ Limitations:
 
 ## 6. Messages and internationalisation
 
-The core emits every user-facing text as a `Message`: a stable key, named parameters and an English text rendered from `CATALOG` in `model/message.rs` (format: [findings-model.md](findings-model.md), section 5).
+The core emits every user-facing text as a `Message`: a stable key, named parameters and an English text rendered from `CATALOG` in `model/message.rs` (format: [findings-model.md](docs/findings-model.md), section 5).
 
 - `Message::new(key)` looks the key up in the catalog; unknown keys fail a `debug_assert`, so tests catch them. `.arg(name, value)` fills `{name}` in the template.
 - The catalog is sorted by key; tests check sorting, uniqueness and placeholder syntax.
-- Only the GUI is translated (German and English, from phase 5). It uses the keys and treats the English catalog as the source for its translation files. The CLI is English only and prints `text`.
+- Only the GUI is translated (German and English). It uses the keys and treats the English catalog as the source for its translation files. The CLI is English only and prints `text`.
 - Errors that only ever reach the CLI, such as an invalid fixture or an unknown scanner name, are plain English strings.
 
 To add a text: add a `(key, template)` pair to `CATALOG` at its sorted position and use `Message::new(key)` with the matching `.arg(...)` calls. Then regenerate the GUI's English file (`UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog`) and add the German text to `src/locales/de.json` (section 8.3).
 
 ## 7. CLI
 
-```text
-ai-agent-access-inspector scan [--agent ID]... [--format json|markdown] [--paths full|home|anonymized] [--verbose] [--home DIR] [--cwd DIR] [--fixture DIR]
-ai-agent-access-inspector list-scanners
-```
-
-- Without `--agent`, all scanners for real agents run (currently Claude Code).
-- `--format markdown` prints an English report (`export::markdown`); informational diagnostics only with `--verbose`. JSON always contains everything.
-- `--paths` applies the path privacy of section 9 to both formats (default `full`).
-
-Exit codes: `0` success (also with diagnostics), `1` error (e.g. unknown scanner, invalid fixture), `2` invalid arguments.
+`crates/inspector-cli/src/main.rs` parses the arguments with `clap`, builds the `ScanContext` (system or fixture, with optional overrides), runs the scanners, applies the path privacy of section 9 and prints the report. Options and exit codes: [SPEC.md](SPEC.md#cli).
 
 ## 8. GUI
 
@@ -141,7 +156,7 @@ The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and
 
 ### 8.1 Commands
 
-`src-tauri/src/commands/` holds the only interface between frontend and core (roadmap, section 11). `build.rs` declares the commands, so Tauri generates one permission per command; `capabilities/default.json` grants exactly these to the main window and nothing else (no core or plugin permissions).
+`src-tauri/src/commands/` holds the only interface between frontend and core. `build.rs` declares the commands, so Tauri generates one permission per command; `capabilities/default.json` grants exactly these to the main window and nothing else (no core or plugin permissions).
 
 | Command | Does |
 |---|---|
@@ -166,8 +181,8 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 
 ### 8.3 Frontend
 
-- `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](findings-model.md) by hand.
-- `src/report.ts` and `src/filters.ts` derive states (roadmap 12.4) and filter results without UI code.
+- `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](docs/findings-model.md) by hand.
+- `src/report.ts` and `src/filters.ts` derive the states shown as banners and filter results without UI code.
 - `src/pages/` holds the main view (`Overview`), the results list (`Results`) and the detail view (`Detail`).
 - Translation (`src/i18n.tsx`): core messages are translated by key with their parameters inserted verbatim, falling back to the English text the core sent. `src/locales/en.json` is generated from `CATALOG` (test `gui_catalog_is_in_sync`); `de.json` and the GUI texts `ui.*.json` are maintained by hand. The language follows the system language and can be switched; the choice is kept in `localStorage`.
 - The content security policy in `tauri.conf.json` allows only the app's own scripts and the IPC channel; there are no remote sources.
@@ -182,10 +197,17 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 
 | Crate | Dependencies |
 |---|---|
-| `inspector-core` | `serde`, `serde_json` |
+| `inspector-core` | `serde`, `serde_json`, `toml` (without default features) |
 | `inspector-cli` | `inspector-core`, `clap`, `serde_json` |
 | `inspector-gui` | `inspector-core`, `tauri`, `tauri-plugin-dialog`, `tauri-plugin-opener`, `serde`, `serde_json` |
 
 The frontend uses React, `@tauri-apps/api` and, for development only, Vite, TypeScript, ESLint, Vitest and React Testing Library (exact versions in `package.json`).
 
 New dependencies in the core are added sparingly, because the core is embedded in both CLI and GUI and works locally with user data.
+
+## 11. Build, checks and agent setup
+
+- Toolchain, workspace, tests and CI: [onboarding.md](docs/onboarding.md). Releases: [release-process.md](docs/release-process.md).
+- `.github/workflows/ci.yml` holds the checks, `codeql.yml` the security scan, `release.yml` calls both and builds the installers. When they run is defined in [AGENTS.md](AGENTS.md#checks-and-security).
+- The version lives in the root `Cargo.toml` and in `package.json`.
+- `AGENTS.md` is the only instruction file for coding agents. `.claude/settings.json` puts `cargo` on the `PATH` of Claude Code sessions, `.claude/launch.json` starts the GUI demo in the app's browser.

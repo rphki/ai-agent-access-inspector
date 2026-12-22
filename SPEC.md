@@ -1,0 +1,160 @@
+# AI Agent Access Inspector – Specification
+
+What the application does today. This file describes the current behaviour, not its history. For how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md); for goals and open items, see [docs/roadmap.md](docs/roadmap.md).
+
+## Purpose
+
+A local tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why. It consists of a desktop application (GUI) and a command line tool (CLI) for macOS, Windows and Linux.
+
+Properties that always hold:
+
+- **Read-only.** It never changes agent configuration and never runs an agent, an MCP server or a helper program.
+- **Local.** No network access, no telemetry, no account, no updater.
+- **Explained.** Every finding names its source and says what it means.
+- **Configured, not observed at runtime.** It evaluates configuration. It does not monitor what an agent actually does.
+- **No secrets.** Tokens, keys and MCP environments are never shown, see [Privacy](#privacy-and-redaction).
+
+## Supported agents
+
+| Scanner | Covers | Details |
+|---|---|---|
+| `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
+| `codex` | ChatGPT desktop app and Codex CLI, which share `~/.codex`: configuration levels, `requirements.toml`, sandbox mode, permission profiles, projects, MCP servers, hints for plugins | [docs/codex-scanner.md](docs/codex-scanner.md) |
+| `demo` | fixed example findings for testing, only on request in the CLI | – |
+
+An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence.
+
+## Terms
+
+The application deliberately avoids the blanket term "accessible". Every finding has these properties; the complete data model is in [docs/findings-model.md](docs/findings-model.md).
+
+**Effect** – what the rule does:
+
+- **Allow:** permits access without a prompt.
+- **Ask:** permits access after a prompt.
+- **Deny:** forbids access. Deny rules grant nothing, but are listed because they restrict other findings.
+
+**Status** – how the access is known:
+
+- **Configured:** explicitly written in a configuration.
+- **Observed:** found in stored project or session information.
+- **Potential:** could be reachable because of the process context or operating system rights, see [Potential access](#potential-access).
+- **Blocked:** configured but currently not reachable.
+- **Unknown:** not enough information for a reliable assessment.
+
+**Scope** – where it is configured: managed (administrator, highest priority), user, project, project (local), session, runtime, operating system.
+
+**Confidence** – low, medium or high.
+
+### Potential access
+
+Without a sandbox, an agent can reach everything the user can reach through shell commands. Instead of listing every folder, the scanner produces one summarising finding, "effectively user rights". A configured sandbox replaces it with findings for the areas it opens.
+
+## Scan
+
+- Every scanner runs on its own. Invalid, unreadable or partially written files, unknown keys and uninterpretable rules never abort a scan; they become diagnostics. A crashing scanner is reported and the others continue.
+- Only regular files up to 16 MiB are read. Of session logs only the beginning is read.
+- Paths are resolved (`~`, supported environment variables, relative paths), normalised and checked on disk: existence, kind, symlink target. Contents of the granted folders are never read.
+- Findings that say the same about the same location are merged and keep all their sources. Containment and allow or ask rules fully covered by a deny rule are recorded as relations.
+
+**Warnings** (info, low, medium, high) point out:
+
+- the filesystem root, a whole drive, the home directory or a folder above it,
+- credential locations such as `~/.ssh` and personal folders such as `~/Documents`,
+- granted paths that do not exist and symlinks that point elsewhere,
+- conflicting rules, probable mistakes and configuration that is not effective,
+- dangerous permission modes and shell access without a sandbox.
+
+## GUI
+
+The GUI always scans the real system with all scanners for real agents. It scans on start; *Scan again* repeats the scan. The last scan is kept in memory only.
+
+### Overview
+
+- Time of the last scan, number of findings and of warnings.
+- Each agent with its detection state and, if known, its version. Expanding it shows where it was detected and a summary, e.g. permission mode and sandbox.
+- Diagnostics, expanded automatically if there is an error.
+- Banners for: no agent found, agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. A complete scan shows no banner. An internal error is shown with the option to scan again.
+
+### Results
+
+- Columns: agent or MCP server, folder or rule, effect, status, scope, warnings (count and highest severity). An MCP server is shown with the name of its agent.
+- Filters: agent, status, effect, scope, warnings only, hide missing paths. *Hide missing paths* is on by default; findings without a checked path stay visible.
+- Missing paths are marked, sorted last and cannot be selected.
+
+### Detail view
+
+- Explanation, normalised path, original value, kind of pattern, and all properties including access kind and confidence.
+- State on disk, warnings, related findings (selectable) and every source with file, position, raw value and whether it is documented.
+- Actions:
+  - *Open folder* shows the path in the file manager.
+  - *Open configuration* opens a `.json` or `.md` source in its default application. Other files, including `.toml`, are only shown in the file manager.
+  - Copy the path, or the finding as JSON.
+
+### Language and accessibility
+
+- German and English. The first choice follows the system language, any other language gives English. The language can be switched and is remembered.
+- Paths, rule patterns and other technical values are never translated.
+- Usable by keyboard, with labels for screen readers.
+- The About panel on macOS shows the version, the copyright and the licenses of code and icon.
+
+## CLI
+
+The CLI is English only.
+
+```text
+ai-agent-access-inspector scan [--agent ID]... [--format json|markdown] [--paths full|home|anonymized] [--verbose] [--home DIR] [--cwd DIR] [--fixture DIR]
+ai-agent-access-inspector list-scanners
+```
+
+| Option | Default | Effect |
+|---|---|---|
+| `--agent` | all real agents | scanner to run, repeatable |
+| `--format` | `json` | output format |
+| `--paths` | `full` | path privacy, see [Export](#export) |
+| `--verbose` | off | Markdown: also informational diagnostics. JSON always contains all |
+| `--home` | real home directory | other home directory, not with `--fixture` |
+| `--cwd` | none | directory to treat as the current project |
+| `--fixture` | none | scan a simulated system from a directory with `fixture.json` |
+
+Exit codes: `0` success (also with diagnostics), `1` error (e.g. unknown scanner, invalid fixture), `2` invalid arguments.
+
+## Export
+
+- Formats: Markdown (readable; GUI in its language, CLI in English) and JSON (message keys, parameters and English texts).
+- Path privacy: full paths (default), home directory as `~`, or additionally anonymised user names. Except for full paths, finding ids are renumbered.
+- The GUI asks for the file in a save dialog and suggests `ai-agent-access-report-<date>` with the date of the scan. The CLI prints to standard output.
+- Exports happen only on an explicit action.
+
+## Privacy and redaction
+
+- Only the configuration files listed in the scanner specifications are read, and only the needed keys are kept.
+- Values that look like secrets are replaced by `<redacted>` in everything that is shown or exported. This is a heuristic.
+- MCP `env`, headers, tokens, OAuth settings and remote URLs are never shown.
+
+Details and limits: [docs/privacy.md](docs/privacy.md).
+
+## Distribution
+
+Each release contains GUI installers and CLI archives for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). Builds are not signed; `0.x` versions are pre-releases, and the JSON format and the scanner interface may still change incompatibly.
+
+## Known limitations
+
+- Settings that exist only on a command line, for a single session or on a server are not visible.
+- MDM profiles on macOS are only detected; registry policies on Windows are not detected for Claude Code.
+- Plugins and their MCP servers are not evaluated. Codex plugins are only hinted at.
+- MCP servers can reach everything the user can reach, regardless of their arguments.
+- Only the local agent is covered, not the connectors or uploads of ChatGPT.
+- Heuristic sources, such as project lists and app state, may change without notice.
+- Redaction and anonymisation can miss something. Read an export before sharing it.
+- The GUI has been tested mainly on macOS.
+
+Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [ChatGPT / Codex](docs/codex-scanner.md#11-known-limitations).
+
+## Out of scope
+
+- changing or revoking permissions
+- monitoring running agents, the filesystem or the network
+- proof that a sandbox is actually effective
+- cloud dashboard, user account, telemetry, auto-update
+- plugins with dynamically loaded third-party code

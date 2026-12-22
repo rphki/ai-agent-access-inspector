@@ -7,7 +7,7 @@ import { errorText } from "./errors";
 const FORMATS: ExportFormat[] = ["markdown", "json"];
 const PRIVACY: PathPrivacy[] = ["full", "home", "anonymized"];
 
-/** Export dialog (roadmap section 13). The backend asks where to save. */
+/** Export dialog (SPEC.md, Export). The backend asks where to save. */
 export function ExportDialog() {
   const { t, language } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);

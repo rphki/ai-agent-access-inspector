@@ -79,7 +79,7 @@ Out of scope: an attacker with administrator rights on the user's machine, side 
 
 ## 5. Open points and accepted risks
 
-- **Unsigned builds** until `1.0.0`: users must bypass Gatekeeper/SmartScreen. Mitigated by checksums and documentation; signing is planned (roadmap, section 17.4).
+- **Unsigned builds** until `1.0.0`: users must bypass Gatekeeper/SmartScreen. Mitigated by checksums and documentation; signing is planned (roadmap, section 4).
 - **Time-of-check/time-of-use in `read.rs`:** a file can be replaced by a named pipe between the regular-file check and opening it, which would block that scan. This needs write access to the user's configuration directories (an attacker who already has the user's rights) and causes no disclosure; accepted.
 - **Heuristic redaction** (see 4.2) and **anonymisation limited to user directories** ([privacy.md](privacy.md), section 5).
 - **Opening configuration files** hands them to the system's default application for `.json`/`.md`; what that application does is outside the tool's control.

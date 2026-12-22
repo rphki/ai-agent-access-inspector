@@ -105,7 +105,8 @@ cargo test --workspace && pnpm test             # tests
 - [docs/onboarding.md](docs/onboarding.md): build setup, tests and CI
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
 - [docs/adding-a-scanner.md](docs/adding-a-scanner.md): support for another agent
-- [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [CHANGELOG.md](CHANGELOG.md)
+- [SPEC.md](SPEC.md): what the application does
+- [ARCHITECTURE.md](ARCHITECTURE.md), [docs/roadmap.md](docs/roadmap.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## Security
 
