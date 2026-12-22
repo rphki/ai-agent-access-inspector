@@ -549,6 +549,8 @@ Pull requests, pushes and merges start no CI; the local checks apply (decided 20
 - on demand, with selectable operating systems,
 - before every release, on all three systems (called by `release.yml`).
 
+CodeQL (`codeql.yml`) runs weekly, before every release and on demand, not on pull requests (decided 2026-12-22).
+
 The checks:
 
 - Rust format check

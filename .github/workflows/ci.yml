@@ -1,7 +1,7 @@
 name: CI
 
-# Pull requests, pushes and merges start no checks here: the local
-# checks apply (AGENTS.md). The full run on all platforms is mandatory before
+# Pull requests, pushes and merges start no checks: the local checks apply
+# (AGENTS.md). The full run on all platforms is mandatory before
 # a release, release.yml calls this workflow for it.
 on:
   # Dependabot only (nobody has tested those changes locally): all checks, on

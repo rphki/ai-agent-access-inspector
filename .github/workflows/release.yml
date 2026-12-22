@@ -27,6 +27,15 @@ jobs:
       macos: true
       windows: true
 
+  # Runs in parallel and has to finish before the release is published. It
+  # does not fail on findings: see docs/release-process.md, section 2.
+  codeql:
+    name: CodeQL
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      contents: read
+      security-events: write
+
   build:
     name: Build (${{ matrix.target }})
     needs: verify
@@ -144,7 +153,7 @@ jobs:
 
   release:
     name: Publish release
-    needs: [build, gui]
+    needs: [build, gui, codeql]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
