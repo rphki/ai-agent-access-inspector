@@ -12,7 +12,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "tauri": "tauri",
-    "dev:demo": "vite --mode demo --port 1421"
+    "dev:demo": "vite --mode demo --port 1421",
+    "check:changes": "node scripts/local-checks.mjs review",
+    "check:all": "node scripts/local-checks.mjs all",
+    "prepare": "git config core.hooksPath .githooks || echo Git hooks not activated"
   },
   "dependencies": {
     "@tauri-apps/api": "2.12.5",
