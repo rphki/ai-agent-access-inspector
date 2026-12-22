@@ -32,7 +32,7 @@ Versions `0.x` are published as pre-releases.
 
 ## 2. Making a release
 
-1. Make sure `main` contains everything for the release. Ordinary merges start no CI; the release workflow itself runs the full checks. To find problems early, start them by hand: `gh workflow run ci.yml`.
+1. Make sure `main` contains everything for the release. Merges start no CI; the release workflow itself runs the full checks. To find problems early, start them by hand: `gh workflow run ci.yml`.
 2. Set the version in the root `Cargo.toml` (`[workspace.package] version`) **and** in `package.json`, then run `cargo build` so `Cargo.lock` is updated. The GUI takes its version from `Cargo.toml`; the workflow fails if `package.json` differs.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]` section above it. The release notes are taken from this section.
 4. Commit these changes ("Release vX.Y.Z") and push.

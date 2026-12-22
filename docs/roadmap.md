@@ -483,7 +483,7 @@ The repository contains `docs/privacy.md` and `SECURITY.md`.
 
 Security work happens on three levels:
 
-1. **Automated dependency audit** (from phase 3.5): `cargo deny` checks known vulnerabilities (RustSec), licenses and crate sources on every dependency change, weekly and before every release; Dependabot proposes updates for Cargo dependencies and GitHub Actions.
+1. **Automated dependency audit** (from phase 3.5): `cargo deny` checks known vulnerabilities (RustSec), licenses and crate sources on every Dependabot update, weekly and before every release; Dependabot proposes updates for Cargo dependencies and GitHub Actions.
 2. **Security check per phase** (from phase 4): each phase lists what to check; a phase is only accepted when its check is done.
 3. **Full security review** before the first public release (phase 7): threat model, review of all security-relevant code, release pipeline and signing.
 
@@ -542,9 +542,9 @@ Before the first stable release:
 
 ## 16. Continuous integration
 
-Ordinary pull requests, pushes and merges start no CI; the local checks apply (decided 2026-12-22, see `AGENTS.md`). `ci.yml` runs
+Pull requests, pushes and merges start no CI; the local checks apply (decided 2026-12-22, see `AGENTS.md`). `ci.yml` runs
 
-- on pull requests that change dependencies, the toolchain or workflows (Ubuntu only),
+- on Dependabot pull requests (Ubuntu only), because nobody has tested them locally,
 - weekly (audits only), so that newly published advisories are noticed without a code change,
 - on demand, with selectable operating systems,
 - before every release, on all three systems (called by `release.yml`).

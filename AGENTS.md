@@ -6,8 +6,8 @@ Guidance for all coding agents (Claude Code, Codex, Cursor and others) in this r
 ## Checks and security
 
 - **Local checks are the default.** Before a commit, run the checks that match the change (see *Local checks by change*) and report what ran and what did not.
-- **Ordinary pull requests, pushes and merges start no CI.** Only the CodeQL scan runs.
-- **Dependency, toolchain and workflow changes** (including Dependabot pull requests) are checked automatically, on Ubuntu only: audits, format, Clippy, tests and frontend.
+- **Pull requests, pushes and merges start no CI checks.** Only the CodeQL scan runs. This includes dependency changes made by hand: run the audits locally.
+- **Dependabot pull requests** are the exception, because nobody has tested them locally: audits, format, Clippy, tests and frontend run automatically, on Ubuntu only.
 - **Weekly:** `cargo deny` and the npm audit run on `main`; Dependabot proposes updates. Fix a failed audit soon, it does not go away by itself.
 - **Windows, macOS and Linux on request.** Suggest a manual run when a change contains platform-specific code, but start it only when the maintainer agrees.
 - **Releases** always require the full checks on all three systems. Never skip, weaken or work around them. Never start a release as a test without being asked.
@@ -27,6 +27,6 @@ Combine the rows that apply. If in doubt, run everything.
 | `Cargo.toml`, `Cargo.lock`, `deny.toml` | the Rust checks and `cargo deny check` |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, frontend tool configuration | the `src/` checks and `pnpm audit` |
 | `rust-toolchain.toml`, anything not listed | everything |
-| `.github/workflows/` | no local check; the pull request runs them on Ubuntu |
+| `.github/workflows/` | check the YAML syntax; report that the workflow itself has not run |
 
 Platform-specific code (`#[cfg(...)]`) additionally needs Clippy for the other targets, see [docs/onboarding.md](docs/onboarding.md), section 5. Commands and details of the workflows are in sections 5 and 6 there.

@@ -82,7 +82,7 @@ Current external dependencies: `serde` and `serde_json` (core), `clap` and `serd
 - **bans:** duplicate versions of a crate produce a warning, wildcard version requirements an error,
 - **sources:** crates may only come from crates.io.
 
-Run it whenever you add or update a dependency. CI runs it on dependency changes, weekly and before every release (see 6.1).
+Run it whenever you add or update a dependency. CI runs it on Dependabot updates, weekly and before every release (see 6.1).
 
 ### 3.5 Lints and formatting
 
@@ -158,7 +158,7 @@ Things worth knowing:
 
 ## 5. Checks before every commit
 
-Ordinary pull requests are not checked by CI, so these checks have to pass locally. [AGENTS.md](../AGENTS.md) lists which of them a change needs; this is the full set:
+Pull requests are not checked by CI (except those from Dependabot), so these checks have to pass locally. [AGENTS.md](../AGENTS.md) lists which of them a change needs; this is the full set:
 
 ```bash
 cargo fmt --all
@@ -191,11 +191,11 @@ This only *checks* the code for the other platform; it does not run the tests th
 
 CI is a single file: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It runs on **GitHub Actions**, i.e. on virtual machines provided by GitHub. Nothing runs on your machine.
 
-Ordinary pull requests, pushes and merges start **no** CI; the local checks from section 5 apply (rules: [AGENTS.md](../AGENTS.md)). A run starts in these cases:
+Pull requests, pushes and merges start **no** CI; the local checks from section 5 apply (rules: [AGENTS.md](../AGENTS.md)). A run starts in these cases:
 
 | Trigger | What runs |
 |---|---|
-| Pull request that changes dependencies, the toolchain or workflows (including Dependabot) | all checks, on Ubuntu only |
+| Pull request from Dependabot | all checks, on Ubuntu only |
 | Weekly (Monday 06:00 UTC) | the two dependency audits |
 | By hand | all checks, on the selected systems |
 | Release (`release.yml`) | all checks on all systems, before anything is built |
@@ -207,7 +207,7 @@ gh workflow run ci.yml --ref <branch>
 gh workflow run ci.yml --ref <branch> -f macos=false    # Windows and Linux only
 ```
 
-The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. Independently of `ci.yml`, GitHub runs its CodeQL security scan on every pull request; it is configured in the repository settings and required for a merge.
+The weekly run notices newly published vulnerabilities in dependencies even when the code has not changed. Other pull requests that touch the same files show the jobs as "skipped"; no virtual machine starts for them. Independently of `ci.yml`, GitHub runs its CodeQL security scan on every pull request; it is configured in the repository settings and required for a merge.
 
 ### 6.2 What runs where
 
