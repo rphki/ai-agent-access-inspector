@@ -37,7 +37,14 @@ Versions `0.x` are published as pre-releases.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]` section above it. The release notes are taken from this section.
 4. Commit these changes ("Release vX.Y.Z") and push.
 5. Recommended: run the workflow manually (*Actions → Release → Run workflow*, or `gh workflow run release.yml`). This runs the full checks and builds all archives and installers without publishing anything; they are attached to the workflow run. Install at least the installer for your own system from there.
-6. Tag and push:
+6. Check the CodeQL findings. The manual run from step 5 includes the scan if it ran on `main`; otherwise start it with `gh workflow run codeql.yml`. There must be no open findings under *Security → Code scanning*, or in the terminal:
+
+   ```bash
+   gh api "repos/{owner}/{repo}/code-scanning/alerts?state=open" -q '.[].rule.id'
+   ```
+
+   The release workflow scans the code too, but does not stop on findings.
+7. Tag and push:
 
    ```bash
    git tag vX.Y.Z
@@ -65,7 +72,7 @@ The checksums prove that a download matches what the workflow built, not who bui
 
 ## 4. Permissions
 
-The build jobs only read the repository. Only the final publish job has `contents: write`, and only when the workflow was started by a `v*` tag. It uses the workflow's own `GITHUB_TOKEN`; no other secrets are involved. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Tags can only be pushed by people with write access to the repository.
+The build jobs only read the repository. The CodeQL job may additionally upload its results (`security-events: write`). Only the final publish job has `contents: write`, and only when the workflow was started by a `v*` tag. It uses the workflow's own `GITHUB_TOKEN`; no other secrets are involved. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Tags can only be pushed by people with write access to the repository.
 
 ## 5. If something goes wrong
 
