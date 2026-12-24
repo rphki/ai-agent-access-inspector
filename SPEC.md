@@ -110,7 +110,7 @@ If there is no entry to select, this list takes the place of tree and details. I
 
 Below the list, *An overview, not a guarantee* is always visible. Two dialogs explain it:
 
-- *What is checked?* starts with the disclaimer: the app shows what the configuration allows as far as it is known from the official documentation, promises neither completeness nor being up to date, and does not make anything secure.
+- *What is checked?* starts with the disclaimer: the app shows what the configuration allows as far as it is known from the official documentation, which is checked regularly for changes, promises neither completeness nor being up to date, and does not make anything secure.
 - *How reliable are the permissions?* explains the difference between rules, sandbox and container, then for each agent its rules, sandbox, advantage, drawback, files and documentation, and finally how to run an agent in Docker Sandboxes and what stays open there.
 
 The texts are fixed and do not depend on the scan. Links open official documentation in the default browser.

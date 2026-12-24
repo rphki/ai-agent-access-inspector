@@ -246,7 +246,7 @@
   "ui.scope.disclaimer": "An overview, not a guarantee",
   "ui.scope.disclaimer.isolate": "How to isolate an agent",
   "ui.scope.disclaimer.purpose": "It is meant to give you a feeling for what is open. It does not make anything secure.",
-  "ui.scope.disclaimer.source": "The app shows what your agents may do according to their configuration, as far as we know it from the official documentation. It does not promise to be complete or up to date: with AI agents, something can change every few days.",
+  "ui.scope.disclaimer.source": "The app shows what your agents may do according to their configuration, as far as we know it from the official documentation. We check the documentation regularly for changes and adapt the app with new versions. Even so, it does not promise to be complete or up to date: with AI agents, something can change every few days.",
   "ui.scope.editors": "Editors and their built-in agents",
   "ui.scope.editors.detail": "For example Cursor, VS Code and WebStorm. Claude Code and Codex are checked when they run as an extension in an editor.",
   "ui.scope.heading": "What is checked?",
