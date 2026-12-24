@@ -69,27 +69,35 @@ Without a sandbox, an agent can reach everything the user can reach through shel
 
 The GUI always scans the real system with all scanners for real agents. It scans on start; *Scan again* repeats the scan. The last scan is kept in memory only.
 
-### Overview
+### Access tree
 
-- Time of the last scan, number of findings and of warnings.
-- Each agent with its detection state and, if known, its version. Expanding it shows where it was detected and a summary, e.g. permission mode and sandbox.
-- Diagnostics, expanded automatically if there is an error.
-- Banners for: no agent found, agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. A complete scan shows no banner. An internal error is shown with the option to scan again.
+The left side shows one tree for all agents, with only the folders an agent or MCP server has access to.
 
-### Results
+- Folders with access have a folder icon and can be selected. Folders that only group others are grey, without an icon.
+- Levels that neither grant access nor branch are merged into one label (`Developer/shop`). The home directory and the levels above it are left out; places outside of it are shown with their full path.
+- A folder with the same access as a folder above it gets no entry of its own; the details of the upper folder list it.
+- *Whole computer* at the top stands for access that is not limited to a folder: shell commands, MCP servers, plugins, reading in Codex's sandbox.
+- A warning sign marks entries with warnings of medium or high severity, and closed branches that contain one.
+- Small trees (up to 20 entries) start fully open, larger ones only where there is a warning. The first folder is selected.
 
-- Columns: agent or MCP server, folder or rule, effect, status, scope, warnings (count and highest severity). An MCP server is shown with the name of its agent.
-- Filters: agent, status, effect, scope, warnings only, hide missing paths. *Hide missing paths* is on by default; findings without a checked path stay visible.
-- Missing paths are marked, sorted last and cannot be selected.
+### Details
 
-### Detail view
+The right side shows the selected entry:
 
-- Explanation, normalised path, original value, kind of pattern, and all properties including access kind and confidence.
-- State on disk, warnings, related findings (selectable) and every source with file, position, raw value and whether it is documented.
-- Actions:
-  - *Open folder* shows the path in the file manager.
-  - *Open configuration* opens a `.json` or `.md` source in its default application. Other files, including `.toml`, are only shown in the file manager.
-  - Copy the path, or the finding as JSON.
+- Each agent and MCP server with *Read*, *Write*, *Read + write* or *Unclear*, including access through a folder above. A line below names conditions and exceptions: prompts, read-only or blocked places, patterns.
+- Warnings, except informational ones.
+- *Where does this come from?* expands the explanation, file, position and value for each finding. *Open* opens a `.json` or `.md` source in its default application; other files, including `.toml`, are only shown in the file manager.
+- Clicking the path shows the folder in the file manager.
+
+Access is what the configuration says: deny rules beat ask rules, ask rules beat allow rules. A prompt before writing is derived from Claude Code's permission mode.
+
+### Menu
+
+- *Scan again* repeats the scan. The menu next to it contains the export, the language, the time of the last scan and:
+  - *Agents:* detection state, where it was detected, version and a summary, e.g. permission mode and sandbox.
+  - *Not in the tree:* findings without an entry, by reason: missing folder, not effective, only restricting or overridden, no fixed folder, temporary folder.
+  - *Diagnostics* of the scan.
+- Banners appear for: no agent found, agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. An internal error is shown with the option to scan again.
 
 ### Language and accessibility
 

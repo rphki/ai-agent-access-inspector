@@ -2,6 +2,16 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0003 – Access tree (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Data shown | the GUI computes the tree only from the redacted report it already received; nothing new is read, and the export is unchanged | code review of `src/access.ts` |
+| Home directory | still not sent by the backend; derived from paths in the report and only used to shorten and group paths | code review |
+| Opening paths | same two commands and backend checks; the frontend passes paths exactly as reported | code review of `LocationDetail.tsx`, `App.test.tsx` |
+| Nothing hidden silently | every finding is in the tree, under *Whole computer* or under *Not in the tree* | test over 11 fixtures in `access.test.ts` |
+| Rendering | no `dangerouslySetInnerHTML`, no new dependency, CSP unchanged | code review |
+
 ## Phase 8 – ChatGPT/Codex scanner (2026-11-03)
 
 | Topic | Check | Result |

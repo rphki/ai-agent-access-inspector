@@ -125,10 +125,12 @@ export interface ScanResult {
   summary: SummaryEntry[];
 }
 
+export type OperatingSystem = "macos" | "linux" | "windows";
+
 export interface ScanReport {
   formatVersion: string;
   tool: { name: string; version: string };
-  operatingSystem: "macos" | "linux" | "windows";
+  operatingSystem: OperatingSystem;
   results: ScanResult[];
 }
 
@@ -142,7 +144,7 @@ export interface StoredScan {
 export interface AppInfo {
   name: string;
   version: string;
-  operatingSystem: ScanReport["operatingSystem"];
+  operatingSystem: OperatingSystem;
 }
 
 export type CommandErrorKind =

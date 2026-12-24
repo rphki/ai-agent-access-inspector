@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import App from "./App";
 import { I18nProvider } from "./i18n";
 import type { Language } from "./i18n";
-import { LINUX_BASIC, MALFORMED, NO_CONFIG, NOT_DETECTED } from "./test/fixtures";
+import { CODEX_APP, LINUX_BASIC, MALFORMED, NO_CONFIG, NOT_DETECTED } from "./test/fixtures";
 import type { StoredScan } from "./types/report";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -45,89 +45,85 @@ beforeEach(() => {
 });
 
 describe("App", () => {
-  it("scans on start and lists the findings", async () => {
+  it("scans on start and shows the folders of all agents in one tree", async () => {
     backend(LINUX_BASIC);
     renderApp();
-    expect(await screen.findByText(/of 10 findings/)).toBeInTheDocument();
+    const tree = await screen.findByRole("navigation", { name: "Access" });
     expect(invokeMock).toHaveBeenCalledWith("run_scan");
-    const table = screen.getByRole("table");
-    expect(within(table).getByRole("button", { name: "Show details for /home/alice/app" })).toBeInTheDocument();
-    expect(within(table).queryByRole("button", { name: "Show details for /etc/shadow" })).not.toBeInTheDocument();
-    expect(within(table).getAllByText("Claude Code · MCP server files").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Scan completed.")).not.toBeInTheDocument();
+    const names = within(tree)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(names).toEqual(["Whole computer", "app", "docs", "shared"]);
+    // The first folder is selected.
+    expect(within(tree).getByRole("button", { name: "app" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("heading", { level: 2, name: "app" })).toBeInTheDocument();
   });
 
   it("reuses a stored scan instead of scanning again", async () => {
     backend(LINUX_BASIC, { get_scan_details: LINUX_BASIC });
     renderApp();
-    await screen.findByText(/of 10 findings/);
+    await screen.findByRole("navigation");
     expect(invokeMock).not.toHaveBeenCalledWith("run_scan");
   });
 
-  it("filters the results", async () => {
+  it("shows who has access to the selected folder and why", async () => {
     backend(LINUX_BASIC);
     renderApp();
-    await screen.findByText(/of 10 findings/);
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText("Hide missing paths"));
-    expect(screen.getByText("10 of 10 findings")).toBeInTheDocument();
-    const rows = within(screen.getByRole("table")).getAllByRole("row");
-    expect(within(rows[rows.length - 1]).getByRole("img", { name: /Path no longer exists/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Show details for /etc/shadow" })).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Effect"), "deny");
-    expect(screen.getByText("3 of 10 findings")).toBeInTheDocument();
-    await user.click(screen.getByLabelText("Hide missing paths"));
-    expect(screen.getByText("1 of 10 findings")).toBeInTheDocument();
-    await user.click(screen.getByLabelText("Warnings only"));
-    expect(screen.getByText("No findings match the filters.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Reset filters" }));
-    expect(screen.getByLabelText("Hide missing paths")).toBeChecked();
+    await user.click(await screen.findByRole("button", { name: "shared" }));
+    const detail = screen.getByRole("region", { name: "shared" });
+    expect(within(detail).getByText("Claude Code")).toBeInTheDocument();
+    expect(within(detail).getByText("MCP server files")).toBeInTheDocument();
+    expect(within(detail).getByText("started by Claude Code")).toBeInTheDocument();
+    expect(within(detail).getAllByText("Read + write")).toHaveLength(2);
+
+    await user.click(within(detail).getByRole("button", { name: "~/shared: Show in file manager" }));
+    expect(invokeMock).toHaveBeenCalledWith("open_path_in_file_manager", { path: "/home/alice/shared" });
+    await user.click(within(detail).getByText("Where does this come from?"));
+    expect(within(detail).getByText(/Additional working directory/)).toBeVisible();
+    await user.click(within(detail).getAllByRole("button", { name: /^Open / })[0]);
+    expect(invokeMock).toHaveBeenCalledWith("open_source_file", { path: expect.stringMatching(/^\/home\/alice\//) });
   });
 
-  it("shows all details of a finding and its actions", async () => {
+  it("shows the access to the whole computer with its warning", async () => {
     backend(LINUX_BASIC);
     renderApp();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Show details for /home/alice/app" }));
-
-    const detail = screen.getByRole("region", { name: /Details:/ });
-    expect(within(detail).getByRole("heading", { level: 2 })).toHaveFocus();
-    expect(within(detail).getByText(/Known project/)).toBeInTheDocument();
-    expect(within(detail).getByText("heuristic (undocumented source)")).toBeInTheDocument();
-    expect(within(detail).getByText("/projects/~1home~1alice~1app")).toBeInTheDocument();
-    expect(within(detail).getAllByText(/^Contains:/).length).toBe(2);
-
-    await user.click(within(detail).getByRole("button", { name: "Show in file manager" }));
-    expect(invokeMock).toHaveBeenCalledWith("open_path_in_file_manager", { path: "/home/alice/app" });
-    await user.click(within(detail).getByRole("button", { name: "Open configuration file" }));
-    expect(invokeMock).toHaveBeenCalledWith("open_source_file", { path: "/home/alice/.claude.json" });
-
-    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    await user.click(within(detail).getByRole("button", { name: "Copy finding as JSON" }));
-    expect(JSON.parse(writeText.mock.calls[0][0])).toMatchObject({ id: "claude-code-82109f3dda6ade2f" });
-    expect(within(detail).getByText("Copied to the clipboard.")).toBeInTheDocument();
-
-    // Related findings are links to their details.
-    const related = within(detail).getAllByRole("button", { name: /\/home\/alice\/app\/src/ })[0];
-    await user.click(related);
-    expect(screen.getByRole("region", { name: /Details: \/home\/alice\/app\/src/ })).toBeInTheDocument();
-  });
-
-  it("shows warnings with their severity", async () => {
-    backend(LINUX_BASIC);
-    renderApp();
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Show details for Bash" }));
-    const detail = screen.getByRole("region", { name: /Details:/ });
+    await user.click(await screen.findByRole("button", { name: "whole computer" }));
+    const detail = screen.getByRole("region", { name: "Whole computer" });
+    expect(within(detail).getByText("through shell commands · asks first")).toBeInTheDocument();
     expect(within(detail).getByText(/No sandbox is configured/)).toBeInTheDocument();
+  });
+
+  it("lists what is not in the tree in a dialog", async () => {
+    backend(LINUX_BASIC);
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: "Not in the tree (3)" }));
+    const dialog = screen.getByRole("dialog", { name: "Not in the tree" });
+    expect(within(dialog).getByRole("heading", { name: "Folder no longer exists" })).toBeInTheDocument();
+    expect(within(dialog).getByText("/etc/shadow")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens and closes branches", async () => {
+    backend(CODEX_APP);
+    renderApp();
+    const user = userEvent.setup();
+    expect(await screen.findByRole("button", { name: "Notes" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Collapse Documents" }));
+    expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Expand Documents" }));
+    expect(screen.getByRole("button", { name: "Notes" })).toBeInTheDocument();
   });
 
   it("explains a refused open action", async () => {
     backend(LINUX_BASIC, { open_path_in_file_manager: { kind: "pathNotInReport", detail: "/home/alice/app" } });
     renderApp();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Show details for /home/alice/app" }));
-    await user.click(screen.getByRole("button", { name: "Show in file manager" }));
+    await user.click(await screen.findByRole("button", { name: "~/app: Show in file manager" }));
     expect(await screen.findByText(/not part of the last scan/)).toBeInTheDocument();
   });
 
@@ -135,7 +131,7 @@ describe("App", () => {
     backend(NOT_DETECTED);
     const { unmount } = renderApp();
     expect(await screen.findByText("No supported agent was found on this computer.")).toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     unmount();
 
     backend(NO_CONFIG);
@@ -149,6 +145,9 @@ describe("App", () => {
     expect(await screen.findByText(/only partially successful/)).toBeInTheDocument();
     expect(screen.getByText("1 configuration file(s) could not be read.")).toBeInTheDocument();
     expect(screen.getByText(/configuration file\(s\) contain invalid values/)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: /^Diagnostics/ }));
     expect(screen.getByText(/The file is not valid JSON/)).toBeVisible();
   });
 
@@ -159,16 +158,16 @@ describe("App", () => {
     expect(alert).toHaveTextContent("The scan failed unexpectedly. Details: thread panicked");
     backend(LINUX_BASIC);
     await userEvent.setup().click(within(alert).getByRole("button", { name: "Scan again" }));
-    expect(await screen.findByText(/of 10 findings/)).toBeInTheDocument();
+    expect(await screen.findByRole("navigation")).toBeInTheDocument();
   });
 
   it("switches the language", async () => {
     backend(LINUX_BASIC);
     renderApp("de");
-    expect(await screen.findByText(/von 10 Befunden/)).toBeInTheDocument();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Details zu /home/alice/app anzeigen" }));
+    expect(await screen.findByRole("button", { name: /^Ganzer Computer/ })).toBeInTheDocument();
     expect(screen.getByText(/Bekanntes Projekt:/)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Mehr" }));
     await user.selectOptions(screen.getByLabelText("Sprache"), "en");
     expect(screen.getByText(/Known project:/)).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
@@ -178,7 +177,8 @@ describe("App", () => {
     backend(LINUX_BASIC, { export_scan: "/home/alice/report.json" });
     renderApp();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Export …" }));
+    await user.click(await screen.findByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: "Export …" }));
     const dialog = screen.getByRole("dialog", { name: "Export report" });
     await user.click(within(dialog).getByLabelText(/^JSON/));
     await user.click(within(dialog).getByLabelText("Home directory as ~ and anonymised user names"));
@@ -195,7 +195,8 @@ describe("App", () => {
     backend(LINUX_BASIC, { export_scan: null });
     renderApp("de");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Exportieren …" }));
+    await user.click(await screen.findByRole("button", { name: "Mehr" }));
+    await user.click(screen.getByRole("button", { name: "Exportieren …" }));
     const dialog = screen.getByRole("dialog", { name: "Bericht exportieren" });
     await user.click(within(dialog).getByRole("button", { name: "Speichern …" }));
     const call = invokeMock.mock.calls.find(([command]) => command === "export_scan")!;
@@ -210,7 +211,8 @@ describe("App", () => {
     backend(LINUX_BASIC, { export_scan: { kind: "exportFailed", detail: "/readonly/report.md: denied" } });
     renderApp();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Export …" }));
+    await user.click(await screen.findByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("button", { name: "Export …" }));
     const dialog = screen.getByRole("dialog", { name: "Export report" });
     await user.click(within(dialog).getByRole("button", { name: "Save …" }));
     expect(

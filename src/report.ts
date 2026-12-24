@@ -1,28 +1,8 @@
 // Derived information about a scan report, independent of the UI.
-import type { Diagnostic, Finding, ScanReport, Severity, Warning } from "./types/report";
-
-export function allFindings(report: ScanReport): Finding[] {
-  return report.results.flatMap((result) => result.findings);
-}
+import type { Diagnostic, ScanReport } from "./types/report";
 
 export function allDiagnostics(report: ScanReport): Diagnostic[] {
   return report.results.flatMap((result) => result.diagnostics);
-}
-
-export function warningCount(report: ScanReport): number {
-  return allFindings(report).reduce((sum, finding) => sum + finding.warnings.length, 0);
-}
-
-const SEVERITY_ORDER: Severity[] = ["info", "low", "medium", "high"];
-
-export function maxSeverity(warnings: Warning[]): Severity | null {
-  let max: Severity | null = null;
-  for (const warning of warnings) {
-    if (max === null || SEVERITY_ORDER.indexOf(warning.severity) > SEVERITY_ORDER.indexOf(max)) {
-      max = warning.severity;
-    }
-  }
-  return max;
 }
 
 const UNREADABLE_CODES = ["unreadableFile", "fileTooLarge", "notARegularFile"];
