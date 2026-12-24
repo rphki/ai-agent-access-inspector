@@ -26,7 +26,7 @@ const CHECKS = {
   "web-lint": { lane: "web", fast: true, run: ["pnpm", "lint"] },
   "web-test": { lane: "web", run: ["pnpm", "test"] },
   "web-build": { lane: "web", run: ["pnpm", "build"] },
-  scripts: { lane: "other", run: ["node", "--test", "scripts/local-checks.test.mjs"] },
+  scripts: { lane: "other", run: ["node", "--test", "scripts/local-checks.test.mjs", "scripts/docs-watch.test.mjs"] },
   yaml: { lane: "other", needs: ["ruby", "--version"], run: ["ruby", "-e", RUBY_YAML] },
   "cargo-deny": { lane: "other", network: true, needs: ["cargo", "deny", "--version"], run: ["cargo", "deny", "check"] },
   "npm-audit": { lane: "other", network: true, run: ["pnpm", "audit"] },
@@ -39,6 +39,7 @@ const WEB = ["web-types", "web-lint", "web-test", "web-build"];
 export function checksFor(path) {
   const name = path.split("/").at(-1);
   if (path.startsWith("fixtures/")) return [...RUST, ...WEB];
+  if (/^docs\/docs-watch\/.*\.json$/.test(path)) return ["scripts"];
   if (name.endsWith(".md") || path.startsWith("docs/")) return [];
   if (["LICENSE", "NOTICE", ".gitignore"].includes(name)) return [];
   if (/^\.claude\/[^/]+\.json$/.test(path)) return [];

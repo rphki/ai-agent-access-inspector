@@ -18,6 +18,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - GUI: a list below the tree shows every supported agent as found or not found; *What is checked?* explains what is covered and what is not
 - Documentation: `README.md` and `SPEC.md` say which agents are in scope and which are not
 - Documentation: new `SPEC.md` (what the application does today) and `change-specs/`, `ARCHITECTURE.md` moved to the root and updated, roadmap shortened
+- Development: the skill `docs-watch` compares the vendors' documentation with the scanners and writes an issue about what must be implemented
 - Development: `pnpm check:changes` runs the local checks that match a change; Git hooks and a Claude Code hook call it
 
 ### Removed

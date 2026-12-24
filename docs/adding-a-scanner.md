@@ -297,6 +297,7 @@ Add unit tests next to the code for parsing details that a fixture would make ha
 
 - The specification `docs/<agent>-scanner.md` matches the implementation.
 - [docs/privacy.md](privacy.md): sources and keys read.
+- `docs/docs-watch/<agent>.json`: the documentation the scanner is based on, see [docs-watch](docs-watch/README.md).
 - [docs/roadmap.md](roadmap.md): status of the scanner.
 - `CHANGELOG.md`: an entry under `Unreleased`.
 - `README.md`: the table of supported agents.
