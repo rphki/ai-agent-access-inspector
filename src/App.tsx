@@ -1,21 +1,24 @@
 import { Component, useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { accessView, allNodes, COMPUTER_ID, initiallyOpen } from "./access";
 import { api } from "./api";
+import { AccessTree } from "./components/AccessTree";
 import { errorText } from "./components/errors";
-import { LANGUAGES, useI18n } from "./i18n";
-import type { Language } from "./i18n";
-import { Detail } from "./pages/Detail";
-import { Overview } from "./pages/Overview";
-import { Results } from "./pages/Results";
-import { allFindings } from "./report";
+import { LocationDetail } from "./components/LocationDetail";
+import { StateBanner } from "./components/StateBanner";
+import { Toolbar } from "./components/Toolbar";
+import { useI18n } from "./i18n";
+import { reportState } from "./report";
 import type { StoredScan } from "./types/report";
 
 export default function App() {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const [scan, setScan] = useState<StoredScan | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Branches the user opened or closed; the others follow `initiallyOpen`. */
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
   const runScan = useCallback(() => {
     setRunning(true);
@@ -34,30 +37,31 @@ export default function App() {
     );
   }, [runScan]);
 
-  const findings = useMemo(() => (scan ? allFindings(scan.report) : []), [scan]);
-  const selected = findings.find((f) => f.id === selectedId) ?? null;
+  const view = useMemo(() => (scan ? accessView(scan.report) : null), [scan]);
+  const openAtStart = useMemo(() => new Set(view ? initiallyOpen(view.tree) : []), [view]);
+  const isOpen = (id: string) => toggled[id] ?? openAtStart.has(id);
+
+  const folders = view ? allNodes(view.tree).flatMap((node) => node.location ?? []) : [];
+  const computer = view?.computer ?? null;
+  // Without a (still valid) selection the first folder is shown.
+  const selected =
+    (selectedId === COMPUTER_ID ? computer : folders.find((folder) => folder.id === selectedId)) ??
+    folders[0] ??
+    computer;
 
   return (
-    <div className="app">
-      <header>
-        <div>
-          <h1>{t("app.title")}</h1>
-          <p className="small">
-            {t("app.tagline")}
-          </p>
-        </div>
-        <label>
-          {t("app.language")}{" "}
-          <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
-            {LANGUAGES.map((lang) => (
-              <option key={lang} value={lang}>
-                {t(`language.${lang}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </header>
+    <div className={selected ? "app" : "app app-empty"}>
+      {view && selected && (
+        <AccessTree
+          view={view}
+          selectedId={selected.id}
+          isOpen={isOpen}
+          onToggle={(id) => setToggled((previous) => ({ ...previous, [id]: !isOpen(id) }))}
+          onSelect={setSelectedId}
+        />
+      )}
       <main>
+        {scan && view && <Toolbar scan={scan} view={view} running={running} onScan={runScan} />}
         {error !== null && (
           <div role="alert" className="banner banner-error">
             <p>
@@ -68,18 +72,15 @@ export default function App() {
             </button>
           </div>
         )}
-        {!scan && running && <p role="status">{t("state.running")}</p>}
-        {!scan && !running && error === null && <p role="status">{t("state.loading")}</p>}
-        {scan && (
-          <>
-            <Overview scan={scan} running={running} onScan={runScan} />
-            {findings.length > 0 && (
-              <div className="split">
-                <Results findings={findings} selectedId={selectedId} onSelect={setSelectedId} />
-                <Detail key={selected?.id ?? ""} finding={selected} findings={findings} onSelect={setSelectedId} />
-              </div>
-            )}
-          </>
+        {!scan && error === null && <p role="status">{t(running ? "state.running" : "state.loading")}</p>}
+        {scan && <StateBanner state={reportState(scan.report)} />}
+        {view && selected && (
+          <LocationDetail
+            key={selected.id}
+            location={selected}
+            home={view.home}
+            onComputer={computer && selected !== computer ? () => setSelectedId(COMPUTER_ID) : null}
+          />
         )}
       </main>
     </div>

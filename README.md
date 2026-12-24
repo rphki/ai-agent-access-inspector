@@ -8,26 +8,19 @@ Supported agents: **Claude Code** and **ChatGPT / Codex** (the ChatGPT desktop a
 - **Local:** no network access, no telemetry, no account. Nothing leaves your computer unless you export a report yourself.
 - **Explained:** every finding names its source file and position, says what it means and warns about broad or sensitive grants.
 
-![Overview of a scan](docs/images/overview.png)
+![Access tree with the details of a folder](docs/images/overview.png)
 
 > **Status:** pre-release (`0.x`). The builds are not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
 
 ## What it shows
 
-For each detected agent, the application lists the folders and rules that grant, restrict or suggest file access:
+The application shows one tree of all folders your agents have access to, and nothing else: no empty levels, no irrelevant folders. *Whole computer* at the top stands for access that is not limited to a folder, for example through shell commands without a sandbox or MCP servers.
 
-| Column | Meaning |
-|---|---|
-| Folder or rule | the path or permission rule, normalised (`~`, variables and relative paths resolved) |
-| Effect | **Allow** (no prompt), **Ask** (prompt), **Deny** |
-| Status | **Configured** (written in a configuration), **Observed** (the agent has worked there), **Potential** (reachable through shell commands or system rights), **Blocked**, **Unknown** |
-| Scope | where it is configured: **Managed** (administrator), **User**, **Project**, **Project (local)**, … |
-| Confidence | how sure the tool is; sources that are not officially documented get at most *medium* |
-| Warnings | e.g. the whole home directory, credential folders, missing paths, rules that never take effect |
+Selecting a folder shows which agents and MCP servers can **read** or **write** there, whether they ask first, and what is excepted. Warnings point out broad or sensitive grants, such as the whole home directory or credential folders. *Where does this come from?* names the configuration file, the position and the original rule behind each access.
 
-Selecting a finding shows all details: the original rule, the exact position in the configuration file, whether the path exists, related and conflicting rules, and buttons to show the folder or open the configuration file.
+![Details of a folder with the configuration sources](docs/images/results-detail.png)
 
-![Results with a filter and the detail view](docs/images/results-detail.png)
+Rules without an effect, folders that no longer exist and diagnostics are in the menu.
 
 The full data model is described in [docs/findings-model.md](docs/findings-model.md); how the agents' configuration is evaluated in [docs/claude-code-scanner.md](docs/claude-code-scanner.md) and [docs/codex-scanner.md](docs/codex-scanner.md).
 
@@ -59,9 +52,9 @@ On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare wi
 
 ## Usage
 
-Start the application. It scans immediately; *Scan again* repeats the scan after you changed a configuration. Use the filters to narrow the list, e.g. to findings with warnings or to paths that exist.
+Start the application. It scans immediately; *Scan again* repeats the scan after you changed a configuration.
 
-**Export:** *Export …* saves the report as Markdown (readable, in the GUI language) or JSON (machine-readable). Before saving you choose how paths appear: full, with the home directory as `~`, or additionally with anonymised user names. Secrets such as tokens are always redacted. What is read and what is never shown is described in [docs/privacy.md](docs/privacy.md).
+**Export:** *Export …* in the menu saves the report as Markdown (readable, in the GUI language) or JSON (machine-readable). Before saving you choose how paths appear: full, with the home directory as `~`, or additionally with anonymised user names. Secrets such as tokens are always redacted. What is read and what is never shown is described in [docs/privacy.md](docs/privacy.md).
 
 ![Export dialog](docs/images/export.png)
 

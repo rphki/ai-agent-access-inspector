@@ -1,22 +1,17 @@
 import { useI18n } from "../i18n";
 import type { Diagnostic } from "../types/report";
+import { Dialog } from "./Dialog";
 
-export function Diagnostics({ diagnostics }: { diagnostics: Diagnostic[] }) {
+export function DiagnosticsDialog({ diagnostics, onClose }: { diagnostics: Diagnostic[]; onClose: () => void }) {
   const { t, tm } = useI18n();
-  if (diagnostics.length === 0) {
-    return null;
-  }
   return (
-    <details className="diagnostics" open={diagnostics.some((d) => d.level === "error")}>
-      <summary>
-        {t("overview.diagnostics")} ({diagnostics.length})
-      </summary>
-      <ul>
+    <Dialog heading={t("overview.diagnostics")} onClose={onClose}>
+      <ul className="diagnostics">
         {diagnostics.map((diagnostic, index) => (
           <li key={index} className={`level-${diagnostic.level}`}>
             <span className="badge">{t(`level.${diagnostic.level}`)}</span> {tm(diagnostic.message)}
             {diagnostic.file && (
-              <div className="mono small">
+              <div className="mono small muted">
                 {diagnostic.file}
                 {diagnostic.pointer && ` · ${diagnostic.pointer}`}
               </div>
@@ -24,6 +19,6 @@ export function Diagnostics({ diagnostics }: { diagnostics: Diagnostic[] }) {
           </li>
         ))}
       </ul>
-    </details>
+    </Dialog>
   );
 }

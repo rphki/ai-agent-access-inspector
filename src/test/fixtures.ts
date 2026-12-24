@@ -2,7 +2,8 @@
 import linuxBasic from "../../fixtures/claude-code/linux-basic/expected.json";
 import malformed from "../../fixtures/claude-code/malformed/expected.json";
 import notDetected from "../../fixtures/claude-code/not-detected/expected.json";
-import type { ScanResult, StoredScan } from "../types/report";
+import codexApp from "../../fixtures/codex/macos-app/expected.json";
+import type { OperatingSystem, ScanReport, ScanResult, StoredScan } from "../types/report";
 
 export function storedScan(...results: unknown[]): StoredScan {
   return {
@@ -16,6 +17,12 @@ export function storedScan(...results: unknown[]): StoredScan {
   };
 }
 
+/** Report from several fixtures of one system. */
+export function reportOf(operatingSystem: OperatingSystem, ...results: unknown[]): ScanReport {
+  return { ...storedScan(...results).report, operatingSystem };
+}
+
+export const CODEX_APP: StoredScan = { ...storedScan(codexApp), report: reportOf("macos", codexApp) };
 export const LINUX_BASIC = storedScan(linuxBasic);
 export const MALFORMED = storedScan(malformed);
 export const NOT_DETECTED = storedScan(notDetected);

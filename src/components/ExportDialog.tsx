@@ -1,25 +1,20 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { api } from "../api";
 import { CATALOGS, useI18n } from "../i18n";
 import type { ExportFormat, PathPrivacy } from "../types/report";
+import { Dialog } from "./Dialog";
 import { errorText } from "./errors";
 
 const FORMATS: ExportFormat[] = ["markdown", "json"];
 const PRIVACY: PathPrivacy[] = ["full", "home", "anonymized"];
 
 /** Export dialog (SPEC.md, Export). The backend asks where to save. */
-export function ExportDialog() {
+export function ExportDialog({ onClose }: { onClose: () => void }) {
   const { t, language } = useI18n();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [format, setFormat] = useState<ExportFormat>("markdown");
   const [privacy, setPrivacy] = useState<PathPrivacy>("full");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
-
-  const open = () => {
-    setStatus("");
-    dialog.current?.showModal();
-  };
 
   const submit = () => {
     setBusy(true);
@@ -35,55 +30,49 @@ export function ExportDialog() {
   };
 
   return (
-    <>
-      <button type="button" className="secondary" onClick={open}>
-        {t("action.export")}
-      </button>
-      <dialog ref={dialog} aria-labelledby="export-heading" className="export-dialog">
-        <h2 id="export-heading">{t("export.heading")}</h2>
-        <fieldset>
-          <legend>{t("export.format")}</legend>
-          {FORMATS.map((value) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="export-format"
-                value={value}
-                checked={format === value}
-                onChange={() => setFormat(value)}
-              />
-              {t(`export.format.${value}`)}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>{t("export.privacy")}</legend>
-          {PRIVACY.map((value) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="export-privacy"
-                value={value}
-                checked={privacy === value}
-                onChange={() => setPrivacy(value)}
-              />
-              {t(`export.privacy.${value}`)}
-            </label>
-          ))}
-        </fieldset>
-        <p className="small">{t("export.note")}</p>
-        <p className="small" role="status" aria-live="polite">
-          {status}
-        </p>
-        <div className="actions">
-          <button type="button" onClick={submit} disabled={busy}>
-            {t("export.submit")}
-          </button>
-          <button type="button" className="secondary" onClick={() => dialog.current?.close()}>
-            {t("action.close")}
-          </button>
-        </div>
-      </dialog>
-    </>
+    <Dialog
+      heading={t("export.heading")}
+      onClose={onClose}
+      actions={
+        <button type="button" onClick={submit} disabled={busy}>
+          {t("export.submit")}
+        </button>
+      }
+    >
+      <fieldset>
+        <legend>{t("export.format")}</legend>
+        {FORMATS.map((value) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="export-format"
+              value={value}
+              checked={format === value}
+              onChange={() => setFormat(value)}
+            />
+            {t(`export.format.${value}`)}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>{t("export.privacy")}</legend>
+        {PRIVACY.map((value) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="export-privacy"
+              value={value}
+              checked={privacy === value}
+              onChange={() => setPrivacy(value)}
+            />
+            {t(`export.privacy.${value}`)}
+          </label>
+        ))}
+      </fieldset>
+      <p className="small">{t("export.note")}</p>
+      <p className="small" role="status" aria-live="polite">
+        {status}
+      </p>
+    </Dialog>
   );
 }
