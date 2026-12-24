@@ -63,8 +63,9 @@ Out of scope: an attacker with administrator rights on the user's machine, side 
 | Threat | Mitigation | Evidence |
 |---|---|---|
 | Script injection through displayed values | React renders values as text; no `dangerouslySetInnerHTML`, no `eval`; CSP `script-src 'self'`, no remote sources, `object-src 'none'`; `freezePrototype` | `tauri.conf.json`, code review of `src/` |
-| A compromised frontend calls powerful APIs | the capability grants only the app's seven commands; no core, file system, shell, dialog or opener permissions for the frontend | `capabilities/default.json`, generated permissions |
+| A compromised frontend calls powerful APIs | the capability grants only the app's eight commands; no core, file system, shell, dialog or opener permissions for the frontend | `capabilities/default.json`, generated permissions |
 | Opening arbitrary paths or programs | open commands accept only paths from the last report (exact match); revealing never runs anything; opening only regular `.json`/`.md` files after resolving symlinks | tests in `commands/open.rs` |
+| Opening arbitrary web pages | `open_documentation` accepts only names from a fixed list; the addresses are constants in the backend | tests in `commands/docs.rs` |
 | Writing arbitrary files | `export_scan` takes no path; the save dialog is opened by the backend and the user picks the file | `commands/mod.rs` |
 
 ### 4.4 Build and release pipeline

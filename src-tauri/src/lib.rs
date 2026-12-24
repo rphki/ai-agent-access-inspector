@@ -24,6 +24,7 @@ pub fn run() {
             commands::get_app_info,
             commands::open_path_in_file_manager,
             commands::open_source_file,
+            commands::open_documentation,
             commands::export_scan,
         ])
         .run(tauri::generate_context!())

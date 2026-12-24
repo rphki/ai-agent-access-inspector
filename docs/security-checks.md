@@ -2,6 +2,17 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0009 – Limits explained (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Opening web pages | new command `open_documentation` with its own permission; it takes a name from a fixed list, never an address, and opens a constant `https` address in the default browser | tests in `commands/docs.rs`, `App.test.tsx`; review of `capabilities/default.json` |
+| Network | the application itself still loads nothing; the content security policy is unchanged | review of `tauri.conf.json` |
+| Data shown | fixed texts only; nothing new is read or exported, and no address contains data of the scan | code review of `RightsDialog.tsx`, `SupportedAgents.tsx` |
+| Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
+
+Open: the content of the linked pages is outside the inspector's control.
+
 ## AI-0005 – Supported agents in the GUI (2026-12-24)
 
 | Topic | Check | Result |

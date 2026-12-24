@@ -12,6 +12,12 @@ It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **M
 
 > **Status:** pre-release (`0.x`). The builds are not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
 
+## An overview, not a guarantee
+
+The tool shows what your agents may do according to their configuration, as far as it is known from the official documentation. It does not promise to be complete or up to date: with AI agents, something can change every few days. It is meant to give you a feeling for what is open, not to make anything secure.
+
+Rules in an agent's settings prevent many accidents, but a coding agent writes and runs programs, and rules alone do not stop those. If you want to rely on a boundary, run the agent in an isolated environment, for example with [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/). *How reliable are the permissions?* in the application explains this for each agent.
+
 ## Scope
 
 The tool covers standalone agents that run on your computer and keep their permissions in readable configuration files.

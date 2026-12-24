@@ -3,6 +3,7 @@ import { useI18n } from "../i18n";
 import type { ScanResult } from "../types/report";
 import { Dialog } from "./Dialog";
 import { FoundIcon, NotFoundIcon } from "./icons";
+import { RightsDialog } from "./RightsDialog";
 
 /** The usual configuration folder, shown if no agent was found. */
 const FOLDERS: Record<string, string> = {
@@ -24,7 +25,7 @@ export function CheckedAgents({ results }: { results: ScanResult[] }) {
           <AgentRow key={result.scanner.id} result={result} />
         ))}
       </ul>
-      <ScopeButton results={results} />
+      <Explanations results={results} />
     </section>
   );
 }
@@ -46,7 +47,7 @@ export function EmptyState({ results }: { results: ScanResult[] }) {
           />
         ))}
       </ul>
-      <ScopeButton results={results} />
+      <Explanations results={results} />
     </section>
   );
 }
@@ -70,39 +71,74 @@ function AgentRow({ result, covers, folder }: { result: ScanResult; covers?: str
   );
 }
 
-/** Opens the explanation of what is checked and what is not. */
-function ScopeButton({ results }: { results: ScanResult[] }) {
+/** Says that the app gives no guarantee, and opens the explanations behind it. */
+function Explanations({ results }: { results: ScanResult[] }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState<"scope" | "basics" | "isolate" | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const close = () => {
-    setOpen(false);
-    button.current?.focus();
+    setOpen(null);
+    opener.current?.focus();
   };
+  const link = (dialog: "scope" | "basics", heading: string) => (
+    <button
+      type="button"
+      className="plain link"
+      onClick={(event) => {
+        opener.current = event.currentTarget;
+        setOpen(dialog);
+      }}
+    >
+      {t(heading)}
+    </button>
+  );
   return (
-    <>
-      <button ref={button} type="button" className="plain link" onClick={() => setOpen(true)}>
-        {t("scope.heading")}
-      </button>
-      {open && (
-        <Dialog heading={t("scope.heading")} onClose={close}>
-          <p className="muted">{t("scope.intro")}</p>
-          <ul>
-            {results.map((result) => (
-              <AgentRow key={result.scanner.id} result={result} covers={t(`scope.covers.${result.scanner.id}`)} />
-            ))}
-          </ul>
-          <h3>{t("scope.notChecked")}</h3>
-          <dl className="not-checked">
-            {["editors", "chats", "runtime"].map((topic) => (
-              <div key={topic}>
-                <dt>{t(`scope.${topic}`)}</dt>
-                <dd className="muted small">{t(`scope.${topic}.detail`)}</dd>
-              </div>
-            ))}
-          </dl>
-        </Dialog>
-      )}
-    </>
+    <div className="explanations">
+      <p className="muted small">{t("scope.noGuarantee")}</p>
+      {link("scope", "scope.heading")}
+      {link("basics", "rights.heading")}
+      {open === "scope" && <ScopeDialog results={results} onIsolate={() => setOpen("isolate")} onClose={close} />}
+      {(open === "basics" || open === "isolate") && <RightsDialog start={open} onClose={close} />}
+    </div>
+  );
+}
+
+interface ScopeProps {
+  results: ScanResult[];
+  onIsolate: () => void;
+  onClose: () => void;
+}
+
+/** Explains what the app can promise, what is checked and what is not. */
+function ScopeDialog({ results, onIsolate, onClose }: ScopeProps) {
+  const { t } = useI18n();
+  return (
+    <Dialog heading={t("scope.heading")} onClose={onClose}>
+      <section className="disclaimer">
+        <h3>{t("scope.disclaimer")}</h3>
+        <p>{t("scope.disclaimer.source")}</p>
+        <p>
+          {t("scope.disclaimer.purpose")}{" "}
+          <button type="button" className="plain link" onClick={onIsolate}>
+            {t("scope.disclaimer.isolate")}
+          </button>
+        </p>
+      </section>
+      <p className="muted">{t("scope.intro")}</p>
+      <ul>
+        {results.map((result) => (
+          <AgentRow key={result.scanner.id} result={result} covers={t(`scope.covers.${result.scanner.id}`)} />
+        ))}
+      </ul>
+      <h3>{t("scope.notChecked")}</h3>
+      <dl className="not-checked">
+        {["editors", "chats", "runtime"].map((topic) => (
+          <div key={topic}>
+            <dt>{t(`scope.${topic}`)}</dt>
+            <dd className="muted small">{t(`scope.${topic}.detail`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </Dialog>
   );
 }
