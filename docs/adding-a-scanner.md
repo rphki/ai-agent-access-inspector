@@ -1,6 +1,6 @@
 # Adding a scanner
 
-This guide walks through adding support for a new AI agent. A scanner detects the agent, reads its configuration tolerantly and translates it into findings: which paths the agent (or one of its MCP servers) may read or write, and under which rule. Everything after that (path analysis, deduplication, redaction, export, GUI) is shared and needs no changes.
+This guide walks through adding support for a new AI agent. A scanner detects the agent, reads its configuration tolerantly and translates it into findings: which paths the agent (or one of its MCP servers) may read or write, and under which rule. Everything after that (path analysis, deduplication, redaction, export, GUI) is shared. Only if the agent combines its rules differently from the others, `src/access.ts` needs a small change, so check the result in the tree.
 
 The examples use an invented agent "Example Agent" with the id `example-agent` and a settings file `~/.example/settings.json`:
 

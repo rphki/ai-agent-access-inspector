@@ -1,0 +1,2 @@
+trusted = ["/home/alice/app"]
+untrusted = []

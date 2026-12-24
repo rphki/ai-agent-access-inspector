@@ -1,0 +1,5 @@
+default_approval_policy = "ask"
+
+[tools.read_file]
+allowlist = ["/srv/data/*"]
+denylist = ["/srv/private/*"]

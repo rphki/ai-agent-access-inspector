@@ -1,0 +1,5 @@
+default_agent = "plan"
+enabled_tools = ["read_*", "bash"]
+
+[tools.bash]
+permission = "always"

@@ -35,12 +35,12 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | `crates/inspector-core/src/` | all logic, no Tauri dependency |
 | ├ `context.rs`, `platform/` | `ScanContext`, captured environment variables, operating system |
 | ├ `scanner.rs`, `scanners/mod.rs` | trait `AgentScanner`, `run_scan`; the registry |
-| ├ `scanners/claude_code/`, `scanners/codex/`, `scanners/demo.rs` | one scanner per agent |
+| ├ `scanners/claude_code/`, `scanners/codex/`, `scanners/mistral_vibe/`, `scanners/demo.rs` | one scanner per agent |
 | ├ `analysis/` | `path` (`TargetPath`), `resolve`, `pattern`, `fs`; `analyze` in `mod.rs` |
 | ├ `model/` | findings, diagnostics, report; `message.rs` holds the English text catalog |
 | ├ `read.rs`, `redact.rs` | safe reading, redaction of secrets |
 | └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
-| `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs` |
+| `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` |
 | `crates/inspector-cli/src/main.rs` | the CLI |
 | `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `export.rs`) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
@@ -68,10 +68,11 @@ pub trait AgentScanner: Send + Sync {
 ```
 
 - `scan` returns `ScanOutput` (findings, diagnostics, summary). `run_scan` adds metadata and detection result, so every scanner yields the same result structure.
-- Scanners are stateless static values registered in `scanners/mod.rs`: `REAL` for real agents (`claude-code`, `codex`), `EXTRA` for scanners that only run when selected explicitly (`demo`).
+- Scanners are stateless static values registered in `scanners/mod.rs`: `REAL` for real agents (`claude-code`, `codex`, `mistral-vibe`), `EXTRA` for scanners that only run when selected explicitly (`demo`).
 - Scanners read files only through `read` (`read_json`, `read_toml`, `first_json_line`, `list_dir`): regular files only, at most 16 MiB, problems become diagnostics. Values that may carry secrets go through `redact` before they are put into a finding.
 - The Claude Code scanner (`scanners/claude_code/`) is split into `mod.rs` (locations, reading, orchestration), `projects.rs` (project discovery, session logs, Git root), `settings.rs` (levels, permission rules, modes, sandbox, summary), `rules.rs` (rule syntax and anchors) and `mcp.rs` (MCP servers, approvals, policies). Its specification is [claude-code-scanner.md](docs/claude-code-scanner.md).
 - The ChatGPT/Codex scanner (`scanners/codex/`) is split into `mod.rs` (locations, configuration layers, orchestration), `sandbox.rs` (sandbox mode, permission profiles, managed requirements), `projects.rs` (trusted projects, projects and chat folders of the app) and `mcp.rs` (MCP servers, plugins). Its specification is [codex-scanner.md](docs/codex-scanner.md). TOML is parsed into the same JSON value tree, so source positions stay JSON pointers.
+- The Mistral Vibe scanner (`scanners/mistral_vibe/`) is split into `mod.rs` (locations, configuration layers, orchestration), `projects.rs` (working folders, trust, project configuration), `tools.rs` (approval policy, tool permissions, path rules, shell, sandbox) and `mcp.rs` (MCP servers). Its specification is [mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md).
 - How to add a scanner: [adding-a-scanner.md](docs/adding-a-scanner.md).
 - Scanners read only through the `ScanContext`. They work with target paths and read files via `context.host_path(…)`, so that fixture scans can redirect them.
 - Scanners do not normalise paths globally, do not deduplicate across scanners, export nothing and never change configuration.

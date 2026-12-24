@@ -71,6 +71,17 @@ export const COMPUTER_ID = "computer";
 const NO_PROMPT_MODES = ["acceptEdits", "auto", "bypassPermissions"];
 const WORKING_DIRECTORY_KEYS = ["finding.knownProject", "finding.additionalDirectory"];
 const TEMPORARY_KEYS = ["finding.codex.slashTmp", "finding.codex.tmpdir"];
+const SHELL_KEYS = [
+  "finding.unsandboxedShell",
+  "finding.sandboxedShell",
+  "finding.mistralVibe.shell.allow",
+  "finding.mistralVibe.shell.ask",
+  "finding.mistralVibe.shell.classified",
+  "finding.mistralVibe.shell.unsandboxed",
+  "finding.mistralVibe.sandbox.default",
+];
+/** Rules that bind shell commands only, not the agent's file tools. */
+const SANDBOX_RULE = /^finding\.(?:mistralVibe\.)?sandbox\./;
 const HOME = /^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:\\Users\\[^\\]+)(?=[\\/]|$)/;
 
 // --- Paths -----------------------------------------------------------------
@@ -167,14 +178,17 @@ const covers = (finding: Finding, kind: "read" | "write") =>
 /** Rules in a project's settings only apply while the agent works in that project. */
 function ruleApplies(rule: Entry, grant: Entry, os: OperatingSystem): boolean {
   const { finding } = rule;
-  if (subjectIdOf(finding) !== subjectIdOf(grant.finding) || finding.explanation.key.startsWith("finding.sandbox.")) {
-    // Sandbox settings bind shell commands only, not the agent's file tools.
+  if (subjectIdOf(finding) !== subjectIdOf(grant.finding) || SANDBOX_RULE.test(finding.explanation.key)) {
     return false;
   }
   if (finding.scope !== "project" && finding.scope !== "projectLocal") {
     return true;
   }
   const file = finding.source.file;
+  if (finding.agentId === "mistral-vibe") {
+    // Vibe loads the `.vibe/config.toml` at or above the folder it works in, none from below.
+    return file !== null && startsWith(grant.key, comparable(segments(file), os).slice(0, -2));
+  }
   return (
     file === grant.finding.source.file || (file !== null && startsWith(comparable(segments(file), os), grant.key))
   );
@@ -185,7 +199,8 @@ const comparable = (parts: string[], os: OperatingSystem) =>
 
 /** The part of a rule from its first wildcard on, e.g. `**\/*.env`. */
 function patternOf(finding: Finding): string {
-  const parts = finding.target.raw.replace(/^\w+\((.*)\)$/, "$1").split("/");
+  const raw = finding.target.raw.replace(/^\w+\((.*)\)$/, "$1");
+  const parts = raw.split(/^[A-Za-z]:\\/.test(raw) ? /[\\/]/ : "/");
   const first = parts.findIndex((part) => /[*?[{!]/.test(part));
   return parts.slice(Math.max(first, 0)).join("/");
 }
@@ -254,7 +269,8 @@ export function accessView(report: ScanReport): AccessView {
       const parts = segments(basePath);
       const entry = { finding, parts, key: comparable(parts, os) };
       if (isGrant(finding)) grants.push(entry);
-      if (!isGrant(finding) || finding.effect === "ask") rules.push(entry);
+      // Mistral Vibe has no rules that ask: "ask" is the access without an allow rule.
+      if (!isGrant(finding) || (finding.effect === "ask" && finding.agentId !== "mistral-vibe")) rules.push(entry);
     }
   }
 
@@ -446,7 +462,7 @@ function computerAccess(findings: Finding[], levelsOf: (f: Finding) => { read: L
     read: max(own.map((f) => levelsOf(f).read)),
     write: max(own.map((f) => levelsOf(f).write)),
     inheritedFrom: null,
-    shell: own.every((f) => ["finding.unsandboxedShell", "finding.sandboxedShell"].includes(f.explanation.key)),
+    shell: own.every((f) => SHELL_KEYS.includes(f.explanation.key)),
     patterns: [],
     readOnly: [],
     blocked: [],

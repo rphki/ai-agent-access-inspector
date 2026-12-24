@@ -1,0 +1,395 @@
+{
+  "scanner": {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
+    "parserVersion": "1"
+  },
+  "detection": {
+    "status": "configured",
+    "evidence": [
+      "/home/alice/.vibe"
+    ],
+    "version": null
+  },
+  "findings": [
+    {
+      "id": "mistral-vibe-1c2867da7603dc37",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/srv/private/*",
+        "patternKind": "directory",
+        "basePath": "/srv/private",
+        "displayPath": "/srv/private"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/tools/read_file/denylist/1",
+        "rawValue": "/srv/private/*",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.rule.read.deny",
+        "args": {
+          "tool": "read_file"
+        },
+        "text": "Rule for read_file: Mistral Vibe may not read these files."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-a97795b5f7f78a29",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "shell: ask",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "shell: ask"
+      },
+      "effect": "ask",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.shell.ask",
+        "args": {},
+        "text": "Shell commands run with the user's rights. Mistral Vibe asks first, except for simple read-only commands in the working folder."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "unsandboxedShell"
+          },
+          "severity": "high",
+          "message": {
+            "key": "warning.unsandboxedShell",
+            "args": {},
+            "text": "No sandbox is configured; shell commands run with the user's rights."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-9bfb444463370a9b",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "outside_workdir: ask",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "outside_workdir: ask"
+      },
+      "effect": "ask",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.outside.ask",
+        "args": {},
+        "text": "Outside the working folder, Mistral Vibe can use files after asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "error",
+      "code": "invalidToml",
+      "message": {
+        "key": "diagnostic.invalidToml",
+        "args": {
+          "error": "line 1: string values must be quoted, expected literal string"
+        },
+        "text": "The file is not valid TOML: line 1: string values must be quoted, expected literal string"
+      },
+      "file": "/home/alice/.vibe/config.d/broken.toml",
+      "pointer": null
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "an array of strings",
+          "pointer": "/trusted"
+        },
+        "text": "Unexpected value at /trusted: expected an array of strings."
+      },
+      "file": "/home/alice/.vibe/trusted_folders.toml",
+      "pointer": "/trusted"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "a string",
+          "pointer": "/untrusted/0"
+        },
+        "text": "Unexpected value at /untrusted/0: expected a string."
+      },
+      "file": "/home/alice/.vibe/trusted_folders.toml",
+      "pointer": "/untrusted/0"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "an array of strings",
+          "pointer": "/projects/0/root_paths"
+        },
+        "text": "Unexpected value at /projects/0/root_paths: expected an array of strings."
+      },
+      "file": "/home/alice/.vibe/local_projects.toml",
+      "pointer": "/projects/0/root_paths"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "true or false",
+          "pointer": "/enable_auto_approve"
+        },
+        "text": "Unexpected value at /enable_auto_approve: expected true or false."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/enable_auto_approve"
+    },
+    {
+      "level": "warning",
+      "code": "unparsableRule",
+      "message": {
+        "key": "diagnostic.unparsableRule",
+        "args": {
+          "rule": "re:^bash$"
+        },
+        "text": "The rule re:^bash$ could not be interpreted."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/disabled_tools/0"
+    },
+    {
+      "level": "warning",
+      "code": "unknownKey",
+      "message": {
+        "key": "diagnostic.mistralVibe.unknownPolicy",
+        "args": {
+          "policy": "yolo"
+        },
+        "text": "The approval policy yolo is not known. The default accept-edits is shown; Mistral Vibe may not start with this setting."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/default_approval_policy"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "an array of strings",
+          "pointer": "/tools/read_file/allowlist"
+        },
+        "text": "Unexpected value at /tools/read_file/allowlist: expected an array of strings."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/tools/read_file/allowlist"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "a string",
+          "pointer": "/tools/read_file/denylist/0"
+        },
+        "text": "Unexpected value at /tools/read_file/denylist/0: expected a string."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/tools/read_file/denylist/0"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "an array of tables",
+          "pointer": "/mcp_servers"
+        },
+        "text": "Unexpected value at /mcp_servers: expected an array of tables."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/mcp_servers"
+    }
+  ],
+  "summary": [
+    {
+      "key": "approvalPolicy",
+      "label": {
+        "key": "summary.mistralVibe.approvalPolicy",
+        "args": {},
+        "text": "Approval policy"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "accept-edits"
+        },
+        "text": "accept-edits"
+      }
+    },
+    {
+      "key": "outsideWorkdir",
+      "label": {
+        "key": "summary.mistralVibe.outsideWorkdir",
+        "args": {},
+        "text": "Outside the working folder"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "ask"
+        },
+        "text": "ask"
+      }
+    },
+    {
+      "key": "sandbox",
+      "label": {
+        "key": "summary.sandbox",
+        "args": {},
+        "text": "Sandbox"
+      },
+      "value": {
+        "key": "value.disabled",
+        "args": {},
+        "text": "disabled"
+      }
+    },
+    {
+      "key": "managedSettings",
+      "label": {
+        "key": "summary.managedSettings",
+        "args": {},
+        "text": "Managed settings"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "projects",
+      "label": {
+        "key": "summary.projects",
+        "args": {},
+        "text": "Known projects"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "0"
+        },
+        "text": "0"
+      }
+    },
+    {
+      "key": "localMcpServers",
+      "label": {
+        "key": "summary.localMcpServers",
+        "args": {},
+        "text": "Local MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "remoteMcpServers",
+      "label": {
+        "key": "summary.remoteMcpServers",
+        "args": {},
+        "text": "Remote MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    }
+  ]
+}

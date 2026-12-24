@@ -2,6 +2,21 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0004 – Mistral Vibe scanner (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Files read | only the files in [mistral-vibe-scanner.md](mistral-vibe-scanner.md), section 3, through `read.rs`; the cached cloud settings are only checked for existence; `.env`, token files, logs and the history are never opened; no `std::fs`, `std::env` or `std::process` | code review of `scanners/mistral_vibe/`; fixture `mcp` with `.env` and a token file |
+| Environment | `VIBE_HOME` is new in `CAPTURED_ENV_VARS`; it holds a path | code review of `context.rs` |
+| Malformed and hostile files | same limits as for Codex; lists of folders are capped at 1,000 entries; tool patterns are limited to 64 characters because matching is recursive | code review; fixture `malformed` |
+| Secrets in output | MCP `env`, `headers`, `url`, `auth` and `api_key_env` are never read into findings; command lines go through `redact_args` | fixtures `mcp`, `macos-managed` with invented secrets; `no_secret_from_any_fixture_appears_in_the_output`, `exports_contain_no_secrets_home_or_user_names` |
+| Untrusted projects | configuration of untrusted folders is not evaluated, only named | fixtures `linux-basic`, `project-levels` |
+| Nothing executed | `vibe` and MCP servers are never started | code review |
+| Nothing hidden silently | every finding is in the tree, under *Whole computer* or under *Not in the tree* | test over all fixtures in `access.test.ts` |
+| Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
+
+Open: not yet tried with a used installation; the sandbox rules were compared with the source only.
+
 ## AI-0003 – Access tree (2026-12-24)
 
 | Topic | Check | Result |

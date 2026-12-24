@@ -1,0 +1,6 @@
+[tools.read_file]
+allowlist_extra = ["/srv/extra/*"]
+denylist = ["/home/alice/work/nested/keys/*"]
+
+[tools.write_file]
+permission = "always"

@@ -1,0 +1,4 @@
+[[mcp_servers]]
+name = "files"
+transport = "stdio"
+command = ["npx", "@modelcontextprotocol/server-filesystem", "./data"]

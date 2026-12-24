@@ -20,6 +20,7 @@ Properties that always hold:
 |---|---|---|
 | `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
 | `codex` | ChatGPT desktop app and Codex CLI, which share `~/.codex`: configuration levels, `requirements.toml`, sandbox mode, permission profiles, projects, MCP servers, hints for plugins | [docs/codex-scanner.md](docs/codex-scanner.md) |
+| `mistral-vibe` | Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, experimental sandbox, MCP servers | [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) |
 | `demo` | fixed example findings for testing, only on request in the CLI | – |
 
 An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence.
@@ -76,7 +77,7 @@ The left side shows one tree for all agents, with only the folders an agent or M
 - Folders with access have a folder icon and can be selected. Folders that only group others are grey, without an icon.
 - Levels that neither grant access nor branch are merged into one label (`Developer/shop`). The home directory and the levels above it are left out; places outside of it are shown with their full path.
 - A folder with the same access as a folder above it gets no entry of its own; the details of the upper folder list it.
-- *Whole computer* at the top stands for access that is not limited to a folder: shell commands, MCP servers, plugins, reading in Codex's sandbox.
+- *Whole computer* at the top stands for access that is not limited to a folder: shell commands, MCP servers, plugins, reading in Codex's sandbox, Mistral Vibe's file tools outside its working folder.
 - A warning sign marks entries with warnings of medium or high severity, and closed branches that contain one.
 - Small trees (up to 20 entries) start fully open, larger ones only where there is a warning. The first folder is selected.
 
@@ -157,7 +158,7 @@ Each release contains GUI installers and CLI archives for macOS (Apple Silicon a
 - Redaction and anonymisation can miss something. Read an export before sharing it.
 - The GUI has been tested mainly on macOS.
 
-Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [ChatGPT / Codex](docs/codex-scanner.md#11-known-limitations).
+Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [ChatGPT / Codex](docs/codex-scanner.md#11-known-limitations), [Mistral Vibe](docs/mistral-vibe-scanner.md#11-known-limitations).
 
 ## Out of scope
 

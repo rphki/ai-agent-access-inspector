@@ -1,0 +1,8 @@
+default_agent = "auto-approve"
+outside_workdir = "deny"
+
+[tools.read_file]
+denylist = ["/home/alice/private/*"]
+
+[tools.write_file]
+permission = "never"

@@ -1,0 +1,620 @@
+{
+  "scanner": {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
+    "parserVersion": "1"
+  },
+  "detection": {
+    "status": "configured",
+    "evidence": [
+      "/home/alice/.vibe"
+    ],
+    "version": null
+  },
+  "findings": [
+    {
+      "id": "mistral-vibe-a97795b5f7f78a29",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "shell: ask",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "shell: ask"
+      },
+      "effect": "ask",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.shell.ask",
+        "args": {},
+        "text": "Shell commands run with the user's rights. Mistral Vibe asks first, except for simple read-only commands in the working folder."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "unsandboxedShell"
+          },
+          "severity": "high",
+          "message": {
+            "key": "warning.unsandboxedShell",
+            "args": {},
+            "text": "No sandbox is configured; shell commands run with the user's rights."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-9bfb444463370a9b",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "outside_workdir: ask",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "outside_workdir: ask"
+      },
+      "effect": "ask",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.outside.ask",
+        "args": {},
+        "text": "Outside the working folder, Mistral Vibe can use files after asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-f36f845fb294bbd4",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/app",
+        "patternKind": "directory",
+        "basePath": "/home/alice/app",
+        "displayPath": "/home/alice/app"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/0",
+        "rawValue": "/home/alice/app",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.readWrite",
+        "args": {
+          "policy": "accept-edits"
+        },
+        "text": "Working folder: Mistral Vibe can read and write here without asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-11c9f57a1c4deb86",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "files"
+      },
+      "target": {
+        "raw": "npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/0",
+        "rawValue": "npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.mcpServer",
+        "args": {
+          "command": "npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data",
+          "server": "files"
+        },
+        "text": "Local MCP server 'files' (npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data): a separate program with your user rights. Mistral Vibe's rules and sandbox do not restrict it."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-8d1e4f375eefabd6",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "files"
+      },
+      "target": {
+        "raw": "/home/alice/Documents",
+        "patternKind": "directory",
+        "basePath": "/home/alice/Documents",
+        "displayPath": "/home/alice/Documents"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/0/args/2",
+        "rawValue": "/home/alice/Documents",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mcpFilesystemPath",
+        "args": {
+          "server": "files"
+        },
+        "text": "Directory the filesystem MCP server 'files' may read and write."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "broadPath"
+          },
+          "severity": "medium",
+          "message": {
+            "key": "warning.personalFolder",
+            "args": {
+              "folder": "/home/alice/Documents"
+            },
+            "text": "Grants the personal folder /home/alice/Documents."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-05b42373da03edae",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "files"
+      },
+      "target": {
+        "raw": "/srv/data",
+        "patternKind": "directory",
+        "basePath": "/srv/data",
+        "displayPath": "/srv/data"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/0/args/3",
+        "rawValue": "/srv/data",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mcpFilesystemPath",
+        "args": {
+          "server": "files"
+        },
+        "text": "Directory the filesystem MCP server 'files' may read and write."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-b80be0fbd5d414b0",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "tickets"
+      },
+      "target": {
+        "raw": "ticket-server --token <redacted> --db /srv/data/tickets.db",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "ticket-server --token <redacted> --db /srv/data/tickets.db"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/1",
+        "rawValue": "ticket-server --token <redacted> --db /srv/data/tickets.db",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.mcpServer",
+        "args": {
+          "command": "ticket-server --token <redacted> --db /srv/data/tickets.db",
+          "server": "tickets"
+        },
+        "text": "Local MCP server 'tickets' (ticket-server --token <redacted> --db /srv/data/tickets.db): a separate program with your user rights. Mistral Vibe's rules and sandbox do not restrict it."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-2c37e4cc8ab88f8f",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "tickets"
+      },
+      "target": {
+        "raw": "/srv/data/tickets.db",
+        "patternKind": "exactPath",
+        "basePath": "/srv/data/tickets.db",
+        "displayPath": "/srv/data/tickets.db"
+      },
+      "effect": "allow",
+      "access": "unknown",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/1/command",
+        "rawValue": "/srv/data/tickets.db",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mcpPathArgument",
+        "args": {
+          "server": "tickets"
+        },
+        "text": "Path argument of the local MCP server 'tickets'."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "file",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-f92bed0393d32348",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "files"
+      },
+      "target": {
+        "raw": "npx @modelcontextprotocol/server-filesystem ./data",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "npx @modelcontextprotocol/server-filesystem ./data"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/app/.vibe/config.toml",
+        "configKind": "mistral-vibe/project-config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/0",
+        "rawValue": "npx @modelcontextprotocol/server-filesystem ./data",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.mcpServer",
+        "args": {
+          "command": "npx @modelcontextprotocol/server-filesystem ./data",
+          "server": "files"
+        },
+        "text": "Local MCP server 'files' (npx @modelcontextprotocol/server-filesystem ./data): a separate program with your user rights. Mistral Vibe's rules and sandbox do not restrict it."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-dc7b800e3d9d4b5f",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "mcpServer",
+        "name": "files"
+      },
+      "target": {
+        "raw": "./data",
+        "patternKind": "directory",
+        "basePath": "/home/alice/app/data",
+        "displayPath": "/home/alice/app/data"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/app/.vibe/config.toml",
+        "configKind": "mistral-vibe/project-config",
+        "documentation": "documented",
+        "pointer": "/mcp_servers/0/command/2",
+        "rawValue": "./data",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mcpFilesystemPath",
+        "args": {
+          "server": "files"
+        },
+        "text": "Directory the filesystem MCP server 'files' may read and write."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "info",
+      "code": "other",
+      "message": {
+        "key": "diagnostic.mcpServerDisabled",
+        "args": {
+          "server": "old_server"
+        },
+        "text": "The MCP server 'old_server' is disabled and is not evaluated."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/mcp_servers/3"
+    },
+    {
+      "level": "info",
+      "code": "other",
+      "message": {
+        "key": "diagnostic.mcpServerShadowed",
+        "args": {
+          "server": "files"
+        },
+        "text": "The MCP server 'files' is defined on several levels; only the definition with the highest priority is evaluated."
+      },
+      "file": "/home/alice/app/.vibe/config.toml",
+      "pointer": "/mcp_servers/0"
+    }
+  ],
+  "summary": [
+    {
+      "key": "approvalPolicy",
+      "label": {
+        "key": "summary.mistralVibe.approvalPolicy",
+        "args": {},
+        "text": "Approval policy"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "accept-edits"
+        },
+        "text": "accept-edits"
+      }
+    },
+    {
+      "key": "outsideWorkdir",
+      "label": {
+        "key": "summary.mistralVibe.outsideWorkdir",
+        "args": {},
+        "text": "Outside the working folder"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "ask"
+        },
+        "text": "ask"
+      }
+    },
+    {
+      "key": "sandbox",
+      "label": {
+        "key": "summary.sandbox",
+        "args": {},
+        "text": "Sandbox"
+      },
+      "value": {
+        "key": "value.disabled",
+        "args": {},
+        "text": "disabled"
+      }
+    },
+    {
+      "key": "managedSettings",
+      "label": {
+        "key": "summary.managedSettings",
+        "args": {},
+        "text": "Managed settings"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "projects",
+      "label": {
+        "key": "summary.projects",
+        "args": {},
+        "text": "Known projects"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "1"
+        },
+        "text": "1"
+      }
+    },
+    {
+      "key": "localMcpServers",
+      "label": {
+        "key": "summary.localMcpServers",
+        "args": {},
+        "text": "Local MCP servers"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "3"
+        },
+        "text": "3"
+      }
+    },
+    {
+      "key": "remoteMcpServers",
+      "label": {
+        "key": "summary.remoteMcpServers",
+        "args": {},
+        "text": "Remote MCP servers"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "1"
+        },
+        "text": "1"
+      }
+    }
+  ]
+}

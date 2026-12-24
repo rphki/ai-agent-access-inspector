@@ -1,0 +1,24 @@
+[[mcp_servers]]
+name = "files"
+transport = "stdio"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "/home/alice/Documents", "/srv/data"]
+
+[[mcp_servers]]
+name = "tickets"
+transport = "stdio"
+command = "ticket-server --token fixture-command-token --db '/srv/data/tickets.db'"
+env = { TICKET_TOKEN = "fixture-env-token" }
+
+[[mcp_servers]]
+name = "wiki"
+transport = "streamable-http"
+url = "https://wiki.example.invalid/mcp?key=fixture-url-key"
+headers = { Authorization = "Bearer fixture-header-token" }
+api_key_env = "WIKI_KEY"
+
+[[mcp_servers]]
+name = "old server"
+transport = "stdio"
+command = ["old-server", "/srv/old"]
+disabled = true
