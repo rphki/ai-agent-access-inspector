@@ -219,17 +219,14 @@ function patternOf(finding: Finding): string {
   return parts.slice(Math.max(first, 0)).join("/");
 }
 
-function levels(finding: Finding, modes: Map<string, string>, shellPrompts: Set<string>): { read: Level; write: Level } {
+function levels(finding: Finding, modes: Map<string, string>, refusing: Set<string>): { read: Level; write: Level } {
   const level: Level = finding.effect === "ask" ? 1 : 2;
   const key = finding.explanation.key;
-  let read: Level = covers(finding, "read") ? level : 0;
+  const read: Level = covers(finding, "read") ? level : 0;
   let write: Level = covers(finding, "write") ? level : 0;
-  if (key === "finding.unsandboxedShell" && shellPrompts.has(finding.agentId)) {
-    read = Math.min(read, 1) as Level;
-    write = Math.min(write, 1) as Level;
-  } else if (WORKING_DIRECTORY_KEYS.includes(key) && write) {
+  if (WORKING_DIRECTORY_KEYS.includes(key) && write) {
     const mode = modes.get(finding.agentId) ?? "default";
-    write = NO_PROMPT_MODES.includes(mode) ? 2 : mode === "dontAsk" ? 0 : 1;
+    write = NO_PROMPT_MODES.includes(mode) ? 2 : refusing.has(finding.agentId) ? 0 : 1;
   }
   return { read, write };
 }
@@ -254,14 +251,15 @@ export function accessView(report: ScanReport): AccessView {
   const os = report.operatingSystem;
   const home = findHome(report);
   const modes = new Map<string, string>();
-  const shellPrompts = new Set<string>();
+  /** Agents that refuse where they would otherwise ask. */
+  const refusing = new Set<string>();
   for (const { scanner, summary } of report.results) {
     for (const { key, value } of summary) {
       if (key === "permissionMode") modes.set(scanner.id, value.args.value);
-      if (key === "shell" && value.key === "value.withPrompt") shellPrompts.add(scanner.id);
+      if (key === "prompts" && value.key === "value.refused") refusing.add(scanner.id);
     }
   }
-  const levelsOf = (finding: Finding) => levels(finding, modes, shellPrompts);
+  const levelsOf = (finding: Finding) => levels(finding, modes, refusing);
 
   const hidden: AccessView["hidden"] = { missing: [], notEffective: [], restriction: [], noFolder: [], temporary: [] };
   const everything: Finding[] = [];
@@ -433,7 +431,18 @@ export function accessView(report: ScanReport): AccessView {
     }
   }
 
-  return { tree: treeOf(kept.map((place) => place.location), os, home), computer: computerAccess(everything, levelsOf), hidden, home };
+  /** What the sandbox hides from the shell commands of an agent. */
+  const hiddenFromShell = (subject: Subject) => [
+    ...new Set(
+      rules
+        .filter(({ finding }) => isDeny(finding) && covers(finding, "read") && SANDBOX_RULE.test(finding.explanation.key))
+        .filter(({ finding }) => finding.scope !== "project" && finding.scope !== "projectLocal")
+        .filter(({ finding }) => subjectIdOf(finding) === subjectId(subject))
+        .map(({ parts }) => tildify(join(parts), home)),
+    ),
+  ];
+
+  return { tree: treeOf(kept.map((place) => place.location), os, home), computer: computerAccess(everything, levelsOf, hiddenFromShell), hidden, home };
 }
 
 export function bySubjectName(a: Access, b: Access): number {
@@ -463,7 +472,11 @@ function sameAccess(a: Access[], b: Access[]): boolean {
   );
 }
 
-function computerAccess(findings: Finding[], levelsOf: (f: Finding) => { read: Level; write: Level }): Location | null {
+function computerAccess(
+  findings: Finding[],
+  levelsOf: (f: Finding) => { read: Level; write: Level },
+  hiddenFromShell: (subject: Subject) => string[],
+): Location | null {
   if (findings.length === 0) {
     return null;
   }
@@ -481,7 +494,8 @@ function computerAccess(findings: Finding[], levelsOf: (f: Finding) => { read: L
     patterns: [],
     onlyPatterns: false,
     readOnly: [],
-    blocked: [],
+    // Everything else on the list also reaches these places.
+    blocked: own.every((f) => f.explanation.key === "finding.sandboxedShell") ? hiddenFromShell(subjectOf(own[0])) : [],
   }));
   return {
     id: COMPUTER_ID,

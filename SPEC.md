@@ -127,7 +127,7 @@ The right side shows the selected entry:
 - Under *Whole computer*, several MCP servers share one row, and so do several plugins. The opened row names each with the agent it belongs to.
 - Clicking the path shows the folder in the file manager.
 
-Access is what the configuration says: deny rules beat ask rules, ask rules beat allow rules. A prompt before writing is derived from Claude Code's permission mode.
+Access is what the configuration says: deny rules beat ask rules, ask rules beat allow rules. A prompt before writing is derived from Claude Code's permission mode; without a configured mode this is `auto`, which does not ask. What a sandbox hides from shell commands is named in the entry for the whole computer.
 
 ### Review question
 

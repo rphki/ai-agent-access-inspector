@@ -1,6 +1,8 @@
 import claudeLinux from "../fixtures/claude-code/linux-basic/expected.json";
 import claudeManaged from "../fixtures/claude-code/macos-managed/expected.json";
+import claudeRestricted from "../fixtures/claude-code/restricted/expected.json";
 import claudeRules from "../fixtures/claude-code/rules/expected.json";
+import claudeCredentials from "../fixtures/claude-code/sandbox-credentials/expected.json";
 import claudeUntrusted from "../fixtures/claude-code/untrusted/expected.json";
 import claudeWindows from "../fixtures/claude-code/windows-basic/expected.json";
 import codexLevels from "../fixtures/codex/linux-levels/expected.json";
@@ -88,6 +90,28 @@ describe("accessView", () => {
     const { computer } = accessView(reportOf("linux", claudeLinux, codexMcp));
     expect(brief(computer!.access).slice(0, 2)).toEqual(["codex r2 w0", "claude-code r1 w1"]);
     expect(computer!.attention).toBe(true);
+  });
+
+  it("treats Claude Code without a configured mode as auto mode", () => {
+    const { computer, tree } = accessView(reportOf("linux", claudeUntrusted));
+    expect(brief(computer!.access)).toEqual(["claude-code r2 w2"]);
+    expect(brief(tree[0].location!.access)).toEqual(["claude-code r2 w2"]);
+  });
+
+  it("names what the sandbox hides from shell commands, but only what exists", () => {
+    const view = accessView(reportOf("linux", claudeCredentials));
+    expect(brief(view.computer!.access)).toEqual(["claude-code r1 w0"]);
+    expect(view.computer!.access[0].blocked.sort()).toEqual(["~/.gnupg", "~/.pgpass", "~/.ssh"]);
+    // With a prompt, the listed paths are open to shell commands.
+    expect(brief(at(view, "Notes").access)).toEqual(["claude-code r1 w1"]);
+    expect(brief(at(view, "Reports").access)).toEqual(["claude-code r0 w1"]);
+  });
+
+  it("does not count writing after a prompt if Claude Code refuses to ask", () => {
+    const view = accessView(reportOf("macos", claudeRestricted));
+    expect(brief(at(view, "app").access)).toEqual(["claude-code r2 w0"]);
+    expect(brief(view.computer!.access)).toEqual(["claude-code r2 w0"]);
+    expect(view.computer!.access[0].blocked).toEqual(["~/.ssh"]);
   });
 
   it("shows the fallback if a managed requirement rejects a setting", () => {

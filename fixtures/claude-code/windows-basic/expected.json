@@ -3,7 +3,7 @@
     "id": "claude-code",
     "name": "Claude Code",
     "description": "Settings, permission rules, sandbox and MCP servers of Claude Code",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -38,14 +38,14 @@
         "pointer": "/projects/C:~1Users~1alice~1app",
         "rawValue": "C:/Users/alice/app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
       "explanation": {
         "key": "finding.knownProject",
         "args": {},
-        "text": "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions."
+        "text": "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits, auto or bypassPermissions."
       },
       "confidence": "medium",
       "pathState": {
@@ -91,7 +91,7 @@
         "anchor": {
           "kind": "filesystemRoot"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -147,7 +147,7 @@
         "anchor": {
           "kind": "home"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -203,14 +203,14 @@
         "pointer": "/permissions/additionalDirectories/0",
         "rawValue": "E:\\Shared",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
       "explanation": {
         "key": "finding.additionalDirectory",
         "args": {},
-        "text": "Additional working directory: Claude Code can read and write here. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions."
+        "text": "Additional working directory: Claude Code can read and write here. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits, auto or bypassPermissions."
       },
       "confidence": "high",
       "pathState": {
@@ -260,7 +260,7 @@
           "kind": "directory",
           "path": "C:\\Users\\alice\\app"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -310,7 +310,7 @@
           "kind": "directory",
           "path": "C:\\Users\\alice\\app"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -372,7 +372,7 @@
         "basePath": null,
         "displayPath": "Bash"
       },
-      "effect": "allow",
+      "effect": "ask",
       "access": "readWrite",
       "status": "potential",
       "scope": "operatingSystem",
@@ -383,7 +383,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -488,7 +488,20 @@
       "label": {
         "key": "summary.readsOutsideWorkingDirectories",
         "args": {},
-        "text": "File tools outside working directories"
+        "text": "File tools reading outside working directories"
+      },
+      "value": {
+        "key": "value.withPrompt",
+        "args": {},
+        "text": "with prompt"
+      }
+    },
+    {
+      "key": "writesOutsideWorkingDirectories",
+      "label": {
+        "key": "summary.writesOutsideWorkingDirectories",
+        "args": {},
+        "text": "File tools writing outside working directories"
       },
       "value": {
         "key": "value.withPrompt",

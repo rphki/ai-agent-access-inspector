@@ -24,7 +24,7 @@ use projects::Project;
 use settings::{Level, SettingsFile};
 
 pub const ID: &str = "claude-code";
-const PARSER_VERSION: &str = "1";
+const PARSER_VERSION: &str = "2";
 
 pub struct ClaudeCodeScanner;
 

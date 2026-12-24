@@ -15,6 +15,8 @@ The AI Agent Access Inspector works locally and only reads. This page describes 
 
 Only the configuration files of the supported agents, at the locations listed in the specifications of the [Claude Code scanner](claude-code-scanner.md), the [ChatGPT/Codex scanner](codex-scanner.md) and the [Mistral Vibe scanner](mistral-vibe-scanner.md). The scanners read only the keys they evaluate and drop everything else right after parsing; for example, account data in `~/.claude.json` is never kept. Session logs are read only up to their first lines, to find the project directory. Files are only read if they are regular files below a size limit.
 
+From `sandbox.credentials` in Claude Code's settings, only `preset` and the `path` and `mode` of the listed files are used. The credential files themselves are never opened.
+
 For ChatGPT/Codex, the scanner reads `config.toml` files, `requirements.toml`, and from the app's state file `~/.codex/.codex-global-state.json` only the project folders, the folders of chats without a project and the permission mode selected in the app. It never reads `auth.json`, sessions, logs, histories or the app's databases.
 
 For Mistral Vibe, the scanner reads `config.toml` files, `config.d/*.toml`, `managed_config.toml`, `trusted_folders.toml`, and from `local_projects.toml` only the project folders. It never reads `.env`, token files, logs or the history.

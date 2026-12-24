@@ -29,6 +29,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Claude Code: without a configured permission mode, the app assumed that Claude Code asks before it acts. It now shows `auto`, the mode in which current versions start in a terminal and in VS Code
+- Claude Code: `disableAutoMode` is also recognised at the top level; `blockWritesOutsideWorkingDirectories`, `denyInsteadOfPrompting`, `sandbox.filesystem.ask`, `sandbox.credentials`, `sandbox.allowAppleEvents` and `sandbox.filesystem.allowManagedReadPathsOnly` are evaluated
+- Claude Code: commands in the sandbox count as asking first unless `autoAllowBashIfSandboxed` is on, and credentials the sandbox hides by default are named
 - ChatGPT / Codex: *Full access* selected in the app was missing from the findings if every folder of the app was also listed in `config.toml`
 - ChatGPT / Codex: folders of the app were shown as read-only if no permission mode was selected; the app's documented default can write there
 

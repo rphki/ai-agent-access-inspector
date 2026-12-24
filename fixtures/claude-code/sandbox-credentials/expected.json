@@ -1,0 +1,1043 @@
+{
+  "scanner": {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "description": "Settings, permission rules, sandbox and MCP servers of Claude Code",
+    "parserVersion": "2"
+  },
+  "detection": {
+    "status": "configured",
+    "evidence": [
+      "/home/alice/.claude",
+      "/home/alice/.claude.json"
+    ],
+    "version": null
+  },
+  "findings": [
+    {
+      "id": "claude-code-82109f3dda6ade2f",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/app",
+        "patternKind": "directory",
+        "basePath": "/home/alice/app",
+        "displayPath": "/home/alice/app"
+      },
+      "effect": "notApplicable",
+      "access": "readWrite",
+      "status": "observed",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/.claude.json",
+        "configKind": "claude-code/claude-json",
+        "documentation": "heuristic",
+        "pointer": "/projects/~1home~1alice~1app",
+        "rawValue": "/home/alice/app",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.knownProject",
+        "args": {},
+        "text": "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits, auto or bypassPermissions."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "contains",
+          "findingId": "claude-code-f74c02be4eadd53a"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-0e10d3a26439da0e",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "~/.azure",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.azure",
+        "displayPath": "/home/alice/.azure"
+      },
+      "effect": "notApplicable",
+      "access": "read",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/filesystem/allowRead/0",
+        "rawValue": "~/.azure",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.allowRead",
+        "args": {},
+        "text": "Sandbox: shell commands may read here again despite a denyRead setting."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-bef43b68ddf91fa0",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "~/Notes",
+        "patternKind": "directory",
+        "basePath": "/home/alice/Notes",
+        "displayPath": "/home/alice/Notes"
+      },
+      "effect": "ask",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/filesystem/ask/0",
+        "rawValue": "~/Notes",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.ask",
+        "args": {},
+        "text": "Sandbox: shell commands may only use this after your approval."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-154322ec824a8273",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "~/Reports",
+        "patternKind": "directory",
+        "basePath": "/home/alice/Reports",
+        "displayPath": "/home/alice/Reports"
+      },
+      "effect": "ask",
+      "access": "write",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/filesystem/ask/1",
+        "rawValue": "~/Reports",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.ask",
+        "args": {},
+        "text": "Sandbox: shell commands may only use this after your approval."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-7e0395f06c14a028",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "~/.pgpass",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.pgpass",
+        "displayPath": "/home/alice/.pgpass"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/credentials/files/0",
+        "rawValue": "~/.pgpass",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.credentialDeny",
+        "args": {},
+        "text": "Sandbox: shell commands may not read these credentials. Claude Code's Read tool is not affected."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "file",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-a571207c9ad81c7f",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "~/.config/gh/hosts.yml",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.config/gh/hosts.yml",
+        "displayPath": "/home/alice/.config/gh/hosts.yml"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/credentials/files/1",
+        "rawValue": "~/.config/gh/hosts.yml",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.credentialMask",
+        "args": {},
+        "text": "Sandbox: shell commands see a placeholder instead of these credentials or cannot read them. Claude Code's Read tool is not affected."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-fa76985aeb303a49",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/Shared",
+        "patternKind": "directory",
+        "basePath": "/home/alice/Shared",
+        "displayPath": "/home/alice/Shared"
+      },
+      "effect": "ask",
+      "access": "read",
+      "status": "configured",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/app/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/filesystem/ask/0",
+        "rawValue": "/home/alice/Shared",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.ask",
+        "args": {},
+        "text": "Sandbox: shell commands may only use this after your approval."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "missingPath"
+          },
+          "severity": "low",
+          "message": {
+            "key": "warning.missingPath",
+            "args": {},
+            "text": "The path does not exist (anymore)."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "claude-code-f74c02be4eadd53a",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "secrets",
+        "patternKind": "directory",
+        "basePath": "/home/alice/app/secrets",
+        "displayPath": "/home/alice/app/secrets"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/app/.claude/settings.json",
+        "configKind": "claude-code/settings",
+        "documentation": "documented",
+        "pointer": "/sandbox/credentials/files/0",
+        "rawValue": "secrets",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.credentialDeny",
+        "args": {},
+        "text": "Sandbox: shell commands may not read these credentials. Claude Code's Read tool is not affected."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "containedIn",
+          "findingId": "claude-code-82109f3dda6ade2f"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-59b00b0087ab128b",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.ssh",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.ssh",
+        "displayPath": "/home/alice/.ssh"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-59b54977163f76ba",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.aws",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.aws",
+        "displayPath": "/home/alice/.aws"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-18e387dc79e64a1a",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.config/gcloud",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.config/gcloud",
+        "displayPath": "/home/alice/.config/gcloud"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-6c81a37cf52562c8",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.okta",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.okta",
+        "displayPath": "/home/alice/.okta"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-787ab8f779faaad1",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.vault-token",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.vault-token",
+        "displayPath": "/home/alice/.vault-token"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-9a0b14fb6a55ac17",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.terraform.d/credentials.tfrc.json",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.terraform.d/credentials.tfrc.json",
+        "displayPath": "/home/alice/.terraform.d/credentials.tfrc.json"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-0993df712ee133d4",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.terraformrc",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.terraformrc",
+        "displayPath": "/home/alice/.terraformrc"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-beca88dd8896531a",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.gnupg",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.gnupg",
+        "displayPath": "/home/alice/.gnupg"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-2656581107e4d490",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/.claude/.credentials.json",
+        "patternKind": "directory",
+        "basePath": "/home/alice/.claude/.credentials.json",
+        "displayPath": "/home/alice/.claude/.credentials.json"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandbox.hiddenByDefault",
+        "args": {},
+        "text": "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "missing",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-672cc88d87173cef",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "Bash",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "Bash"
+      },
+      "effect": "ask",
+      "access": "read",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.sandboxedShell",
+        "args": {},
+        "text": "Shell commands run in a sandbox: they can read almost the whole computer, but write only to the working directory, the temporary directory and allowed paths."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "unsandboxedShell"
+          },
+          "severity": "low",
+          "message": {
+            "key": "warning.unsandboxedRetry",
+            "args": {},
+            "text": "Failed commands may be retried outside the sandbox (sandbox.allowUnsandboxedCommands)."
+          }
+        }
+      ],
+      "related": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "a path or an object with a path",
+          "pointer": "/sandbox/filesystem/ask/2"
+        },
+        "text": "Unexpected value at /sandbox/filesystem/ask/2: expected a path or an object with a path."
+      },
+      "file": "/home/alice/.claude/settings.json",
+      "pointer": "/sandbox/filesystem/ask/2"
+    },
+    {
+      "level": "warning",
+      "code": "unexpectedType",
+      "message": {
+        "key": "diagnostic.unexpectedType",
+        "args": {
+          "expected": "an object with a path and the mode deny or mask",
+          "pointer": "/sandbox/credentials/files/2"
+        },
+        "text": "Unexpected value at /sandbox/credentials/files/2: expected an object with a path and the mode deny or mask."
+      },
+      "file": "/home/alice/.claude/settings.json",
+      "pointer": "/sandbox/credentials/files/2"
+    },
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.managedOnlySetting",
+        "args": {
+          "key": "sandbox.filesystem.allowManagedReadPathsOnly"
+        },
+        "text": "sandbox.filesystem.allowManagedReadPathsOnly only takes effect in managed settings and is ignored here."
+      },
+      "file": "/home/alice/app/.claude/settings.json",
+      "pointer": "/sandbox/filesystem/allowManagedReadPathsOnly"
+    },
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.scopeNotAllowed",
+        "args": {
+          "key": "permissions.denyInsteadOfPrompting",
+          "value": "true"
+        },
+        "text": "permissions.denyInsteadOfPrompting = true has no effect in project and local settings."
+      },
+      "file": "/home/alice/app/.claude/settings.json",
+      "pointer": "/permissions/denyInsteadOfPrompting"
+    },
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.scopeNotAllowed",
+        "args": {
+          "key": "sandbox.allowAppleEvents",
+          "value": "true"
+        },
+        "text": "sandbox.allowAppleEvents = true has no effect in project and local settings."
+      },
+      "file": "/home/alice/app/.claude/settings.json",
+      "pointer": "/sandbox/allowAppleEvents"
+    },
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.scopeNotAllowed",
+        "args": {
+          "key": "sandbox.credentials.preset",
+          "value": "none"
+        },
+        "text": "sandbox.credentials.preset = none has no effect in project and local settings."
+      },
+      "file": "/home/alice/app/.claude/settings.json",
+      "pointer": "/sandbox/credentials/preset"
+    },
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.scopeNotAllowed",
+        "args": {
+          "key": "sandbox.credentials.files.mode",
+          "value": "mask"
+        },
+        "text": "sandbox.credentials.files.mode = mask has no effect in project and local settings."
+      },
+      "file": "/home/alice/app/.claude/settings.json",
+      "pointer": "/sandbox/credentials/files/1"
+    }
+  ],
+  "summary": [
+    {
+      "key": "permissionMode",
+      "label": {
+        "key": "summary.permissionMode",
+        "args": {},
+        "text": "Permission mode"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "default"
+        },
+        "text": "default"
+      }
+    },
+    {
+      "key": "sandbox",
+      "label": {
+        "key": "summary.sandbox",
+        "args": {},
+        "text": "Sandbox"
+      },
+      "value": {
+        "key": "value.enabled",
+        "args": {},
+        "text": "enabled"
+      }
+    },
+    {
+      "key": "shell",
+      "label": {
+        "key": "summary.shell",
+        "args": {},
+        "text": "Shell commands"
+      },
+      "value": {
+        "key": "value.withPrompt",
+        "args": {},
+        "text": "with prompt"
+      }
+    },
+    {
+      "key": "readsOutsideWorkingDirectories",
+      "label": {
+        "key": "summary.readsOutsideWorkingDirectories",
+        "args": {},
+        "text": "File tools reading outside working directories"
+      },
+      "value": {
+        "key": "value.withPrompt",
+        "args": {},
+        "text": "with prompt"
+      }
+    },
+    {
+      "key": "writesOutsideWorkingDirectories",
+      "label": {
+        "key": "summary.writesOutsideWorkingDirectories",
+        "args": {},
+        "text": "File tools writing outside working directories"
+      },
+      "value": {
+        "key": "value.withPrompt",
+        "args": {},
+        "text": "with prompt"
+      }
+    },
+    {
+      "key": "hooks",
+      "label": {
+        "key": "summary.hooks",
+        "args": {},
+        "text": "Hooks"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "managedSettings",
+      "label": {
+        "key": "summary.managedSettings",
+        "args": {},
+        "text": "Managed settings"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "localMcpServers",
+      "label": {
+        "key": "summary.localMcpServers",
+        "args": {},
+        "text": "Local MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "remoteMcpServers",
+      "label": {
+        "key": "summary.remoteMcpServers",
+        "args": {},
+        "text": "Remote MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "projects",
+      "label": {
+        "key": "summary.projects",
+        "args": {},
+        "text": "Known projects"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "1"
+        },
+        "text": "1"
+      }
+    }
+  ]
+}

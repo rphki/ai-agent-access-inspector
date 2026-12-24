@@ -1,0 +1,12 @@
+{
+  "disableAutoMode": "disable",
+  "permissions": {
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "sandbox": {
+    "filesystem": {
+      "allowManagedReadPathsOnly": true,
+      "allowRead": ["~/.aws"]
+    }
+  }
+}
