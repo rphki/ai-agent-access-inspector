@@ -42,7 +42,7 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
 | `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` |
 | `crates/inspector-cli/src/main.rs` | the CLI |
-| `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `export.rs`) |
+| `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `export.rs`) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
 | `src/` | GUI: `App.tsx`, `components/`, `access.ts` (access tree), `sources.ts` (reasons for access), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
 | `src/demo/backend.ts` | replaces the backend for `pnpm dev:demo` (GUI in the browser with fixture data) |
@@ -167,6 +167,7 @@ The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and
 | `get_app_info` | name, version, operating system |
 | `open_path_in_file_manager` | shows a path in the file manager |
 | `open_source_file` | opens a configuration file with its default application |
+| `open_documentation` | opens a page of official documentation in the default browser |
 | `export_scan` | renders the stored report as JSON or Markdown with the chosen path privacy, asks for the target file in a save dialog and writes it |
 
 `export_scan` takes the format, the path privacy and, for Markdown, the GUI's texts in its language. The save dialog (`tauri-plugin-dialog`) is opened from Rust; the frontend never names a file to write. The home directory needed for anonymisation is kept in the backend state and not sent to the frontend.
@@ -180,11 +181,13 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 - `open_path_in_file_manager`: any location of the report (detection evidence, target base paths, symlink targets, source files). It only reveals; nothing is opened or run.
 - `open_source_file`: only source files of findings and diagnostics. After resolving symlinks the target must be a regular file ending in `.json` or `.md`; anything else is only revealed. A source therefore cannot make the GUI start a program.
 
+`open_documentation` takes a name from the list in `commands/docs.rs`, which holds the addresses. The frontend cannot pass an address.
+
 ### 8.3 Frontend
 
 - `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](docs/findings-model.md) by hand.
 - `src/access.ts` computes the access tree from the findings: access per folder and agent, compression, and the findings that are not in the tree. `src/sources.ts` turns the findings behind an access into short lines with reason, origin and file; every explanation key of the core needs a text `ui.reason.*` (checked by a test). `src/report.ts` derives the states shown as banners. They contain no UI code. Reasons for the rules: [AI-0003](change-specs/AI-0003-access-tree.md).
-- `src/components/` holds the tree (`AccessTree`), the details (`LocationDetail`), the list of checked agents (`SupportedAgents`), the toolbar with its menu (`Toolbar`) and the dialogs.
+- `src/components/` holds the tree (`AccessTree`), the details (`LocationDetail`), the list of checked agents with the disclaimer (`SupportedAgents`), the explanation of the permissions (`RightsDialog`), the toolbar with its menu (`Toolbar`) and the dialogs.
 - Translation (`src/i18n.tsx`): core messages are translated by key with their parameters inserted verbatim, falling back to the English text the core sent. `src/locales/en.json` is generated from `CATALOG` (test `gui_catalog_is_in_sync`); `de.json` and the GUI texts `ui.*.json` are maintained by hand. The language follows the system language and can be switched; the choice is kept in `localStorage`.
 - The content security policy in `tauri.conf.json` allows only the app's own scripts and the IPC channel; there are no remote sources.
 

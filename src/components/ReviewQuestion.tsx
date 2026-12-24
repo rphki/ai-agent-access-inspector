@@ -2,7 +2,16 @@ import { useRef, useState } from "react";
 import type { Location } from "../access";
 import { useI18n } from "../i18n";
 import { question } from "../question";
+import type { DocPage } from "../types/report";
+import { DocLink } from "./DocLink";
 import { ChevronIcon } from "./icons";
+
+/** What each agent's documentation says about limiting its permissions. */
+const PAGES: Record<string, DocPage> = {
+  "claude-code": "claudePermissions",
+  codex: "codexSandbox",
+  "mistral-vibe": "vibePermissions",
+};
 
 /** Asks below a warning whether the access is needed; closed until clicked. */
 export function ReviewQuestion({ location, path }: { location: Location; path: string }) {
@@ -47,6 +56,13 @@ export function ReviewQuestion({ location, path }: { location: Location; path: s
             <button type="button" className="secondary" onClick={copy}>
               {t(copied ? "question.copied" : "question.copy")}
             </button>
+            {asked.agents
+              .filter(({ id }) => id in PAGES)
+              .map(({ id, name }) => (
+                <DocLink key={id} page={PAGES[id]}>
+                  {t("question.docs", { agent: name })}
+                </DocLink>
+              ))}
           </div>
           {copied === false && <p role="alert">{t("question.copyFailed")}</p>}
         </div>
