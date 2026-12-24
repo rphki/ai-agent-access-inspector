@@ -119,6 +119,17 @@ describe("accessView", () => {
     expect(brief(at(view, "work").access)).toEqual(["codex r2 w0"]);
   });
 
+  it("shows no Codex access if the administrator does not allow sessions on the device", () => {
+    const off = structuredClone(codexRequirements) as unknown as ScanResult;
+    for (const finding of off.findings) {
+      const message = { key: "warning.codex.localSessionsOff", args: {}, text: "" };
+      finding.warnings.push({ kind: { type: "notEffective", reason: "overriddenByHigherScope" }, severity: "info", message });
+    }
+    const view = accessView(reportOf("macos", off));
+    expect([view.tree, view.computer]).toEqual([[], null]);
+    expect(view.hidden.notEffective).toHaveLength(off.findings.length);
+  });
+
   it("puts every finding in exactly one place, except inherited ones", () => {
     const results = [
       claudeLinux, claudeManaged, claudeRules, claudeUntrusted, claudeWindows,

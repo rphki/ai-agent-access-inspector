@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -39,7 +39,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -81,7 +81,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -123,7 +123,7 @@
         "pointer": "/sandbox_workspace_write/writable_roots/0",
         "rawValue": "cache",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -165,7 +165,7 @@
         "pointer": "/sandbox_workspace_write/writable_roots/1",
         "rawValue": "~/shared",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -207,7 +207,7 @@
         "pointer": "/sandbox_workspace_write/writable_roots/0",
         "rawValue": "/srv/system-root",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -273,7 +273,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -322,7 +322,7 @@
         "pointer": "/permissions/filesystem/deny_read/0",
         "rawValue": "~/.ssh",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -364,7 +364,7 @@
         "pointer": "/permissions/filesystem/deny_read/1",
         "rawValue": "/srv/app/**/*.env",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -406,7 +406,7 @@
         "pointer": "/projects/~1srv~1app",
         "rawValue": "/srv/app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -450,7 +450,7 @@
         "pointer": "/projects/~1srv~1untrusted",
         "rawValue": "/srv/untrusted",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

@@ -17,7 +17,7 @@ Only the configuration files of the supported agents, at the locations listed in
 
 From `sandbox.credentials` in Claude Code's settings, only `preset` and the `path` and `mode` of the listed files are used. The credential files themselves are never opened.
 
-For ChatGPT/Codex, the scanner reads `config.toml` files, `requirements.toml`, and from the app's state file `~/.codex/.codex-global-state.json` only the project folders, the folders of chats without a project and the permission mode selected in the app. It never reads `auth.json`, sessions, logs, histories or the app's databases.
+For ChatGPT/Codex, the scanner reads `config.toml` files, `requirements.toml` (the identity of allowed MCP servers is only compared, not shown), and from the app's state file `~/.codex/.codex-global-state.json` only the project folders, the folders of chats without a project and the permission mode selected in the app. It never reads `auth.json`, sessions, logs, histories or the app's databases.
 
 For Mistral Vibe, the scanner reads `config.toml` files, `config.d/*.toml`, `managed_config.toml`, `trusted_folders.toml`, and from `local_projects.toml` only the project folders. It never reads `.env`, token files, logs or the history.
 

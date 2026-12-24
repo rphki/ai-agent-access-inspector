@@ -1,0 +1,20 @@
+default_permissions = "acme_workspace"
+
+[allowed_permission_profiles]
+acme_workspace = true
+
+[permissions.acme_workspace]
+extends = ":workspace"
+
+[permissions.acme_workspace.filesystem]
+"/srv/archive" = "write"
+glob_scan_max_depth = 3
+
+[permissions.acme_workspace.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+
+[mcp_servers.docs]
+identity = { command = "docs-server" }
+
+[mcp_servers.changed]
+identity = { command = "approved-server" }

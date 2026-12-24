@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": "/sandbox_mode",
         "rawValue": "danger-full-access",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -104,7 +104,7 @@
         "pointer": "/projects/~1home~1alice~1code",
         "rawValue": "/home/alice/code",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

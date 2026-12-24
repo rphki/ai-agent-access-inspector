@@ -163,6 +163,10 @@ function isEffective(finding: Finding): boolean {
   if (finding.status === "blocked" || finding.status === "unknown") {
     return false;
   }
+  // Codex may not run on this device at all.
+  if (finding.warnings.some((w) => w.message.key === "warning.codex.localSessionsOff")) {
+    return false;
+  }
   // On a finding for everything the warning is about the sandbox setting, and
   // with `notAllowedByRequirements` the finding already shows the fallback.
   return (

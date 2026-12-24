@@ -85,7 +85,7 @@ pub(crate) fn fill(template: &str, args: &BTreeMap<String, String>) -> String {
 pub const CATALOG: &[(&str, &str)] = &[
     (
         "diagnostic.codex.mcpServerNotAllowed",
-        "The MCP server '{server}' is not in the managed allow-list (requirements.toml) and is not evaluated.",
+        "The MCP server '{server}' does not match the managed allow-list (requirements.toml) and is not evaluated.",
     ),
     (
         "diagnostic.codex.profileCycle",
@@ -98,6 +98,10 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "diagnostic.codex.relativePath",
         "The path {path} must be absolute or start with ~; it was not evaluated.",
+    ),
+    (
+        "diagnostic.codex.sandboxModeIgnored",
+        "sandbox_mode is ignored because the managed requirements list the allowed permission profiles.",
     ),
     (
         "diagnostic.codex.unknownAppMode",
@@ -298,6 +302,10 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "finding.codex.tmpdir",
         "Temporary directory ($TMPDIR): writable in sandbox mode workspace-write (sandbox_workspace_write.exclude_tmpdir_env_var turns this off).",
+    ),
+    (
+        "finding.codex.windowsMxcPreferred",
+        "Codex prefers the MXC sandbox (features.prefer_mxc), but only if the device supports it. No other Windows sandbox is configured, so commands may otherwise run with the user's rights.",
     ),
     (
         "finding.codex.windowsUnsandboxed",
@@ -577,6 +585,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     ("summary.codex.approvalPolicy", "Approval policy"),
     ("summary.codex.installation", "Installation"),
+    ("summary.codex.localSessions", "Sessions on this device"),
     (
         "summary.codex.managedSources",
         "Managed configuration files",
@@ -622,6 +631,8 @@ pub const CATALOG: &[(&str, &str)] = &[
     ("value.blocked", "blocked"),
     ("value.codex.app", "ChatGPT app"),
     ("value.codex.cli", "Codex CLI"),
+    ("value.codex.mxcPreferred", "mxc, if the device supports it"),
+    ("value.codex.required", "required by the administrator"),
     ("value.default", "default"),
     ("value.disabled", "disabled"),
     ("value.enabled", "enabled"),
@@ -643,12 +654,20 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Without a sandbox, commands can change or delete any file the user can.",
     ),
     (
+        "warning.codex.localSessionsOff",
+        "Has no effect: the managed requirements do not let Codex start sessions on this device (allow_local).",
+    ),
+    (
         "warning.codex.neverAsks",
         "Approval policy never: Codex does not ask before acting.",
     ),
     (
         "warning.codex.notAllowedByRequirements",
         "{value} is not allowed by the managed requirements; Codex falls back to {fallback}.",
+    ),
+    (
+        "warning.codex.windowsMxcPreferred",
+        "Whether this device supports the MXC sandbox is not visible; set [windows] sandbox as a fallback.",
     ),
     (
         "warning.codex.windowsUnsandboxed",

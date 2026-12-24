@@ -6,7 +6,7 @@ Result of phase 8.1 of the [roadmap](roadmap.md). This document defines which fi
 
 | | |
 |---|---|
-| Research date | 2026-11-03 |
+| Research date | 2026-11-03, updated 2026-12-24 |
 | Documentation checked | learn.chatgpt.com/docs (Codex), as of 2026-11-03 |
 | Local installation examined | ChatGPT desktop app 26.1021 (macOS, bundle ID `com.openai.codex`) with bundled Codex CLI 0.164.0-alpha |
 | Supported format | only the currently documented one (see roadmap, section 2) |
@@ -111,10 +111,11 @@ App permission modes, taken from the app bundle (26.1021): `read-only`, `auto` (
 | `sandbox_workspace_write.exclude_slash_tmp` | bool, default `false` | `/tmp` finding on/off |
 | `sandbox_workspace_write.network_access` | bool, default `false` | summary only |
 | `windows.sandbox` | `mxc`, `elevated`, `unelevated` | summary; `unelevated` does not enforce deny-read (warning) |
+| `features.prefer_mxc` | bool, default `false` | without `windows.sandbox`: the finding about commands without a sandbox gets confidence Low, because the scan cannot see whether the device supports MXC |
 
 ### 4.2 Permission profiles
 
-Evaluated only if no loaded file sets `sandbox_mode`.
+Evaluated only if no loaded file sets `sandbox_mode`, or if the requirements contain `allowed_permission_profiles`: then `sandbox_mode` is ignored (diagnostic). `writable_roots` does not combine with profiles and is marked "not effective".
 
 | Key | Use |
 |---|---|
@@ -145,10 +146,15 @@ Inside the sandbox Codex acts without asking, so sandbox findings get effect `Al
 
 | Key | Use |
 |---|---|
-| `allowed_sandbox_modes`, `allowed_permission_profiles`, `allowed_approval_policies` | a configured value that is not allowed is marked "not effective" (warning) and the effective mode falls back to the most restrictive allowed one |
-| `default_permissions` | managed default profile |
+| `allowed_sandbox_modes`, `allowed_approval_policies` | a configured value that is not allowed is marked "not effective" (warning) and the effective mode falls back to the most restrictive allowed one |
+| `allowed_permission_profiles` | complete list of allowed profiles. Codex then uses profiles only; one that is not allowed, or none, falls back to the managed default. `allowed_sandbox_modes` no longer counts |
+| `default_permissions` | managed default profile. If it is missing or not allowed: `:workspace` if allowed (documented only together with `:read-only`), otherwise another allowed one |
+| `permissions.<name>` | profile defined by the administrator, evaluated like one in `config.toml` |
+| `windows.require_mxc`, `windows.allowed_sandbox_implementations` | commands do not run without a sandbox: no finding about it |
+| `windows.allow_mxc`, `features.prefer_mxc` | `false` rules MXC out, `prefer_mxc` counts like the configured one |
+| `allow_local` | `false`: Codex starts no sessions on this device; all findings are marked "not effective" |
 | `permissions.filesystem.deny_read` | one `Deny` finding each, scope `Managed`; full-access profiles become not effective |
-| `mcp_servers.<name>` | allow-list: servers not listed are not effective; an empty table disables all |
+| `mcp_servers.<name>.identity` | allow-list: name and `command` or `url` have to match, as a string or with `exact` and `prefix` matchers; an empty table disables all. `regex` matchers are not evaluated and count as matching |
 | `features.computer_use`, `features.browser_use` | `false` disables the corresponding plugin hint |
 
 Other requirement keys (network, rules, hooks, web search, remote sandbox config) are not evaluated.

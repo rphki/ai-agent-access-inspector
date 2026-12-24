@@ -2,6 +2,13 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## Scanner updates after the first docs check (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Claude Code: `sandbox.credentials` | only `preset` and the `path` and `mode` of `files` are used; `envVars` and `injectHosts` are not. The listed credential files are never opened, only their existence is checked | code review; fixture `sandbox-credentials` |
+| Codex: `mcp_servers.<name>.identity` | the required command, arguments and URL are only compared and never output; regular expressions are not executed | code review; unit test `mcp_servers_must_match_the_managed_identity` |
+
 ## AI-0011 – Undocumented sources (2026-12-24)
 
 | Topic | Check | Result |

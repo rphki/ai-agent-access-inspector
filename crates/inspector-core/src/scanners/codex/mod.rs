@@ -14,17 +14,18 @@ use crate::analysis::resolve::resolve_path;
 use crate::context::ScanContext;
 use crate::model::{
     DetectionResult, DetectionStatus, Diagnostic, DiagnosticCode, DiagnosticLevel, Finding,
-    FindingScope, FindingSource, Message, ScanOutput, ScannerMetadata, SourceDocumentation,
-    SummaryEntry,
+    FindingScope, FindingSource, IneffectiveReason, Message, ScanOutput, ScannerMetadata, Severity,
+    SourceDocumentation, SummaryEntry, Warning, WarningKind,
 };
 use crate::platform::OperatingSystem;
 use crate::read::{self, ParsedFile};
 use crate::scanner::AgentScanner;
 
 use projects::Project;
+use sandbox::WindowsSandbox;
 
 pub const ID: &str = "codex";
-const PARSER_VERSION: &str = "1";
+const PARSER_VERSION: &str = "2";
 
 /// Package manifest of the Codex CLI bundled with the ChatGPT app (macOS).
 const APP_PACKAGE: &str =
@@ -161,6 +162,8 @@ fn app_version(context: &ScanContext, locations: &Locations) -> Option<String> {
 /// Configuration levels, see the specification, section 3.2.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Level {
+    /// `requirements.toml`; constrains all other levels.
+    Requirements,
     /// `managed_config.toml`; overrides everything else.
     Managed,
     Project,
@@ -172,7 +175,7 @@ pub(crate) enum Level {
 impl Level {
     pub fn scope(self) -> FindingScope {
         match self {
-            Level::Managed | Level::System => FindingScope::Managed,
+            Level::Requirements | Level::Managed | Level::System => FindingScope::Managed,
             Level::Project => FindingScope::Project,
             Level::User => FindingScope::User,
         }
@@ -180,6 +183,7 @@ impl Level {
 
     pub fn config_kind(self) -> &'static str {
         match self {
+            Level::Requirements => "requirements",
             Level::Managed => "managed-config",
             Level::Project => "project-config",
             Level::User => "config",
@@ -244,11 +248,9 @@ impl<'a> View<'a> {
     }
 }
 
-/// `requirements.toml`: constraints that local configuration cannot relax.
-pub(crate) struct Requirements {
-    pub path: TargetPath,
-    pub value: Value,
-}
+/// `requirements.toml`: constraints that local configuration cannot relax. It
+/// is not one of the layers, but can define permission profiles like one.
+pub(crate) type Requirements = Layer;
 
 /// State of one scan run.
 pub(crate) struct Scan<'a> {
@@ -301,6 +303,9 @@ impl Scan<'_> {
         mcp::evaluate(self, &layers, requirements.as_ref());
         mcp::plugins(self, &View::global(&layers), requirements.as_ref());
         self.summary(&layers, requirements.as_ref(), projects.len());
+        if let Some(requirements) = &requirements {
+            self.local_sessions(requirements);
+        }
     }
 
     pub fn os(&self) -> OperatingSystem {
@@ -380,8 +385,7 @@ impl Scan<'_> {
 
     fn read_requirements(&mut self) -> Option<Requirements> {
         let path = self.locations.requirements.clone();
-        let value = self.read_toml(&path)?;
-        Some(Requirements { path, value })
+        self.read_layer(Level::Requirements, path, None)
     }
 
     /// `.codex/config.toml` from the project directory up to its root,
@@ -416,6 +420,28 @@ impl Scan<'_> {
             dir = current.parent();
         }
         files
+    }
+
+    /// `allow_local = false`: Codex starts no sessions on this device, so
+    /// nothing found here takes effect.
+    fn local_sessions(&mut self, requirements: &Requirements) {
+        if requirements.value.get("allow_local") != Some(&Value::Bool(false)) {
+            return;
+        }
+        self.out.summary.push(SummaryEntry::new(
+            "localSessions",
+            Message::new("summary.codex.localSessions"),
+            Message::new("value.blocked"),
+        ));
+        for finding in &mut self.out.findings {
+            finding.warnings.push(Warning::new(
+                WarningKind::NotEffective {
+                    reason: IneffectiveReason::OverriddenByHigherScope,
+                },
+                Severity::Info,
+                Message::new("warning.codex.localSessionsOff"),
+            ));
+        }
     }
 
     fn summary(&mut self, layers: &[Layer], requirements: Option<&Requirements>, projects: usize) {
@@ -464,7 +490,12 @@ impl Scan<'_> {
         if self.os() == OperatingSystem::Windows {
             let windows = global
                 .get_str("/windows/sandbox")
-                .map_or_else(|| Message::new("value.default"), |(_, v)| Message::raw(v));
+                .map(|(_, v)| Message::raw(v))
+                .unwrap_or_else(|| match sandbox::windows_sandbox(&global, requirements) {
+                    WindowsSandbox::PreferMxc => Message::new("value.codex.mxcPreferred"),
+                    WindowsSandbox::Required => Message::new("value.codex.required"),
+                    _ => Message::new("value.default"),
+                });
             entries.push(("windowsSandbox", windows));
         }
         entries.push(("profileFiles", count(profile_files)));
@@ -723,6 +754,124 @@ mod tests {
         let full = find(&result, "finding.codex.fullAccess");
         assert_eq!(full[0].source.config_kind, "codex/app-state");
         assert!(result.summary.iter().any(|s| s.key == "appMode"));
+    }
+
+    #[test]
+    fn managed_profile_list_replaces_the_older_sandbox_settings() {
+        for (requirements, mode) in [
+            // The default the administrator names.
+            (
+                "default_permissions = \":read-only\"\n[allowed_permission_profiles]\n\":read-only\" = true\n\":workspace\" = true\n",
+                ":read-only",
+            ),
+            // The documented default without a name.
+            (
+                "[allowed_permission_profiles]\n\":read-only\" = true\n\":workspace\" = true\n",
+                ":workspace",
+            ),
+            // A default that is not allowed does not count.
+            (
+                "default_permissions = \":workspace\"\n[allowed_permission_profiles]\n\":read-only\" = true\n",
+                ":read-only",
+            ),
+        ] {
+            let system = System::new("codex-profile-list");
+            system
+                .write(
+                    "/home/alice/.codex/config.toml",
+                    "sandbox_mode = \"danger-full-access\"\n",
+                )
+                .write("/etc/codex/requirements.toml", requirements);
+            let result = system.scan();
+            assert!(find(&result, "finding.codex.fullAccess").is_empty());
+            let summary = result.summary.iter().find(|s| s.key == "sandboxMode");
+            assert_eq!(summary.unwrap().value.args["value"], mode);
+        }
+    }
+
+    #[test]
+    fn windows_sandbox_settings_decide_about_the_unsandboxed_finding() {
+        let unsandboxed = "finding.codex.windowsUnsandboxed";
+        let preferred = "finding.codex.windowsMxcPreferred";
+        let prefer = "[features]\nprefer_mxc = true\n";
+        for (config, requirements, expected) in [
+            ("", "", Some(unsandboxed)),
+            (prefer, "", Some(preferred)),
+            ("", prefer, Some(preferred)),
+            (prefer, "[windows]\nallow_mxc = false\n", Some(unsandboxed)),
+            ("", "[windows]\nrequire_mxc = true\n", None),
+            ("[windows]\nsandbox = \"elevated\"\n", "", None),
+        ] {
+            let mut system = System::new("codex-windows");
+            system.context.operating_system = OperatingSystem::Windows;
+            system.context.home_dir = PathBuf::from(r"C:\Users\alice");
+            system
+                .write(r"C:\Users\alice\.codex\config.toml", config)
+                .write(
+                    r"C:\ProgramData\OpenAI\Codex\requirements.toml",
+                    requirements,
+                );
+            let result = system.scan();
+            for key in [unsandboxed, preferred] {
+                let count = usize::from(expected == Some(key));
+                assert_eq!(find(&result, key).len(), count, "{config}{requirements}");
+            }
+        }
+    }
+
+    #[test]
+    fn mcp_servers_must_match_the_managed_identity() {
+        for (identity, listed) in [
+            ("{ command = \"files\" }", true),
+            ("{ command = \"other\" }", false),
+            ("{ url = \"https://example.com\" }", false),
+            (
+                "{ command = { executable = \"files\", args = [{ match = \"prefix\", value = \"/srv\" }] } }",
+                true,
+            ),
+            (
+                "{ command = { executable = \"files\", args = [{ match = \"exact\", value = \"/srv\" }] } }",
+                false,
+            ),
+            ("{ command = { executable = \"files\", args = [] } }", false),
+            // Regular expressions are not evaluated and hide nothing.
+            (
+                "{ command = { executable = \"files\", args = [{ match = \"regex\", expression = \"x\" }] } }",
+                true,
+            ),
+        ] {
+            let system = System::new("codex-identity");
+            system
+                .write(
+                    "/home/alice/.codex/config.toml",
+                    "[mcp_servers.files]\ncommand = \"files\"\nargs = [\"/srv/data\"]\n",
+                )
+                .write(
+                    "/etc/codex/requirements.toml",
+                    &format!("[mcp_servers.files]\nidentity = {identity}\n"),
+                );
+            let found = find(&system.scan(), "finding.codex.mcpServer").len();
+            assert_eq!(found, usize::from(listed), "{identity}");
+        }
+    }
+
+    #[test]
+    fn nothing_takes_effect_without_local_sessions() {
+        let system = System::new("codex-no-local");
+        system
+            .write(
+                "/home/alice/.codex/config.toml",
+                "sandbox_mode = \"danger-full-access\"\n",
+            )
+            .write("/etc/codex/requirements.toml", "allow_local = false\n");
+        let result = system.scan();
+        assert!(!result.findings.is_empty());
+        assert!(result.findings.iter().all(|f| {
+            f.warnings
+                .iter()
+                .any(|w| w.message.key == "warning.codex.localSessionsOff")
+        }));
+        assert!(result.summary.iter().any(|s| s.key == "localSessions"));
     }
 
     #[test]

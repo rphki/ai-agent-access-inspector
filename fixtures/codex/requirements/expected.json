@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -38,7 +38,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -80,7 +80,7 @@
         "pointer": "/projects/~1Users~1alice~1work",
         "rawValue": "/Users/alice/work",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -140,7 +140,7 @@
         "pointer": "/local-projects/p1/rootPaths/0",
         "rawValue": "/Users/alice/app-project",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -201,7 +201,7 @@
         "pointer": "/mcp_servers/allowed",
         "rawValue": "allowed-server",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -246,7 +246,7 @@
         "pointer": "/plugins/browser@openai-bundled/enabled",
         "rawValue": "browser@openai-bundled",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -276,7 +276,7 @@
         "args": {
           "server": "blocked"
         },
-        "text": "The MCP server 'blocked' is not in the managed allow-list (requirements.toml) and is not evaluated."
+        "text": "The MCP server 'blocked' does not match the managed allow-list (requirements.toml) and is not evaluated."
       },
       "file": "/Users/alice/.codex/config.toml",
       "pointer": "/mcp_servers/blocked"

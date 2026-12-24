@@ -1,0 +1,10 @@
+sandbox_mode = "danger-full-access"
+
+[projects."/home/alice/repo"]
+trust_level = "trusted"
+
+[mcp_servers.docs]
+command = "docs-server"
+
+[mcp_servers.changed]
+command = "other-server"
