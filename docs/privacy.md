@@ -16,7 +16,7 @@ Only the configuration files of the supported agents, at the locations listed in
 
 For ChatGPT/Codex, the scanner reads `config.toml` files, `requirements.toml`, and from the app's state file `~/.codex/.codex-global-state.json` only the project folders, the folders of chats without a project and the permission mode selected in the app. It never reads `auth.json`, sessions, logs, histories or the app's databases.
 
-For Mistral Vibe, the scanner reads `config.toml` files, `config.d/*.toml`, `managed_config.toml`, `trusted_folders.toml`, and from `local_projects.toml` only the project folders. It never reads `.env`, token files, logs or the history.
+For Mistral Vibe, the scanner reads `config.toml` files, `config.d/*.toml`, `managed_config.toml` and `trusted_folders.toml`. It never reads `.env`, token files, logs or the history.
 
 Whether a path exists, and whether it is a file, directory or symlink, is checked on disk. File contents in these locations are not read.
 

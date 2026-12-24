@@ -30,7 +30,7 @@ export interface AccessRow {
 }
 
 /** Files in which the agents themselves keep what they have seen or the user has confirmed. */
-const REMEMBERED = ["claude-code/session", "codex/app-state", "mistral-vibe/local-projects", "mistral-vibe/trusted-folders"];
+const REMEMBERED = ["claude-code/session", "codex/app-state", "mistral-vibe/trusted-folders"];
 
 /** Folders the user has confirmed as trusted; the same file also lists the rejected ones. */
 const isTrusted = (source: FindingSource) =>

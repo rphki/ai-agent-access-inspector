@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -91,7 +91,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -133,7 +133,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -178,7 +178,7 @@
         "pointer": "/mcp_servers/0",
         "rawValue": "npx -y @modelcontextprotocol/server-filesystem /home/alice/Documents /srv/data",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -224,7 +224,7 @@
         "pointer": "/mcp_servers/0/args/2",
         "rawValue": "/home/alice/Documents",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -283,7 +283,7 @@
         "pointer": "/mcp_servers/0/args/3",
         "rawValue": "/srv/data",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -328,7 +328,7 @@
         "pointer": "/mcp_servers/1",
         "rawValue": "ticket-server --token <redacted> --db /srv/data/tickets.db",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -374,7 +374,7 @@
         "pointer": "/mcp_servers/1/command",
         "rawValue": "/srv/data/tickets.db",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -419,7 +419,7 @@
         "pointer": "/mcp_servers/0",
         "rawValue": "npx @modelcontextprotocol/server-filesystem ./data",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -465,7 +465,7 @@
         "pointer": "/mcp_servers/0/command/2",
         "rawValue": "./data",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -543,19 +543,6 @@
           "value": "ask"
         },
         "text": "ask"
-      }
-    },
-    {
-      "key": "sandbox",
-      "label": {
-        "key": "summary.sandbox",
-        "args": {},
-        "text": "Sandbox"
-      },
-      "value": {
-        "key": "value.disabled",
-        "args": {},
-        "text": "disabled"
       }
     },
     {

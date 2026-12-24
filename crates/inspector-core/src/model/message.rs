@@ -384,22 +384,6 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Rule for {tool}: Mistral Vibe may not change these files.",
     ),
     (
-        "finding.mistralVibe.sandbox.blocked",
-        "Sandbox rule: shell commands have no access here.",
-    ),
-    (
-        "finding.mistralVibe.sandbox.default",
-        "Shell commands in the sandbox: access to everything without a rule of its own is {access}.",
-    ),
-    (
-        "finding.mistralVibe.sandbox.read",
-        "Sandbox rule: shell commands can read here.",
-    ),
-    (
-        "finding.mistralVibe.sandbox.readWrite",
-        "Sandbox rule: shell commands can read and write here.",
-    ),
-    (
         "finding.mistralVibe.shell.allow",
         "Shell commands run without asking, with the user's rights.",
     ),
@@ -410,10 +394,6 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "finding.mistralVibe.shell.classified",
         "Shell commands run with the user's rights; a model decides which ones run without asking.",
-    ),
-    (
-        "finding.mistralVibe.shell.unsandboxed",
-        "Shell commands can leave the sandbox after approval (sandbox.allow_unsandboxed).",
     ),
     (
         "finding.mode.auto",

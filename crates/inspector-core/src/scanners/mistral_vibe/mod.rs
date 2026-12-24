@@ -22,10 +22,10 @@ use crate::model::{
 use crate::platform::OperatingSystem;
 use crate::read::{self, ParsedFile};
 use crate::scanner::AgentScanner;
-use crate::scanners::claude_code::{pointer_key, unexpected_type};
+use crate::scanners::claude_code::unexpected_type;
 
 pub const ID: &str = "mistral-vibe";
-const PARSER_VERSION: &str = "1";
+const PARSER_VERSION: &str = "2";
 
 pub struct MistralVibeScanner;
 
@@ -35,7 +35,7 @@ impl AgentScanner for MistralVibeScanner {
             id: ID.into(),
             name: "Mistral Vibe".into(),
             description:
-                "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe"
+                "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe"
                     .into(),
             parser_version: PARSER_VERSION.into(),
         }
@@ -364,13 +364,6 @@ impl Scan<'_> {
 
     fn summary(&mut self, layers: &[Layer], policy: &tools::Policy, projects: usize) {
         let global = View::global(layers);
-        let on_off = |on: bool| {
-            Message::new(if on {
-                "value.enabled"
-            } else {
-                "value.disabled"
-            })
-        };
         let outside = global
             .get_str("/outside_workdir")
             .map_or("ask", |(_, value)| value);
@@ -385,11 +378,6 @@ impl Scan<'_> {
                 "outsideWorkdir",
                 "summary.mistralVibe.outsideWorkdir",
                 Message::raw(outside),
-            ),
-            (
-                "sandbox",
-                "summary.sandbox",
-                on_off(tools::sandbox_enabled(&global)),
             ),
             (
                 "managedSettings",

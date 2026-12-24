@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/home/alice/private/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -94,7 +94,7 @@
         "pointer": "/default_agent",
         "rawValue": "auto-approve",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -148,7 +148,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -215,19 +215,6 @@
           "value": "deny"
         },
         "text": "deny"
-      }
-    },
-    {
-      "key": "sandbox",
-      "label": {
-        "key": "summary.sandbox",
-        "args": {},
-        "text": "Sandbox"
-      },
-      "value": {
-        "key": "value.disabled",
-        "args": {},
-        "text": "disabled"
       }
     },
     {

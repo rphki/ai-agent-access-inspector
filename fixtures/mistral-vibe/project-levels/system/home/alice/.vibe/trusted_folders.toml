@@ -1,2 +1,2 @@
-trusted = ["/home/alice/work"]
+trusted = ["/home/alice/work", "/home/alice/work/fast", "/home/alice/work/nested/deep", "/home/alice/work/smart"]
 untrusted = ["/home/alice/work/vendor", "/home/alice/work/nested/copy"]

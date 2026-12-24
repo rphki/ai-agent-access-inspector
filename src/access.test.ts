@@ -14,7 +14,6 @@ import vibeLinux from "../fixtures/mistral-vibe/linux-basic/expected.json";
 import vibeManaged from "../fixtures/mistral-vibe/macos-managed/expected.json";
 import vibeMcp from "../fixtures/mistral-vibe/mcp/expected.json";
 import vibeProjects from "../fixtures/mistral-vibe/project-levels/expected.json";
-import vibeSandbox from "../fixtures/mistral-vibe/sandbox/expected.json";
 import vibeWindows from "../fixtures/mistral-vibe/windows-basic/expected.json";
 import { accessView, allNodes, findHome, initiallyOpen, segments, tildify } from "./access";
 import type { Access, AccessView, TreeNode } from "./access";
@@ -99,7 +98,7 @@ describe("accessView", () => {
     const results = [
       claudeLinux, claudeManaged, claudeRules, claudeUntrusted, claudeWindows,
       codexApp, codexLevels, codexMcp, codexProfiles, codexRequirements, codexWindows,
-      vibeAuto, vibeLinux, vibeManaged, vibeMcp, vibeProjects, vibeSandbox, vibeWindows,
+      vibeAuto, vibeLinux, vibeManaged, vibeMcp, vibeProjects, vibeWindows,
     ];
     for (const result of results) {
       const report = reportOf("linux", result);
@@ -123,12 +122,6 @@ describe("accessView", () => {
     expect(at(view, "work").access[0].blocked).toEqual([]);
     const { access } = at(accessView(reportOf("linux", vibeLinux)), "app");
     expect(access[0]).toMatchObject({ blocked: ["secrets"], readOnly: ["generated"] });
-  });
-
-  it("does not let Mistral Vibe's sandbox restrict its file tools", () => {
-    const view = accessView(reportOf("linux", vibeSandbox));
-    expect(brief(view.computer!.access)).toEqual(["mistral-vibe r2 w1"]);
-    expect(view.hidden.restriction.map((f) => f.target.raw)).toEqual(["~/.ssh"]);
   });
 
   it("shows only the wildcard part of Windows patterns", () => {

@@ -1,2 +1,0 @@
-trusted = ["/home/alice/app", "/home/alice/strict"]
-untrusted = []

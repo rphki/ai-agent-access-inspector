@@ -1,16 +1,15 @@
 //! Approval policy, tool permissions, path rules of the file tools, shell
-//! commands and the sandbox (specification, sections 4 to 6).
+//! commands (specification, sections 4 to 6).
 
 use serde_json::Value;
 
 use super::projects::expect_table;
 use super::{Layer, Level, Scan, View, unexpected_type};
 use crate::analysis::path::TargetPath;
-use crate::analysis::resolve::resolve_path;
 use crate::model::{
     AccessKind, Confidence, Diagnostic, DiagnosticCode, DiagnosticLevel, Finding, FindingScope,
     FindingSource, FindingStatus, FindingTarget, IneffectiveReason, Message, PatternKind,
-    RuleEffect, Severity, SourceDocumentation, Warning, WarningKind,
+    RuleEffect, Severity, Warning, WarningKind,
 };
 use crate::platform::OperatingSystem;
 use crate::read;
@@ -184,7 +183,6 @@ pub(crate) fn check(scan: &mut Scan, view: &View) {
             ("disabled_tools", "an array of strings"),
             ("enable_auto_approve", "true or false"),
             ("bypass_tool_permissions", "true or false"),
-            ("experimental_enable_sandbox", "true or false"),
         ] {
             let valid = layer.value.get(key).is_none_or(|value| match expected {
                 "a string" => value.is_string(),
@@ -400,6 +398,19 @@ fn path_rule(
     effect: RuleEffect,
     policy: &Policy,
 ) {
+    // The form in which Vibe saves "always allow" is not documented.
+    if rule.raw.starts_with("vibe-path") {
+        scan.diagnostic(
+            Diagnostic::new(
+                DiagnosticLevel::Warning,
+                DiagnosticCode::UnparsableRule,
+                Message::new("diagnostic.unparsableRule").arg("rule", &rule.raw),
+            )
+            .file(rule.layer.path.to_path_buf())
+            .pointer(&rule.pointer),
+        );
+        return;
+    }
     let deny = effect == RuleEffect::Deny;
     let pattern = parse_pattern(scan, &rule.raw, deny);
     let target = match &pattern {
@@ -457,20 +468,6 @@ fn parse_pattern(scan: &Scan, raw: &str, deny: bool) -> Option<(PatternKind, Opt
             .ok()
             .filter(TargetPath::is_absolute)
     };
-    // Written by Vibe for "always allow": `vibe-path:<scope>:<path>`.
-    if let Some(grant) = raw
-        .strip_prefix("vibe-path:")
-        .or_else(|| raw.strip_prefix("vibe-path-read:"))
-    {
-        let (scope, path) = grant.split_once(':').filter(|_| !deny)?;
-        let kind = match scope {
-            "exact" => PatternKind::ExactPath,
-            "directory_recursive" => PatternKind::Directory,
-            _ => return None,
-        };
-        return Some((kind, Some(absolute(path)?)));
-    }
-
     const WILDCARDS: &[char] = &['*', '?', '['];
     if raw.starts_with(WILDCARDS) {
         return Some((PatternKind::Glob, None));
@@ -585,20 +582,10 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
     else {
         return;
     };
-    let sandboxed = sandbox_enabled(view);
-    if sandboxed {
-        sandbox(scan, view);
-        if view.get_bool("/sandbox/allow_unsandboxed") == Some(false) {
-            return;
-        }
-    }
-    // Leaving the sandbox needs approval whatever the tool's permission is.
-    let level = if sandboxed { policy.ask() } else { level };
     let setting = match level {
         Access::Classified => {
             policy_setting(view).map(|(layer, pointer, _)| (layer, pointer.to_string()))
         }
-        _ if sandboxed => None,
         _ => permission(view, tool).map(|(layer, _)| (layer, format!("/tools/{tool}/permission"))),
     };
     let (raw, explanation) = match level {
@@ -606,10 +593,6 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         Access::Classified => (
             "shell: smart-approve",
             "finding.mistralVibe.shell.classified",
-        ),
-        _ if sandboxed => (
-            "shell: unsandboxed",
-            "finding.mistralVibe.shell.unsandboxed",
         ),
         _ => ("shell: ask", "finding.mistralVibe.shell.ask"),
     };
@@ -620,14 +603,12 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         AccessKind::ReadWrite,
         level,
         Message::new(explanation),
-    );
-    if !sandboxed {
-        builder = builder.warning(Warning::new(
-            WarningKind::UnsandboxedShell,
-            Severity::High,
-            Message::new("warning.unsandboxedShell"),
-        ));
-    }
+    )
+    .warning(Warning::new(
+        WarningKind::UnsandboxedShell,
+        Severity::High,
+        Message::new("warning.unsandboxedShell"),
+    ));
     if level > Access::Ask {
         builder = builder.warning(Warning::new(
             WarningKind::DangerousMode,
@@ -675,136 +656,5 @@ fn outside(scan: &mut Scan, view: &View, policy: &Policy) {
         Message::new(explanation),
     )
     .build();
-    scan.finding(finding);
-}
-
-// --- Sandbox ------------------------------------------------------------------------
-
-/// Experimental; a project cannot set the flag, only the user or a managed file.
-pub(crate) fn sandbox_enabled(view: &View) -> bool {
-    let flag = view
-        .layers
-        .iter()
-        .filter(|layer| layer.level != Level::Project)
-        .find_map(|layer| layer.value.get("experimental_enable_sandbox"))
-        .and_then(Value::as_bool);
-    flag == Some(true) && view.get_bool("/sandbox/enabled") == Some(true)
-}
-
-const SANDBOX_RULES: &str = "/sandbox/filesystem/rules";
-
-fn sandbox(scan: &mut Scan, view: &View) {
-    let level = if view.get_bool("/sandbox/auto_allow") == Some(false) {
-        Access::Ask
-    } else {
-        Access::Allow
-    };
-    let setting = view
-        .get("/sandbox/enabled")
-        .map(|(layer, _)| (layer, "/sandbox/enabled".to_string()));
-    let default = view
-        .get_str("/sandbox/filesystem/default")
-        .map_or("read", |(_, value)| value);
-    let access = match default {
-        "blocked" => None,
-        "read-write" => Some(AccessKind::ReadWrite),
-        _ => Some(AccessKind::Read),
-    };
-    if let Some(access) = access {
-        let finding = everything(
-            scan,
-            setting,
-            &format!("sandbox: {default}"),
-            access,
-            level,
-            Message::new("finding.mistralVibe.sandbox.default").arg("access", default),
-        )
-        .confidence(Confidence::Medium)
-        .build();
-        scan.finding(finding);
-    }
-
-    let mut decided: Vec<String> = Vec::new();
-    for layer in &view.layers {
-        expect_table(scan, layer, SANDBOX_RULES);
-        let Some(rules) = layer
-            .value
-            .pointer(SANDBOX_RULES)
-            .and_then(Value::as_object)
-        else {
-            continue;
-        };
-        for (raw, access) in rules {
-            if decided.contains(raw) {
-                continue;
-            }
-            decided.push(raw.clone());
-            sandbox_rule(scan, view, layer, raw, access, level);
-        }
-    }
-}
-
-fn sandbox_rule(
-    scan: &mut Scan,
-    view: &View,
-    layer: &Layer,
-    raw: &str,
-    access: &Value,
-    level: Access,
-) {
-    let pointer = format!("{SANDBOX_RULES}/{}", super::pointer_key(raw));
-    let allow = if level == Access::Ask {
-        RuleEffect::Ask
-    } else {
-        RuleEffect::Allow
-    };
-    let (effect, kind, explanation) = match access.as_str() {
-        Some("read") => (allow, AccessKind::Read, "finding.mistralVibe.sandbox.read"),
-        Some("read-write") => (
-            allow,
-            AccessKind::ReadWrite,
-            "finding.mistralVibe.sandbox.readWrite",
-        ),
-        Some("blocked") => (
-            RuleEffect::Deny,
-            AccessKind::ReadWrite,
-            "finding.mistralVibe.sandbox.blocked",
-        ),
-        _ => {
-            scan.diagnostic(unexpected_type(
-                &layer.path,
-                &pointer,
-                "read, read-write or blocked",
-            ));
-            return;
-        }
-    };
-    let home = &scan.locations.home;
-    // Relative rules belong to the working folder; only a project's file has
-    // a fixed one.
-    let base = view.folder.filter(|_| layer.project.is_some());
-    let wildcard = raw.find(['*', '?', '[']);
-    let target = match wildcard {
-        Some(_) => FindingTarget::unresolved(raw, PatternKind::Glob),
-        None => match resolve_path(raw, home, base) {
-            Ok(path) => FindingTarget::path(raw, PatternKind::Directory, path.to_path_buf()),
-            Err(_) => FindingTarget::unresolved(raw, PatternKind::Directory),
-        },
-    };
-    let source = scan
-        .source(
-            layer.level.config_kind(),
-            SourceDocumentation::Heuristic,
-            &layer.path,
-            &pointer,
-        )
-        .raw_value(raw);
-    let finding = Finding::builder(&scan.meta, layer.level.scope(), target, source)
-        .effect(effect)
-        .access(kind)
-        .status(FindingStatus::Configured)
-        .confidence(Confidence::Medium)
-        .explanation(Message::new(explanation))
-        .build();
     scan.finding(finding);
 }

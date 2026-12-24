@@ -338,15 +338,7 @@
     "https://docs.mistral.ai/vibe/code/web/slack-integration.md"
   ],
   "undocumented": [
-    "`local_projects.toml`",
-    "`managed_config_cache.json`",
-    "bypass_tool_permissions",
-    "experimental_enable_sandbox",
-    "sandbox.enabled",
-    "sandbox.auto_allow",
-    "sandbox.allow_unsandboxed",
-    "sandbox.filesystem.default",
-    "sandbox.filesystem.rules",
-    "mcp_servers.cwd"
+    "tools.powershell",
+    "tools.git_bash"
   ]
 }

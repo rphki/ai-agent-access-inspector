@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": "/tools/read_file/denylist/1",
         "rawValue": "/srv/private/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -81,7 +81,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -135,7 +135,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -195,20 +195,6 @@
       },
       "file": "/home/alice/.vibe/trusted_folders.toml",
       "pointer": "/untrusted/0"
-    },
-    {
-      "level": "warning",
-      "code": "unexpectedType",
-      "message": {
-        "key": "diagnostic.unexpectedType",
-        "args": {
-          "expected": "an array of strings",
-          "pointer": "/projects/0/root_paths"
-        },
-        "text": "Unexpected value at /projects/0/root_paths: expected an array of strings."
-      },
-      "file": "/home/alice/.vibe/local_projects.toml",
-      "pointer": "/projects/0/root_paths"
     },
     {
       "level": "warning",
@@ -322,19 +308,6 @@
           "value": "ask"
         },
         "text": "ask"
-      }
-    },
-    {
-      "key": "sandbox",
-      "label": {
-        "key": "summary.sandbox",
-        "args": {},
-        "text": "Sandbox"
-      },
-      "value": {
-        "key": "value.disabled",
-        "args": {},
-        "text": "disabled"
       }
     },
     {

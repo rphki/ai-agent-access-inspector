@@ -1,7 +1,3 @@
+# Not documented, must not be read.
 [[projects]]
-name = "Site"
-root_paths = ["/home/alice/site"]
-
-[[projects]]
-name = "App"
-root_paths = ["/home/alice/app"]
+root_paths = ["/home/alice/elsewhere"]

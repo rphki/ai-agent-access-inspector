@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,51 +37,7 @@
         "pointer": "/tools/read_file/allowlist/0",
         "rawValue": "/srv/data/**",
         "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.rule.read.allow",
-        "args": {
-          "tool": "read_file"
-        },
-        "text": "Rule for read_file: Mistral Vibe can read these files without asking."
-      },
-      "confidence": "high",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": []
-    },
-    {
-      "id": "mistral-vibe-9a6213168d9756b5",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "vibe-path:directory_recursive:/srv/shared",
-        "patternKind": "directory",
-        "basePath": "/srv/shared",
-        "displayPath": "/srv/shared"
-      },
-      "effect": "allow",
-      "access": "read",
-      "status": "configured",
-      "scope": "user",
-      "source": {
-        "file": "/home/alice/.vibe/config.toml",
-        "configKind": "mistral-vibe/config",
-        "documentation": "documented",
-        "pointer": "/tools/read_file/allowlist/1",
-        "rawValue": "vibe-path:directory_recursive:/srv/shared",
-        "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -125,7 +81,7 @@
         "pointer": "/tools/read_file/allowlist/2",
         "rawValue": "~/notes/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -182,7 +138,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/home/alice/app/secrets/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -231,7 +187,7 @@
         "pointer": "/tools/read_file/denylist/1",
         "rawValue": "*/id_rsa",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -275,7 +231,7 @@
         "pointer": "/tools/write_file/denylist/0",
         "rawValue": "/home/alice/app/generated/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [
@@ -286,7 +242,7 @@
           "pointer": "/tools/edit/denylist/0",
           "rawValue": "/home/alice/app/generated/*",
           "anchor": null,
-          "parserVersion": "1",
+          "parserVersion": "2",
           "excerpt": null
         }
       ],
@@ -335,7 +291,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -389,7 +345,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -431,7 +387,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -484,7 +440,7 @@
         "pointer": "/trusted/1",
         "rawValue": "/home/alice/gone",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -517,6 +473,50 @@
       "related": []
     },
     {
+      "id": "mistral-vibe-1f835144511556bc",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/site",
+        "patternKind": "directory",
+        "basePath": "/home/alice/site",
+        "displayPath": "/home/alice/site"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/2",
+        "rawValue": "/home/alice/site",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.readWrite",
+        "args": {
+          "policy": "accept-edits"
+        },
+        "text": "Working folder: Mistral Vibe can read and write here without asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
       "id": "mistral-vibe-bcf86e6ac597b72e",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
@@ -540,51 +540,7 @@
         "pointer": "/untrusted/0",
         "rawValue": "/home/alice/download",
         "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.folder.readWrite",
-        "args": {
-          "policy": "accept-edits"
-        },
-        "text": "Working folder: Mistral Vibe can read and write here without asking."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": []
-    },
-    {
-      "id": "mistral-vibe-8b4af981b36fba1d",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/home/alice/site",
-        "patternKind": "directory",
-        "basePath": "/home/alice/site",
-        "displayPath": "/home/alice/site"
-      },
-      "effect": "allow",
-      "access": "readWrite",
-      "status": "observed",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/.vibe/local_projects.toml",
-        "configKind": "mistral-vibe/local-projects",
-        "documentation": "heuristic",
-        "pointer": "/projects/0/root_paths/0",
-        "rawValue": "/home/alice/site",
-        "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -618,6 +574,19 @@
       },
       "file": "/home/alice/download/.vibe/config.toml",
       "pointer": null
+    },
+    {
+      "level": "warning",
+      "code": "unparsableRule",
+      "message": {
+        "key": "diagnostic.unparsableRule",
+        "args": {
+          "rule": "vibe-path:directory_recursive:/srv/shared"
+        },
+        "text": "The rule vibe-path:directory_recursive:/srv/shared could not be interpreted."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/tools/read_file/allowlist/1"
     },
     {
       "level": "warning",
@@ -664,19 +633,6 @@
           "value": "ask"
         },
         "text": "ask"
-      }
-    },
-    {
-      "key": "sandbox",
-      "label": {
-        "key": "summary.sandbox",
-        "args": {},
-        "text": "Sandbox"
-      },
-      "value": {
-        "key": "value.disabled",
-        "args": {},
-        "text": "disabled"
       }
     },
     {

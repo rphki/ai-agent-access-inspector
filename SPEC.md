@@ -22,7 +22,7 @@ The application covers standalone agents that run locally and keep their permiss
 |---|---|---|
 | `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
 | `codex` | ChatGPT desktop app and Codex CLI, which share `~/.codex`: configuration levels, `requirements.toml`, sandbox mode, permission profiles, projects, MCP servers, hints for plugins | [docs/codex-scanner.md](docs/codex-scanner.md) |
-| `mistral-vibe` | Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, experimental sandbox, MCP servers | [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) |
+| `mistral-vibe` | Mistral Vibe: configuration levels, approval policy, path rules, trusted folders, MCP servers | [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) |
 | `demo` | fixed example findings for testing, only on request in the CLI | – |
 
 An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence.

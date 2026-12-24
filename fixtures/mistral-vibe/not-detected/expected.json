@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "notDetected",

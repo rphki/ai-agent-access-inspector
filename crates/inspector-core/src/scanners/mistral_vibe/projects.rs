@@ -1,5 +1,5 @@
-//! Working folders: trust decisions (`trusted_folders.toml`), projects of
-//! the app (`local_projects.toml`) and the project configuration in them.
+//! Working folders: trust decisions (`trusted_folders.toml`) and the project
+//! configuration in them.
 
 use serde_json::Value;
 
@@ -60,34 +60,6 @@ pub(crate) fn discover(scan: &mut Scan) -> (Vec<Project>, Decisions) {
                 .raw_value(raw);
             decisions.push((path.clone(), trusted));
             add(path, trusted, source);
-        }
-    }
-
-    let projects_file = scan.locations.in_vibe_home("local_projects.toml");
-    let state = scan.read_toml(&projects_file).unwrap_or(Value::Null);
-    let entries = state.get("projects").and_then(Value::as_array);
-    for (i, entry) in entries.into_iter().flatten().take(MAX_FOLDERS).enumerate() {
-        let pointer = format!("/projects/{i}/root_paths");
-        let Some(roots) = entry.get("root_paths") else {
-            continue;
-        };
-        for (j, raw) in scan
-            .strings(roots, &projects_file, &pointer)
-            .iter()
-            .enumerate()
-        {
-            let Some(path) = absolute(scan, raw) else {
-                continue;
-            };
-            let source = scan
-                .source(
-                    "local-projects",
-                    SourceDocumentation::Heuristic,
-                    &projects_file,
-                    &format!("{pointer}/{j}"),
-                )
-                .raw_value(raw);
-            add(path, false, source);
         }
     }
 

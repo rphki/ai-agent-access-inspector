@@ -2,8 +2,8 @@
   "scanner": {
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
-    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "description": "Approval policy, tool rules, trusted folders and MCP servers of Mistral Vibe",
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": "/tools/read_file/allowlist/0",
         "rawValue": "/srv/data/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -81,7 +81,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/srv/private/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -125,7 +125,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -179,7 +179,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -221,7 +221,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/work",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -242,6 +242,30 @@
       "related": [
         {
           "relation": "contains",
+          "findingId": "mistral-vibe-249460b60ba0c4c4"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-1ffb6ff84822af78"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-8315db9c289217b1"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-beb91712788e94a4"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-e992b4d93803971b"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-e992b4d93803971b"
+        },
+        {
+          "relation": "contains",
           "findingId": "mistral-vibe-228f884fe0cc18e2"
         },
         {
@@ -251,30 +275,6 @@
         {
           "relation": "contains",
           "findingId": "mistral-vibe-efa3218dbbddd5f8"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-beb91712788e94a4"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-a65605ce34b6a890"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-1ffb6ff84822af78"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-266e7b0673fe3d21"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-96d0162dc2e49b97"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-96d0162dc2e49b97"
         }
       ]
     },
@@ -302,7 +302,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/work",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -321,6 +321,30 @@
       },
       "warnings": [],
       "related": [
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-249460b60ba0c4c4"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-1ffb6ff84822af78"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-8315db9c289217b1"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-beb91712788e94a4"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-e992b4d93803971b"
+        },
+        {
+          "relation": "contains",
+          "findingId": "mistral-vibe-e992b4d93803971b"
+        },
         {
           "relation": "contains",
           "findingId": "mistral-vibe-228f884fe0cc18e2"
@@ -332,291 +356,11 @@
         {
           "relation": "contains",
           "findingId": "mistral-vibe-efa3218dbbddd5f8"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-beb91712788e94a4"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-a65605ce34b6a890"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-1ffb6ff84822af78"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-266e7b0673fe3d21"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-96d0162dc2e49b97"
-        },
-        {
-          "relation": "contains",
-          "findingId": "mistral-vibe-96d0162dc2e49b97"
         }
       ]
     },
     {
-      "id": "mistral-vibe-228f884fe0cc18e2",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/home/alice/work/vendor",
-        "patternKind": "directory",
-        "basePath": "/home/alice/work/vendor",
-        "displayPath": "/home/alice/work/vendor"
-      },
-      "effect": "allow",
-      "access": "read",
-      "status": "observed",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/.vibe/trusted_folders.toml",
-        "configKind": "mistral-vibe/trusted-folders",
-        "documentation": "documented",
-        "pointer": "/untrusted/0",
-        "rawValue": "/home/alice/work/vendor",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.folder.read",
-        "args": {
-          "policy": "ask"
-        },
-        "text": "Working folder: Mistral Vibe can read here without asking."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": [
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        },
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        }
-      ]
-    },
-    {
-      "id": "mistral-vibe-228f884fe0cc18e2",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/home/alice/work/vendor",
-        "patternKind": "directory",
-        "basePath": "/home/alice/work/vendor",
-        "displayPath": "/home/alice/work/vendor"
-      },
-      "effect": "ask",
-      "access": "write",
-      "status": "observed",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/.vibe/trusted_folders.toml",
-        "configKind": "mistral-vibe/trusted-folders",
-        "documentation": "documented",
-        "pointer": "/untrusted/0",
-        "rawValue": "/home/alice/work/vendor",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.folder.write.ask",
-        "args": {
-          "policy": "ask"
-        },
-        "text": "Working folder: Mistral Vibe can write here after asking."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": [
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        },
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        }
-      ]
-    },
-    {
-      "id": "mistral-vibe-efa3218dbbddd5f8",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/home/alice/work/nested/copy",
-        "patternKind": "directory",
-        "basePath": "/home/alice/work/nested/copy",
-        "displayPath": "/home/alice/work/nested/copy"
-      },
-      "effect": "allow",
-      "access": "readWrite",
-      "status": "observed",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/.vibe/trusted_folders.toml",
-        "configKind": "mistral-vibe/trusted-folders",
-        "documentation": "documented",
-        "pointer": "/untrusted/1",
-        "rawValue": "/home/alice/work/nested/copy",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.folder.readWrite",
-        "args": {
-          "policy": "ask"
-        },
-        "text": "Working folder: Mistral Vibe can read and write here without asking."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": [
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        },
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        }
-      ]
-    },
-    {
-      "id": "mistral-vibe-72c538f8082c5cc3",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/srv/extra/*",
-        "patternKind": "glob",
-        "basePath": "/srv/extra",
-        "displayPath": "/srv/extra"
-      },
-      "effect": "allow",
-      "access": "read",
-      "status": "configured",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/work/nested/.vibe/config.toml",
-        "configKind": "mistral-vibe/project-config",
-        "documentation": "documented",
-        "pointer": "/tools/read_file/allowlist_extra/0",
-        "rawValue": "/srv/extra/*",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.rule.read.allow",
-        "args": {
-          "tool": "read_file"
-        },
-        "text": "Rule for read_file: Mistral Vibe can read these files without asking."
-      },
-      "confidence": "high",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": []
-    },
-    {
-      "id": "mistral-vibe-beb91712788e94a4",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "/home/alice/work/nested/keys/*",
-        "patternKind": "directory",
-        "basePath": "/home/alice/work/nested/keys",
-        "displayPath": "/home/alice/work/nested/keys"
-      },
-      "effect": "deny",
-      "access": "read",
-      "status": "configured",
-      "scope": "project",
-      "source": {
-        "file": "/home/alice/work/nested/.vibe/config.toml",
-        "configKind": "mistral-vibe/project-config",
-        "documentation": "documented",
-        "pointer": "/tools/read_file/denylist/0",
-        "rawValue": "/home/alice/work/nested/keys/*",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.rule.read.deny",
-        "args": {
-          "tool": "read_file"
-        },
-        "text": "Rule for read_file: Mistral Vibe may not read these files."
-      },
-      "confidence": "high",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": [
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        },
-        {
-          "relation": "containedIn",
-          "findingId": "mistral-vibe-4fdbb63f398efcd0"
-        }
-      ]
-    },
-    {
-      "id": "mistral-vibe-a65605ce34b6a890",
+      "id": "mistral-vibe-249460b60ba0c4c4",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
       "subject": {
@@ -630,16 +374,16 @@
       },
       "effect": "allow",
       "access": "readWrite",
-      "status": "observed",
-      "scope": "project",
+      "status": "configured",
+      "scope": "user",
       "source": {
-        "file": "/home/alice/.vibe/local_projects.toml",
-        "configKind": "mistral-vibe/local-projects",
-        "documentation": "heuristic",
-        "pointer": "/projects/0/root_paths/0",
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/1",
         "rawValue": "/home/alice/work/fast",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -650,7 +394,7 @@
         },
         "text": "Working folder: Mistral Vibe can read and write here without asking."
       },
-      "confidence": "medium",
+      "confidence": "high",
       "pathState": {
         "existence": "exists",
         "kind": "directory",
@@ -696,7 +440,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/home/alice/work/fast/keys/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -738,7 +482,7 @@
         },
         {
           "relation": "containedIn",
-          "findingId": "mistral-vibe-a65605ce34b6a890"
+          "findingId": "mistral-vibe-249460b60ba0c4c4"
         }
       ]
     },
@@ -766,7 +510,7 @@
         "pointer": "/default_approval_policy",
         "rawValue": "auto-approve",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -797,7 +541,7 @@
       "related": []
     },
     {
-      "id": "mistral-vibe-266e7b0673fe3d21",
+      "id": "mistral-vibe-8315db9c289217b1",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
       "subject": {
@@ -811,16 +555,16 @@
       },
       "effect": "allow",
       "access": "readWrite",
-      "status": "observed",
-      "scope": "project",
+      "status": "configured",
+      "scope": "user",
       "source": {
-        "file": "/home/alice/.vibe/local_projects.toml",
-        "configKind": "mistral-vibe/local-projects",
-        "documentation": "heuristic",
-        "pointer": "/projects/1/root_paths/0",
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/2",
         "rawValue": "/home/alice/work/nested/deep",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -831,7 +575,7 @@
         },
         "text": "Working folder: Mistral Vibe can read and write here without asking."
       },
-      "confidence": "medium",
+      "confidence": "high",
       "pathState": {
         "existence": "exists",
         "kind": "directory",
@@ -850,7 +594,104 @@
       ]
     },
     {
-      "id": "mistral-vibe-96d0162dc2e49b97",
+      "id": "mistral-vibe-72c538f8082c5cc3",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/srv/extra/*",
+        "patternKind": "glob",
+        "basePath": "/srv/extra",
+        "displayPath": "/srv/extra"
+      },
+      "effect": "allow",
+      "access": "read",
+      "status": "configured",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/work/nested/.vibe/config.toml",
+        "configKind": "mistral-vibe/project-config",
+        "documentation": "documented",
+        "pointer": "/tools/read_file/allowlist_extra/0",
+        "rawValue": "/srv/extra/*",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.rule.read.allow",
+        "args": {
+          "tool": "read_file"
+        },
+        "text": "Rule for read_file: Mistral Vibe can read these files without asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-beb91712788e94a4",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/work/nested/keys/*",
+        "patternKind": "directory",
+        "basePath": "/home/alice/work/nested/keys",
+        "displayPath": "/home/alice/work/nested/keys"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/work/nested/.vibe/config.toml",
+        "configKind": "mistral-vibe/project-config",
+        "documentation": "documented",
+        "pointer": "/tools/read_file/denylist/0",
+        "rawValue": "/home/alice/work/nested/keys/*",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.rule.read.deny",
+        "args": {
+          "tool": "read_file"
+        },
+        "text": "Rule for read_file: Mistral Vibe may not read these files."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        },
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        }
+      ]
+    },
+    {
+      "id": "mistral-vibe-e992b4d93803971b",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
       "subject": {
@@ -864,16 +705,16 @@
       },
       "effect": "allow",
       "access": "read",
-      "status": "observed",
-      "scope": "project",
+      "status": "configured",
+      "scope": "user",
       "source": {
-        "file": "/home/alice/.vibe/local_projects.toml",
-        "configKind": "mistral-vibe/local-projects",
-        "documentation": "heuristic",
-        "pointer": "/projects/2/root_paths/0",
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/3",
         "rawValue": "/home/alice/work/smart",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -884,7 +725,7 @@
         },
         "text": "Working folder: Mistral Vibe can read here without asking."
       },
-      "confidence": "medium",
+      "confidence": "high",
       "pathState": {
         "existence": "exists",
         "kind": "directory",
@@ -903,7 +744,7 @@
       ]
     },
     {
-      "id": "mistral-vibe-96d0162dc2e49b97",
+      "id": "mistral-vibe-e992b4d93803971b",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
       "subject": {
@@ -917,16 +758,16 @@
       },
       "effect": "allow",
       "access": "write",
-      "status": "observed",
-      "scope": "project",
+      "status": "configured",
+      "scope": "user",
       "source": {
-        "file": "/home/alice/.vibe/local_projects.toml",
-        "configKind": "mistral-vibe/local-projects",
-        "documentation": "heuristic",
-        "pointer": "/projects/2/root_paths/0",
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/3",
         "rawValue": "/home/alice/work/smart",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -937,7 +778,7 @@
         },
         "text": "Working folder: with the approval policy smart-approve, a model decides which actions run here without asking."
       },
-      "confidence": "medium",
+      "confidence": "high",
       "pathState": {
         "existence": "exists",
         "kind": "directory",
@@ -979,7 +820,7 @@
         "pointer": "/default_approval_policy",
         "rawValue": "shell: smart-approve",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -1044,7 +885,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -1061,6 +902,165 @@
       },
       "warnings": [],
       "related": []
+    },
+    {
+      "id": "mistral-vibe-228f884fe0cc18e2",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/work/vendor",
+        "patternKind": "directory",
+        "basePath": "/home/alice/work/vendor",
+        "displayPath": "/home/alice/work/vendor"
+      },
+      "effect": "allow",
+      "access": "read",
+      "status": "observed",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/untrusted/0",
+        "rawValue": "/home/alice/work/vendor",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.read",
+        "args": {
+          "policy": "ask"
+        },
+        "text": "Working folder: Mistral Vibe can read here without asking."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        },
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        }
+      ]
+    },
+    {
+      "id": "mistral-vibe-228f884fe0cc18e2",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/work/vendor",
+        "patternKind": "directory",
+        "basePath": "/home/alice/work/vendor",
+        "displayPath": "/home/alice/work/vendor"
+      },
+      "effect": "ask",
+      "access": "write",
+      "status": "observed",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/untrusted/0",
+        "rawValue": "/home/alice/work/vendor",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.write.ask",
+        "args": {
+          "policy": "ask"
+        },
+        "text": "Working folder: Mistral Vibe can write here after asking."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        },
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        }
+      ]
+    },
+    {
+      "id": "mistral-vibe-efa3218dbbddd5f8",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/work/nested/copy",
+        "patternKind": "directory",
+        "basePath": "/home/alice/work/nested/copy",
+        "displayPath": "/home/alice/work/nested/copy"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "observed",
+      "scope": "project",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/untrusted/1",
+        "rawValue": "/home/alice/work/nested/copy",
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.readWrite",
+        "args": {
+          "policy": "ask"
+        },
+        "text": "Working folder: Mistral Vibe can read and write here without asking."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": [
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        },
+        {
+          "relation": "containedIn",
+          "findingId": "mistral-vibe-4fdbb63f398efcd0"
+        }
+      ]
     }
   ],
   "diagnostics": [
@@ -1088,7 +1088,7 @@
         },
         "text": "tools.read_file.denylist of the project replaces the list in /home/alice/.vibe/config.toml; the rules there do not apply in this project."
       },
-      "file": "/home/alice/work/nested/.vibe/config.toml",
+      "file": "/home/alice/work/fast/.vibe/config.toml",
       "pointer": "/tools/read_file/denylist"
     },
     {
@@ -1102,7 +1102,7 @@
         },
         "text": "tools.read_file.denylist of the project replaces the list in /home/alice/.vibe/config.toml; the rules there do not apply in this project."
       },
-      "file": "/home/alice/work/fast/.vibe/config.toml",
+      "file": "/home/alice/work/nested/.vibe/config.toml",
       "pointer": "/tools/read_file/denylist"
     }
   ],
@@ -1135,19 +1135,6 @@
           "value": "ask"
         },
         "text": "ask"
-      }
-    },
-    {
-      "key": "sandbox",
-      "label": {
-        "key": "summary.sandbox",
-        "args": {},
-        "text": "Sandbox"
-      },
-      "value": {
-        "key": "value.disabled",
-        "args": {},
-        "text": "disabled"
       }
     },
     {

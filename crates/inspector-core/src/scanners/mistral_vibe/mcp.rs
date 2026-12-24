@@ -1,7 +1,7 @@
 //! MCP servers (specification, section 7).
 //!
 //! Vibe starts stdio servers as plain child processes with the user's rights.
-//! Only `name`, `transport`, `command`, `args`, `cwd` and `disabled` are read:
+//! Only `name`, `transport`, `command`, `args` and `disabled` are read:
 //! `env`, `headers`, `url`, `auth` and key names are never touched.
 
 use std::collections::BTreeMap;
@@ -217,16 +217,11 @@ fn evaluate_server(
     scan.finding(finding);
 
     let home = scan.locations.home.clone();
-    let cwd = value
-        .get("cwd")
-        .and_then(Value::as_str)
-        .and_then(|cwd| resolve_path(cwd, &home, folder).ok())
-        .or_else(|| folder.cloned());
     for (i, (arg, arg_pointer)) in words.iter().enumerate().skip(1) {
         if shown[i] == REDACTED || !is_path_like(arg) {
             continue;
         }
-        let Ok(path) = resolve_path(arg, &home, cwd.as_ref()) else {
+        let Ok(path) = resolve_path(arg, &home, folder) else {
             continue;
         };
         let (kind, access, confidence, explanation) = if filesystem_server {

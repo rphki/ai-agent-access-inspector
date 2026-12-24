@@ -2,6 +2,15 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0010 – Mistral Vibe: documented settings only (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Files read | one less: `local_projects.toml` is no longer opened; nothing new is read | code review of `projects.rs`; fixture `linux-basic` contains the file, its folder is not in the result |
+| Less access shown | no: without the sandbox settings the report shows unrestricted shell access; rules in Vibe's undocumented form are named in a diagnostic | fixture `linux-basic` |
+| Folders missing | projects of the app that are not in `trusted_folders.toml` are no longer shown | documented as a limitation |
+| Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
+
 ## AI-0009 – Limits explained (2026-12-24)
 
 | Topic | Check | Result |

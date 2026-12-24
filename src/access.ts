@@ -77,11 +77,7 @@ const SHELL_KEYS = [
   "finding.mistralVibe.shell.allow",
   "finding.mistralVibe.shell.ask",
   "finding.mistralVibe.shell.classified",
-  "finding.mistralVibe.shell.unsandboxed",
-  "finding.mistralVibe.sandbox.default",
 ];
-/** Rules that bind shell commands only, not the agent's file tools. */
-const SANDBOX_RULE = /^finding\.(?:mistralVibe\.)?sandbox\./;
 const HOME = /^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:\\Users\\[^\\]+)(?=[\\/]|$)/;
 
 // --- Paths -----------------------------------------------------------------
@@ -178,7 +174,8 @@ const covers = (finding: Finding, kind: "read" | "write") =>
 /** Rules in a project's settings only apply while the agent works in that project. */
 function ruleApplies(rule: Entry, grant: Entry, os: OperatingSystem): boolean {
   const { finding } = rule;
-  if (subjectIdOf(finding) !== subjectIdOf(grant.finding) || SANDBOX_RULE.test(finding.explanation.key)) {
+  if (subjectIdOf(finding) !== subjectIdOf(grant.finding) || finding.explanation.key.startsWith("finding.sandbox.")) {
+    // Sandbox settings bind shell commands only, not the agent's file tools.
     return false;
   }
   if (finding.scope !== "project" && finding.scope !== "projectLocal") {
