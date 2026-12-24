@@ -2,7 +2,7 @@
 
 A local desktop application and command line tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why.
 
-Supported agents: **Claude Code**, **ChatGPT / Codex** (the ChatGPT desktop app and the Codex CLI) and **Mistral Vibe**, each including its MCP servers. More agents will follow as separate scanners.
+It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **Mistral Vibe**, see [Scope](#scope).
 
 - **Read-only:** it never changes agent configuration and never runs the agent or its MCP servers.
 - **Local:** no network access, no telemetry, no account. Nothing leaves your computer unless you export a report yourself.
@@ -12,6 +12,24 @@ Supported agents: **Claude Code**, **ChatGPT / Codex** (the ChatGPT desktop app 
 
 > **Status:** pre-release (`0.x`). The builds are not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
 
+## Scope
+
+The tool covers standalone agents that run on your computer and keep their permissions in readable configuration files.
+
+| Supported agent | Covers |
+|---|---|
+| **Claude Code** | command line, desktop app and editor extensions |
+| **ChatGPT / Codex** | the local agent of the ChatGPT desktop app, the Codex CLI and its editor extension |
+| **Mistral Vibe** | Mistral's local coding agent |
+
+The MCP servers configured for these agents are included.
+
+**Not covered:**
+
+- **Editors and their built-in agents**, such as Cursor, VS Code or WebStorm. Claude Code and Codex are covered when they run as an extension in an editor.
+- **Chats and their cloud services**, such as connectors and uploaded files in ChatGPT or Le Chat.
+- **What an agent actually does.** The tool reads the configuration; it does not monitor agents and does not change their permissions.
+
 ## What it shows
 
 The application shows one tree of all folders your agents have access to, and nothing else: no empty levels, no irrelevant folders. *Whole computer* at the top stands for access that is not limited to a folder, for example through shell commands without a sandbox or MCP servers.
@@ -19,6 +37,8 @@ The application shows one tree of all folders your agents have access to, and no
 Selecting a folder shows which agents and MCP servers can **read** or **write** there, whether they ask first, and what is excepted. Warnings point out broad or sensitive grants, such as the whole home directory or credential folders. *Where does this come from?* names the configuration file, the position and the original rule behind each access.
 
 ![Details of a folder with the configuration sources](docs/images/results-detail.png)
+
+Below the tree, the application lists the supported agents and whether each was found. *What is checked?* explains what is covered and what is not.
 
 Rules without an effect, folders that no longer exist and diagnostics are in the menu.
 

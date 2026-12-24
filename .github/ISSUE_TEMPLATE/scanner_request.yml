@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A scanner reads an agent's configuration and reports which folders the agent may access. To build one, we need to know where the agent keeps its configuration and how it controls file access. Do **not** paste real configuration files that contain tokens or private paths; describe the structure and key names instead. See `docs/adding-a-scanner.md` if you want to implement it yourself.
+        A scanner reads an agent's configuration and reports which folders the agent may access. In scope are standalone local agents that keep their permissions in readable configuration files, not editors with built-in agents (see the README). To build one, we need to know where the agent keeps its configuration and how it controls file access. Do **not** paste real configuration files that contain tokens or private paths; describe the structure and key names instead. See `docs/adding-a-scanner.md` if you want to implement it yourself.
   - type: input
     id: agent
     attributes:

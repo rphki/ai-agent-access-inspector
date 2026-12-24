@@ -2,6 +2,12 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0005 – Supported agents in the GUI (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Data shown | only the name and detection state from the existing report, and fixed texts; nothing new is read, opened or exported | code review of `SupportedAgents.tsx` |
+
 ## AI-0004 – Mistral Vibe scanner (2026-12-24)
 
 | Topic | Check | Result |

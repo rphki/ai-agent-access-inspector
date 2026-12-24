@@ -16,6 +16,8 @@ Properties that always hold:
 
 ## Supported agents
 
+The application covers standalone agents that run locally and keep their permissions in readable configuration files. What is not covered is listed under [Out of scope](#out-of-scope).
+
 | Scanner | Covers | Details |
 |---|---|---|
 | `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
@@ -81,6 +83,12 @@ The left side shows one tree for all agents, with only the folders an agent or M
 - A warning sign marks entries with warnings of medium or high severity, and closed branches that contain one.
 - Small trees (up to 20 entries) start fully open, larger ones only where there is a warning. The first folder is selected.
 
+### Checked agents
+
+Below the tree, always visible, the GUI lists every supported agent as *found* or *not found*. *What is checked?* opens a dialog that says what is covered for each agent and what is [out of scope](#out-of-scope).
+
+If there is no entry to select, this list takes the place of tree and details. If no agent was found, it names the usual configuration folder of each.
+
 ### Details
 
 The right side shows the selected entry:
@@ -98,7 +106,7 @@ Access is what the configuration says: deny rules beat ask rules, ask rules beat
   - *Agents:* detection state, where it was detected, version and a summary, e.g. permission mode and sandbox.
   - *Not in the tree:* findings without an entry, by reason: missing folder, not effective, only restricting or overridden, no fixed folder, temporary folder.
   - *Diagnostics* of the scan.
-- Banners appear for: no agent found, agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. An internal error is shown with the option to scan again.
+- Banners appear for: agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. An internal error is shown with the option to scan again.
 
 ### Language and accessibility
 
@@ -162,6 +170,8 @@ Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [Cha
 
 ## Out of scope
 
+- editors and their built-in agents, such as Cursor, VS Code or WebStorm; Claude Code and Codex running as an editor extension are covered
+- chats and their cloud services, such as connectors and uploads in ChatGPT or Le Chat
 - changing or revoking permissions
 - monitoring running agents, the filesystem or the network
 - proof that a sandbox is actually effective

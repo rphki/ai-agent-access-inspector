@@ -3,6 +3,7 @@ import linuxBasic from "../../fixtures/claude-code/linux-basic/expected.json";
 import malformed from "../../fixtures/claude-code/malformed/expected.json";
 import notDetected from "../../fixtures/claude-code/not-detected/expected.json";
 import codexApp from "../../fixtures/codex/macos-app/expected.json";
+import mistralVibeNotDetected from "../../fixtures/mistral-vibe/not-detected/expected.json";
 import type { OperatingSystem, ScanReport, ScanResult, StoredScan } from "../types/report";
 
 export function storedScan(...results: unknown[]): StoredScan {
@@ -24,6 +25,8 @@ export function reportOf(operatingSystem: OperatingSystem, ...results: unknown[]
 
 export const CODEX_APP: StoredScan = { ...storedScan(codexApp), report: reportOf("macos", codexApp) };
 export const LINUX_BASIC = storedScan(linuxBasic);
+/** One result per supported agent; Mistral Vibe is not installed. */
+export const ALL_AGENTS = storedScan(linuxBasic, codexApp, mistralVibeNotDetected);
 export const MALFORMED = storedScan(malformed);
 export const NOT_DETECTED = storedScan(notDetected);
 /** Detected, but without findings. */

@@ -5,9 +5,7 @@ import type { ReportState } from "../report";
 export function StateBanner({ state }: { state: ReportState }) {
   const { t } = useI18n();
   const messages: { tone: "info" | "warning" | "error"; text: string }[] = [];
-  if (state.kind === "noAgent") {
-    messages.push({ tone: "info", text: t("state.noAgent") });
-  } else if (state.kind === "noConfig") {
+  if (state.kind === "noConfig") {
     messages.push({ tone: "info", text: t("state.noConfig", { agent: state.emptyAgents.join(", ") }) });
   }
   if (state.partial) {

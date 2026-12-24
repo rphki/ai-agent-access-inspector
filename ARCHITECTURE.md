@@ -184,7 +184,7 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 
 - `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](docs/findings-model.md) by hand.
 - `src/access.ts` computes the access tree from the findings: access per folder and agent, compression, and the findings that are not in the tree. `src/report.ts` derives the states shown as banners. Both contain no UI code. Reasons for the rules: [AI-0003](change-specs/AI-0003-access-tree.md).
-- `src/components/` holds the tree (`AccessTree`), the details (`LocationDetail`), the toolbar with its menu (`Toolbar`) and the dialogs.
+- `src/components/` holds the tree (`AccessTree`), the details (`LocationDetail`), the list of checked agents (`SupportedAgents`), the toolbar with its menu (`Toolbar`) and the dialogs.
 - Translation (`src/i18n.tsx`): core messages are translated by key with their parameters inserted verbatim, falling back to the English text the core sent. `src/locales/en.json` is generated from `CATALOG` (test `gui_catalog_is_in_sync`); `de.json` and the GUI texts `ui.*.json` are maintained by hand. The language follows the system language and can be switched; the choice is kept in `localStorage`.
 - The content security policy in `tauri.conf.json` allows only the app's own scripts and the IPC channel; there are no remote sources.
 

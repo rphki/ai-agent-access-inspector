@@ -12,6 +12,8 @@ Read [CONTRIBUTING.md](../CONTRIBUTING.md) first; its rules apply throughout. Th
 
 ## 1. Write a specification
 
+First check that the agent is in scope: a standalone local agent whose permissions are in readable configuration files. Editors with built-in agents are not, see [SPEC.md](../SPEC.md#out-of-scope).
+
 Before writing code, write `docs/<agent>-scanner.md`, modelled on [claude-code-scanner.md](claude-code-scanner.md). It is the reviewed reference for what the scanner reads and why. At least:
 
 - **Status and scope:** agent version examined, sources used, what is out of scope.
@@ -297,7 +299,8 @@ Add unit tests next to the code for parsing details that a fixture would make ha
 - [docs/privacy.md](privacy.md): sources and keys read.
 - [docs/roadmap.md](roadmap.md): status of the scanner.
 - `CHANGELOG.md`: an entry under `Unreleased`.
-- `README.md`: the list of supported agents, if there is one.
+- `README.md`: the table of supported agents.
+- The GUI: a text `ui.scope.covers.<scanner-id>` in `src/locales/ui.*.json` and the usual configuration folder in `src/components/SupportedAgents.tsx`.
 
 ## 8. Checks
 

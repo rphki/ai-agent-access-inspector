@@ -15,7 +15,7 @@ interface Props {
 export function AccessTree({ view, selectedId, isOpen, onToggle, onSelect }: Props) {
   const { t } = useI18n();
   return (
-    <nav className="sidebar" aria-labelledby="tree-heading">
+    <nav className="access-tree" aria-labelledby="tree-heading">
       <h1 id="tree-heading">{t("tree.heading")}</h1>
       {view.computer && (
         <div className="row computer" data-selected={selectedId === COMPUTER_ID}>
