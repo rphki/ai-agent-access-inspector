@@ -12,6 +12,8 @@ Read [CONTRIBUTING.md](../CONTRIBUTING.md) first; its rules apply throughout. Th
 
 ## 1. Write a specification
 
+First check that the agent is in scope: a standalone local agent whose permissions are in readable configuration files. Editors with built-in agents are not, see [SPEC.md](../SPEC.md#out-of-scope).
+
 Before writing code, write `docs/<agent>-scanner.md`, modelled on [claude-code-scanner.md](claude-code-scanner.md). It is the reviewed reference for what the scanner reads and why. At least:
 
 - **Status and scope:** agent version examined, sources used, what is out of scope.

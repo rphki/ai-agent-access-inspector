@@ -2,7 +2,7 @@
 
 A local desktop application and command line tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why.
 
-Supported agents: **Claude Code** and **ChatGPT / Codex** (the ChatGPT desktop app and the Codex CLI), each including its MCP servers. More agents will follow as separate scanners.
+It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **Mistral Vibe**, see [Scope](#scope).
 
 - **Read-only:** it never changes agent configuration and never runs the agent or its MCP servers.
 - **Local:** no network access, no telemetry, no account. Nothing leaves your computer unless you export a report yourself.
@@ -11,6 +11,24 @@ Supported agents: **Claude Code** and **ChatGPT / Codex** (the ChatGPT desktop a
 ![Access tree with the details of a folder](docs/images/overview.png)
 
 > **Status:** pre-release (`0.x`). The builds are not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
+
+## Scope
+
+The tool covers standalone agents that run on your computer and keep their permissions in readable configuration files.
+
+| Supported agent | Covers |
+|---|---|
+| **Claude Code** | command line, desktop app and editor extensions |
+| **ChatGPT / Codex** | the local agent of the ChatGPT desktop app, the Codex CLI and its editor extension |
+| **Mistral Vibe** | Mistral's local coding agent |
+
+The MCP servers configured for these agents are included.
+
+**Not covered:**
+
+- **Editors and their built-in agents**, such as Cursor, VS Code or WebStorm. Claude Code and Codex are covered when they run as an extension in an editor.
+- **Chats and their cloud services**, such as connectors and uploaded files in ChatGPT or Le Chat.
+- **What an agent actually does.** The tool reads the configuration; it does not monitor agents and does not change their permissions.
 
 ## What it shows
 

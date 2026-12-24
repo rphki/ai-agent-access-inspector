@@ -16,6 +16,8 @@ Properties that always hold:
 
 ## Supported agents
 
+The application covers standalone agents that run locally and keep their permissions in readable configuration files. What is not covered is listed under [Out of scope](#out-of-scope).
+
 | Scanner | Covers | Details |
 |---|---|---|
 | `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
@@ -161,6 +163,8 @@ Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [Cha
 
 ## Out of scope
 
+- editors and their built-in agents, such as Cursor, VS Code or WebStorm; Claude Code and Codex running as an editor extension are covered
+- chats and their cloud services, such as connectors and uploads in ChatGPT or Le Chat
 - changing or revoking permissions
 - monitoring running agents, the filesystem or the network
 - proof that a sandbox is actually effective
