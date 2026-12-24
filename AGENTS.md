@@ -14,6 +14,7 @@ AI Agent Access Inspector: a local, cross-platform tool that shows which folders
 | [docs/roadmap.md](docs/roadmap.md) | goals, decisions, versions, open items, status | you plan, or finish a feature |
 | [docs/claude-code-scanner.md](docs/claude-code-scanner.md), [docs/codex-scanner.md](docs/codex-scanner.md), [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) | files and keys each scanner reads and how they become findings | you work on that scanner |
 | [docs/adding-a-scanner.md](docs/adding-a-scanner.md) | step-by-step guide | you add a scanner |
+| [docs/docs-watch/](docs/docs-watch/README.md) | which state of the vendors' documentation the scanners were compared with | you work on an issue from the docs check, or change what a scanner evaluates |
 | [docs/findings-model.md](docs/findings-model.md) | data model and JSON format | you touch the model, the export or `src/types/report.ts` |
 | [docs/privacy.md](docs/privacy.md), [docs/threat-model.md](docs/threat-model.md), [docs/security-checks.md](docs/security-checks.md) | what is read, redaction, threats, record of the security checks | you change what is read, shown, opened or exported |
 | [docs/onboarding.md](docs/onboarding.md) | build setup, tests, CI | you need setup, or change the build or CI |
@@ -35,7 +36,7 @@ After a change, keep the documents current:
 |---|---|
 | behaviour | `SPEC.md`: the current state only, as briefly as possible, no history |
 | structure (module, command, data flow) | `ARCHITECTURE.md` |
-| what a scanner reads or evaluates | its specification and `docs/privacy.md` |
+| what a scanner reads or evaluates | its specification, `docs/privacy.md` and its file in `docs/docs-watch/` |
 | build, tests, CI | `docs/onboarding.md` |
 | anything users notice | `CHANGELOG.md`, section `Unreleased` |
 | feature or version done | status in `docs/roadmap.md` |
@@ -68,7 +69,7 @@ The selection, defined in `scripts/local-checks.mjs` (keep both in step):
 | `Cargo.toml`, `Cargo.lock`, `deny.toml` | the Rust checks and `cargo deny check` |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, frontend tool configuration | the `src/` checks and `pnpm audit` |
 | `.github/` | YAML syntax; report that the workflow itself has not run |
-| `scripts/`, `.githooks/` | `node --test scripts/local-checks.test.mjs` |
+| `scripts/`, `.githooks/`, `docs/docs-watch/*.json` | `node --test scripts/local-checks.test.mjs scripts/docs-watch.test.mjs` |
 | `LICENSE`, `NOTICE`, `.gitignore`, `.claude/*.json` | none |
 | `rust-toolchain.toml`, anything not listed | everything |
 

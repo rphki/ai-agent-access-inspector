@@ -211,5 +211,6 @@ New dependencies in the core are added sparingly, because the core is embedded i
 - Toolchain, workspace, tests and CI: [onboarding.md](docs/onboarding.md). Releases: [release-process.md](docs/release-process.md).
 - `.github/workflows/ci.yml` holds the checks, `codeql.yml` the security scan, `release.yml` calls both and builds the installers. When they run is defined in [AGENTS.md](AGENTS.md#checks-and-security).
 - The version lives in the root `Cargo.toml` and in `package.json`.
-- `AGENTS.md` is the only instruction file for coding agents. `.claude/settings.json` puts `cargo` on the `PATH` of Claude Code sessions, `.claude/launch.json` starts the GUI demo in the app's browser, `.claude/rules/` holds reminders for certain files.
+- `AGENTS.md` is the only instruction file for coding agents. `.claude/settings.json` puts `cargo` on the `PATH` of Claude Code sessions, `.claude/launch.json` starts the GUI demo in the app's browser, `.claude/rules/` holds reminders for certain files, `.claude/skills/docs-watch/` the check of the vendors' documentation.
 - `scripts/local-checks.mjs` selects the local checks from the Git changes and remembers passed ones in the Git directory. `.githooks/` (activated by `pnpm install`) and the `Stop` hook in `.claude/settings.json` call it.
+- `scripts/docs-watch.mjs` compares the vendors' documentation with the state recorded in [docs/docs-watch/](docs/docs-watch/README.md). It is a development tool; the application itself never uses the network.

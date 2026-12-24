@@ -15,6 +15,7 @@ test("selects checks by file", () => {
   const cases = {
     "README.md": [],
     "docs/images/gui.png": [],
+    "docs/docs-watch/codex.json": ["scripts"],
     ".claude/settings.json": [],
     "src-tauri/icons/LICENSE": [],
     "src/App.tsx": WEB,

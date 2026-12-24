@@ -1,0 +1,352 @@
+{
+  "name": "Mistral Vibe",
+  "specification": "docs/mistral-vibe-scanner.md",
+  "index": {
+    "url": "https://docs.mistral.ai/llms.txt",
+    "scope": "https://docs.mistral.ai/vibe/code",
+    "topics": "."
+  },
+  "references": [
+    {
+      "url": "https://docs.mistral.ai/vibe/code/cli/configuration-reference.md",
+      "format": "tables",
+      "atLeast": 80
+    }
+  ],
+  "settings": {
+    "default_approval_policy": {
+      "status": "evaluated",
+      "default": "\"accept-edits\"",
+      "lines": "879b3649"
+    },
+    "default_agent": {
+      "status": "evaluated",
+      "default": "\"default\"",
+      "lines": "10492c97"
+    },
+    "enable_auto_approve": {
+      "status": "evaluated",
+      "default": "true",
+      "lines": "899a5bd4"
+    },
+    "outside_workdir": {
+      "status": "evaluated",
+      "default": "\"ask\"",
+      "lines": "43c4aad5"
+    },
+    "enabled_tools": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "c0d995e2"
+    },
+    "disabled_tools": {
+      "status": "open",
+      "issue": 36,
+      "default": null,
+      "lines": "e3393321"
+    },
+    "tools.<tool_name>.permission": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "f9ab5d6c"
+    },
+    "tools.<tool_name>.allowlist": {
+      "status": "evaluated",
+      "default": "Read-only commands for `bash`",
+      "lines": "497b4406"
+    },
+    "tools.<tool_name>.allowlist_extra": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "53425e71"
+    },
+    "tools.<tool_name>.denylist": {
+      "status": "evaluated",
+      "default": "Interactive commands for `bash`",
+      "lines": "5adc6b59"
+    },
+    "tools.<tool_name>.outside_workdir": {
+      "status": "evaluated",
+      "default": "Top-level `outside_workdir`",
+      "lines": "1121b8c0"
+    },
+    "enable_mcp": {
+      "status": "evaluated",
+      "default": "true",
+      "lines": "f4b3f107"
+    },
+    "mcp_servers.name": {
+      "status": "evaluated",
+      "default": "Required",
+      "lines": "d9eb9134"
+    },
+    "mcp_servers.transport": {
+      "status": "evaluated",
+      "default": "Required",
+      "lines": "907e7983"
+    },
+    "mcp_servers.command": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "e451b8a3"
+    },
+    "mcp_servers.args": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "bad5efc4"
+    },
+    "mcp_servers.disabled": {
+      "status": "evaluated",
+      "default": "false",
+      "lines": "c7c6baae"
+    },
+    "VIBE_HOME": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "f4dc6b33"
+    },
+    "enabled_agents": {
+      "status": "open",
+      "issue": 36,
+      "default": null,
+      "lines": "c4343fb0"
+    },
+    "disabled_agents": {
+      "status": "open",
+      "issue": 36,
+      "default": null,
+      "lines": "8f5d68d1"
+    },
+    "tools.<tool_name>.sensitive_patterns": {
+      "status": "open",
+      "issue": 36,
+      "default": "[\"**/.env\", \"**/.env.*\", \"**/.env~\", \"**/.envrc\", \"**/.envrc.*\", \"**/.envrc~\"]",
+      "lines": "8ffb09f3"
+    }
+  },
+  "ignored": [
+    {
+      "reason": "Shell commands and prompts: no folder of its own",
+      "settings": [
+        "tools.<tool_name>.default_timeout",
+        "tools.<tool_name>.max_timeout_seconds",
+        "tools.<tool_name>.sensitive_file_patterns"
+      ]
+    },
+    {
+      "reason": "Keys of custom agent files, which are not evaluated (specification, section 11)",
+      "settings": [
+        "tools.*.active_model",
+        "tools.*.agent_type",
+        "tools.*.description",
+        "tools.*.disabled_tools",
+        "tools.*.display_name",
+        "tools.*.enabled_tools",
+        "tools.*.instructions",
+        "tools.*.system_prompt_id",
+        "tools.*.thinking"
+      ]
+    },
+    {
+      "reason": "MCP servers and connectors: secrets, sign-in and tool selection",
+      "settings": [
+        "[mcp_servers.auth]",
+        "connectors.disabled",
+        "connectors.disabled_tools",
+        "connectors.name",
+        "mcp_servers.auth.api_key_env",
+        "mcp_servers.auth.api_key_format",
+        "mcp_servers.auth.api_key_header",
+        "mcp_servers.auth.client_id",
+        "mcp_servers.auth.client_metadata_url",
+        "mcp_servers.auth.headers",
+        "mcp_servers.auth.redirect_port",
+        "mcp_servers.auth.scopes",
+        "mcp_servers.auth.type",
+        "mcp_servers.disabled_tools",
+        "mcp_servers.env",
+        "mcp_servers.prompt",
+        "mcp_servers.startup_timeout_sec",
+        "mcp_servers.tool_timeout_sec",
+        "mcp_servers.url"
+      ]
+    },
+    {
+      "reason": "No effect on file access",
+      "settings": [
+        "<PROVIDER>_API_KEY",
+        "MISTRAL_API_KEY",
+        "VIBE_<KEY>",
+        "VIBE_AUTH_MECHANISM",
+        "VIBE_CLI_OIDC_ENABLED",
+        "VIBE_CUSTOM_CONSOLE_URL",
+        "VIBE_STRICT_CONFIG",
+        "VIBE_TERMINAL_KEY",
+        "VIBE_TOKEN_STORE",
+        "[[mcp_servers]]",
+        "[[models]]",
+        "[[providers]]",
+        "[providers.env_http_headers]",
+        "[providers.extra_headers]",
+        "[session_logging]",
+        "[utility_models]",
+        "active_model",
+        "agent_max_output_tokens",
+        "agent_paths",
+        "allowed_models",
+        "api_stream_idle_timeout",
+        "approval_timeout_seconds",
+        "ask_confirmation_on_exit",
+        "auto_compact_threshold",
+        "autocopy_to_clipboard",
+        "client_cert",
+        "client_key",
+        "client_key_passphrase",
+        "collapse_turn_details",
+        "compaction_max_output_tokens",
+        "compaction_model",
+        "compaction_reasoning_limit_tokens",
+        "cursor_blink",
+        "disable_selection_animation",
+        "disabled_plugins",
+        "disabled_skills",
+        "enable_background_processes",
+        "enable_builtin_models",
+        "enable_connectors",
+        "enable_file_autocomplete",
+        "enable_model_catalog",
+        "enable_mouse_capture",
+        "enable_notifications",
+        "enable_pr_monitoring",
+        "enable_sticky_prompt",
+        "enable_subagents",
+        "enable_system_trust_store",
+        "enable_telemetry",
+        "enable_update_checks",
+        "enable_user_hints",
+        "enabled_plugins",
+        "enabled_skills",
+        "experimental_enable_mistral_mcp_connector",
+        "file_watcher_for_autocomplete",
+        "keep_awake",
+        "log_level",
+        "max_concurrent_subagents",
+        "max_goal_token_budget",
+        "max_subagents",
+        "models.alias",
+        "models.auto_compact_threshold",
+        "models.cached_input_price",
+        "models.display_name",
+        "models.input_price",
+        "models.max_context_length",
+        "models.max_images",
+        "models.max_output_tokens",
+        "models.name",
+        "models.output_price",
+        "models.provider",
+        "models.smart_approve",
+        "models.supports_images",
+        "models.temperature",
+        "models.thinking",
+        "models.thinking_levels",
+        "models.title",
+        "models.top_p",
+        "output_limit_retries",
+        "providers.api_base",
+        "providers.api_key_env_var",
+        "providers.api_style",
+        "providers.backend",
+        "providers.credential_command",
+        "providers.name",
+        "providers.preserve_api_base",
+        "providers.project_id",
+        "providers.region",
+        "providers.tool_result_images",
+        "session_logging.enabled",
+        "session_logging.generate_titles",
+        "session_logging.save_dir",
+        "show_dangerous_directory_warning",
+        "show_subagent_status_list",
+        "show_thinking_nodes",
+        "skill_paths",
+        "strict_config",
+        "system_prompt_id",
+        "theme",
+        "title_prompt_id",
+        "tools.web_fetch.allow_loopback",
+        "tools.web_fetch.allowed_domains",
+        "tools.web_fetch.allowed_ports",
+        "tools.web_fetch.denied_domains",
+        "tools.web_fetch.max_download_bytes",
+        "tools.web_fetch.permission",
+        "tools.web_fetch.private_hosts",
+        "tools.web_fetch.source",
+        "tools.web_fetch.timeout_seconds",
+        "tools.web_search.model",
+        "tools.web_search.permission",
+        "tools.web_search.timeout",
+        "vim_keybindings",
+        "vision_model",
+        "worktree_copy_on_write",
+        "worktree_limit"
+      ]
+    }
+  ],
+  "pages": {
+    "https://docs.mistral.ai/vibe/code/overview.md": "581834ff 5c3bc17c 6a2c7e53 1284bc7c 3f81fbda 7d363ee1 55a2856b c6081671 abbf5c9a 35077a6a 0b6b34e7 c4c33f24 cf3f8637 59192b8c 74c8bc59 8405399c fc0d221f 92da343c 8debda5e aaf3380a 771bf6ce a7ea3d72 8b469bf2 ecf7c804 c85e3e8b a11ffb86 b89d7c4e ba31eab2 9fca1475 9c9b9262 2325d946 14a24e36 76c5cd2d 4897b2f5 9f1508f6 f5125be6 28e50828 3012de81 6b651e97 afd35cd0 9fadd17e d82f571f 60331e6c 06af0503 02fd4ea7 0e724f70 08d843a6 bcb65ebf 83934cfb 4ee60dc2 7e0f1311 d3ba0719 9f63a786 61df6dec 2972b0d8 27d5ee28 1ff1f65d cda88450 efd8f16b 68501b1b a36cbd1f 86392d70 08859a99 507ea808 30c46740",
+    "https://docs.mistral.ai/vibe/code/cli/configuration.md": "2161b637 13e632c5 92576f43 fa69e264 7d363ee1 9ebe2b81 fbd86c49 b00fa4da b611643b c8bb51fe 57f6f4d1 0c3f9be8 464324cd dc6ea71c a3317cfc ad332335 0f9c2b0b 6d65a1f7 a63e9e62 3b7adbc8 ee10127c 6384e708 5cc297ef 7af4fec8 ee094d2d 1469376f 7b6a0acf 63eb7450 53093e49 bbe172a4 31c15aca ae61676c d78216e2 07cb1089 7683f2af f3065d45 e066246e 8d996ff0 6cc0554d ed74747b e6d1d1ac bf1fea57 ec7ef9ae 5d020ec2 4996d2b1 971d80ad a4c2a01f 137b973a b1c6f3fa 3499a025 4db497cd dde6034a 56a66468 1560220d d5dc3e07 9ebf858a 2a316136 00e630e1 10d64f3e d73b325f b9316d75 6e4d7aee ce0be9ac 88edd802 6f80e54a 47bb5007 352a8639 19cc98f8 72abdf25 78a0eb1d 2bdb9b53 69763d59 917be74d 159e9cf2 d90808c1 4083919d 4a2dccea 21e92c6c 588c22b8 2f5751c7 017b2a99 abecad98 75627d3d 3ac6136d f227dec7 fdd368a3 96e19f0a 041acfb6 d374f0e1 0bfb01c6 655551ed 6895079f e06efc85 c9bcb8ee 0094a935 b490f563 cad34b8f 7a6bdeca 2b419e68 67502d6f fb7eae6c a8009bf8 a755cbd0 b3fcc5cb 15dcadaf aa1d83cf ebb5ba98 ac61c0e4 c6b04db2 45575879 7b0f081a 52228749 52d10b3d 3b34a569 97bd9683 26635a7e 086225f1 8a998747 718bcdf1 dc496241 de509fc9 254b283f c1a06e68 5fcea408 fc63c43e 23bc83f5 46494db9 878b7884 126cf63f",
+    "https://docs.mistral.ai/vibe/code/cli/admin-config.md": "135ca730 569d6829 061c1968 258163de 7d363ee1 673c3fca cf5b1e96 9e74b2ad d9473d34 a47f4975 be8dc273 a3c7678f 2eb2443f 84be8668 297572a5 757c5253 687f63cf 8f7b7778 9b483dfb 46f31a85 e3f1d21d f34dd4b8 14b51d1b 0b3bb38f d9ae2f58 39936e57 d16c8b12 a1b91e93 b020a636 dfd764e1 665ba5b0 d92050d0 772a099b bde25e9d 49ea034d dc88adf6 b10eb412 82343557 09f15728 5b8596ff 477fccee 366b6239 355f7062 1944591c ad332335 80aa76ec bc2c14e0 9950deb7 5c58b6be 2caebb49 b2be9e06 34cf6c81 0919431e 15ea91d3 dff4593e ecf8a3f3 a522a57e 7696d296 b9994986 0c14f0e7 3ae28181 edd67dc9 6f255e6a fe3835c8 ef4d28ca 98c5b0ee 48adc5ce 2564724f 60a136e1 b8a765a0 a9462f9a 4558426f a791f3ec 11f3ca7a 3b56a5a8 c915b79a d48a9dca 6bb44a32 66d1eb98 4eeca1eb 000f8adf 137b973a 806241cf 6e469ed7 0bfb01c6 a1fef66a 84125932 78a0eb1d 43c89fd7 25b61938 5b9984f2 98c910c8 b37db70c 661b4f53 88edd802 758276f6 ee090059 44315859 a5a6648c 19cc98f8 96b950fb 0c5eca74 1f0f49b2 c96aa3b2 12f8d8da d75f87c1 de1b5f2d fd121d59 050756bb 991fe722 81c6151e 268c8376 43af9019 8aad9ac3 5bad0337 00e2a506 eaba61db 74237ef4 24f9c5bb 3fa9e32e b98c26da 1ae64010 dcf24c45 d397de2e 1ffb9b82 9fb6ba07 7f48495a 019987a9 383edb79 8b444e9d 7cd8bc26 94c30e26 6797db88 8b828443 cc2a5254 50e43f1c 94df9bba cda25bfd 750b98c9 6bd15862 ee7438cf fbe69796 830b15b1 3499a025 d05fbf1a 4dee069e 14ee7d09 2d0a39ac 29e5fcb6 41dcd343 039fda1c abf7fee4 344dd87a fae7c80d e42d1fda 36acb154 0cd17c6b 6fa1925a 5498dc3d a6d393e0 a19fa2f8 dd9d9d4b cc2c00e0 6e296d31 209f2b11 070826c2 515eac83 f9b60be7 ff6a64d3 b5e48b3e 46b13515 61c716ba c8700863 27db3745 eece756c 2a4fa35f 484b56fd",
+    "https://docs.mistral.ai/vibe/code/cli/mcp-servers.md": "69e76783 e4acb7da 5e30c023 e3ebf42f 343631cd 7d363ee1 1151370d f6acb899 70659f5d 1f071ee9 65a2e33b 704a820a 5c805bb8 08d15ead ad332335 72600055 ee55d630 7df8ef6c 70db523f 8e720cfd e4fbb098 6f0ebefc efb97b39 b541c972 8f5204d3 a9462f9a 09860e7b 6839d310 2b67ad2b b87ddfd3 137b973a eb9ff2a0 9e17eb4c e22e5fbe 8f38ea9a c59ce887 ff566902 1ceae067 eeafc537 2a6025f6 8effda1d 4d64b5ca 4e018ec9 78c579ae 61b1be05 0f0b3433 aa34b732 d6f57c66 849bf603 bb41936e 834ac016 c4d61382 a6f79c9a c356fe9b df065d9b bfbe6078 9efb4039 074a0fbb bec68c67 3eba6c53 08a734f3 6f194a80 e33ee439 a3d6af9b efe5d0fe 1bfce935 76089af8 f3e03899 97cf7262 47ef5974 d6678abd 9c09f0fc 788c1565 ed313833 847fa326 1877cb17 ad597d19 6c462e2a 9a19309a cebc7aba 39321bc2 7336400c ea5db268 d428be8d 4e5fdd3d 1688243a 750b98c9 b073ffdd 2b2cbdbe d374f0e1 6d35c3eb b5dfd5de 92896927 faa5fd83 327b5d63 897527b2 e0e76e3b 88fe637b 7e0f2c7d f7eb9993 88c6b32b 771e5053 b23bb821 4f396e76 c111343a 2d3622d5 e5c72edd abab33ac 30d5f603",
+    "https://docs.mistral.ai/vibe/code/cli/agents.md": "cbaf20e2 2b581522 fdb6ac53 4e70ac36 b9e3d651 2120a114 37a062f8 9e665740 e51acebd 99fb7eb9 abab33ac 964d12a8 359fe3ba 7a3b9643 fd7876d0 b4653755 ad332335 2d5d2b41 bf3f2bad 9048f04c 137b973a 039430ff c94fb1ed 71d79297 09d38551 6cdc57f4 ce04770d 91d792d6 8372a73c b44057a2 6d05c049 f222129c eeaed1ce 4f01ce4f fd540525 806241cf c69ea17a 5b5685c8 9cad7ebb 750b98c9 7ccd887f 78b66553 fc26b13f 6cb93f30 d4e6602a 5fbfba77 341e8663 d0f998a4 5dcbf4e6 fda2a175 51d0eb7d d3014ad9 c9807a2a 3b15403f 528171cb 689ba906 300560be 962c4cd1 0e1f0d63 e604bdff 4f449768 43ea70b2 1ec9a3aa 867e9198 c29c9cfb 13d4ed4e 6d7de9bb 4470f91a 23bce987 60dccb4a 8ed34836 c94c831e 65464ea7 652744a2 a9462f9a f11a8190 2fdd563c 93941e7e c1e9da0c 9d8ffeb8 8a48620a 0a76316c e2b645aa",
+    "https://docs.mistral.ai/vibe/code/safety-approvals-permissions.md": "d6f7299e a29fc394 fc4244e9 be23e1f6 005c2e0e e95c31d6 3fa7d5d0 c27b671d c406a8dd 9dab500f d578ec32 3e467253 c7760aff 58e37de0 2ebd8f3c 6ddb2fe9 93a21139 118b3343 ad332335 1206cdd9 f49252bf 92d49ec9 137b973a 3499a025 172e4b3a 7c295ce8 bd2df645 665ba5b0 f677bf05 b989e945 7782a52b bbd77ff8 ad760bb0 68de3bf6 6b1b392a 9bb4edc9 c2f23be8 2f801101 018eecfd 10e286e5 fc518e4f 9edd27b6 98fd679b 51a7b03f f178b374 85f4da87 e23c6520 14db72f7 8340a893 92ff88ad 5539fafe 06a6fc4e 0d7b570d e6a87552 9018ac1f 508f8436 ce1c2fad e651564a 4d52c85b accb60ff 943c26c0 6ed8986b d05fa499 eecb42f6 60f4516a 86e78d1c 479de918 3b25d372 78a0eb1d 68eac123 25b61938 f6aa68fb 95c167ee c2e1569e b4422dd1 5e7720c1 1dbf1f40 6252f3b1 b41968cb de16a21e 4ddbc7b3 da52df02 432179d3 2b70b560 9ad4aba1 74c8bc59 9389597f 94acebbb 75a3f768 b966af74 6be838c1 19c7a2e8 7df0c99e 9832b327 f7e02636 abab33ac 7f253401 88f6cfc8 6f2c1436 6e710965 867e9198 6235e7a0 0bfb01c6 80a91b53 e25c861e 0dce0486 4e5fdd3d 9cad7ebb 750b98c9 8725b69b 4f432313 53f3373f 98696cbd 4f6fef0f f104bce8 2c728090 c334534d 3697cf78 bcb3138e fd844977 5c6bc7ea e11ba818 2f825313 a5983de8 d428be8d 099f158d 737da0bf 892a133d 5e76a77b cc6a14b8 9b901632 b3b12d2e 00c5bcae 9b5b627b 880c19af e3f0de6e ccd69926 87493d0e 8247224f ba294eff 4306e2ec 45c3969e 540f02b9 34871d5b 7eaa465b a0161d96 55884fef 7d363ee1 dfc4de84 43ae2fbe 522935eb 389b64a2 51b09372 3db579d8 b96b148c 50d0dfd4 22f6dbd6 e2da686d b8bc6d6f c7a9b627 e501c38c"
+  },
+  "otherPages": [
+    "https://docs.mistral.ai/vibe/code.md",
+    "https://docs.mistral.ai/vibe/code/choose-cli-vscode-web-sessions.md",
+    "https://docs.mistral.ai/vibe/code/cli.md",
+    "https://docs.mistral.ai/vibe/code/cli/api-keys-profiles.md",
+    "https://docs.mistral.ai/vibe/code/cli/commands-shortcuts.md",
+    "https://docs.mistral.ai/vibe/code/cli/connectors.md",
+    "https://docs.mistral.ai/vibe/code/cli/hooks.md",
+    "https://docs.mistral.ai/vibe/code/cli/offline-models.md",
+    "https://docs.mistral.ai/vibe/code/cli/plugins.md",
+    "https://docs.mistral.ai/vibe/code/cli/skills.md",
+    "https://docs.mistral.ai/vibe/code/cli/terminal-support.md",
+    "https://docs.mistral.ai/vibe/code/cli/work-with-cli.md",
+    "https://docs.mistral.ai/vibe/code/desktop.md",
+    "https://docs.mistral.ai/vibe/code/desktop/first-coding-task.md",
+    "https://docs.mistral.ai/vibe/code/desktop/follow-work.md",
+    "https://docs.mistral.ai/vibe/code/desktop/linux.md",
+    "https://docs.mistral.ai/vibe/code/desktop/organize-conversations.md",
+    "https://docs.mistral.ai/vibe/code/desktop/parallel-tasks.md",
+    "https://docs.mistral.ai/vibe/code/desktop/review-changes.md",
+    "https://docs.mistral.ai/vibe/code/desktop/security-plugin.md",
+    "https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension/agents.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension/commands-slash-commands.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension/migration-mistral-code-enterprise.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension/settings.md",
+    "https://docs.mistral.ai/vibe/code/vs-code-extension/work-with-extension.md",
+    "https://docs.mistral.ai/vibe/code/web.md",
+    "https://docs.mistral.ai/vibe/code/web/github-repositories-permissions.md",
+    "https://docs.mistral.ai/vibe/code/web/limits-and-lifecycle.md",
+    "https://docs.mistral.ai/vibe/code/web/projects.md",
+    "https://docs.mistral.ai/vibe/code/web/sandbox-environment.md",
+    "https://docs.mistral.ai/vibe/code/web/security.md",
+    "https://docs.mistral.ai/vibe/code/web/sessions.md",
+    "https://docs.mistral.ai/vibe/code/web/slack-integration.md"
+  ],
+  "undocumented": [
+    "`local_projects.toml`",
+    "`managed_config_cache.json`",
+    "bypass_tool_permissions",
+    "experimental_enable_sandbox",
+    "sandbox.enabled",
+    "sandbox.auto_allow",
+    "sandbox.allow_unsandboxed",
+    "sandbox.filesystem.default",
+    "sandbox.filesystem.rules",
+    "mcp_servers.cwd"
+  ]
+}

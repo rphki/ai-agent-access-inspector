@@ -168,6 +168,8 @@ pnpm check:all            # everything
 
 `pnpm install` sets `core.hooksPath` to `.githooks/`. From then on, the fast checks run before a commit and all matching ones before a push. A passed check is not repeated until one of its files or tools changes. `cargo-deny` and Ruby (for the YAML syntax) are optional; without them the script reports the check as `unavailable`.
 
+The documentation of the agents is compared with the scanners by `node scripts/docs-watch.mjs check`, see [docs-watch](docs-watch/README.md). It needs `curl` and network access and is not one of these checks.
+
 The single commands:
 
 ```bash

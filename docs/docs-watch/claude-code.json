@@ -1,0 +1,585 @@
+{
+  "name": "Claude Code",
+  "specification": "docs/claude-code-scanner.md",
+  "index": {
+    "url": "https://code.claude.com/docs/llms.txt",
+    "scope": "https://code.claude.com/docs/en/",
+    "topics": "sandbox|permission|settings|mcp|director|worktree"
+  },
+  "references": [
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference.md",
+      "format": "headings",
+      "atLeast": 200
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars.md",
+      "format": "tables",
+      "atLeast": 300,
+      "topics": "director|sandbox|permission|settings file"
+    }
+  ],
+  "settings": {
+    "permissions.allow": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "089d60f3 04205ed3 c8f88aff fdded86f 8ebd2ea9 1bffac05 d323f93c 0f170fcf 0f933035 7538414e"
+    },
+    "permissions.ask": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "8b7363ca 55a7c374 04205ed3 c8f88aff fdded86f d323f93c 0f170fcf 91c4226d"
+    },
+    "permissions.deny": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "a154ab50 109b2209 04205ed3 c8f88aff fdded86f 3ed4fcfc 9c3a7046 d323f93c 0f170fcf 3185f380 7ab01a16 bfdadf7b f96622e6 583e340c c6eb04f3 2f35e1e1"
+    },
+    "permissions.additionalDirectories": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "4df0c47c 3fa1b34d 33d17995 fdded86f 2011386b d323f93c 0f170fcf 4261ee34 c60e1632"
+    },
+    "permissions.defaultMode": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset",
+      "lines": "7e52862f 96cae07c 55f69860 1b4ef43c 8679517b 30f5f8ca 23e18e5e 0cc263b7 51aa5f87 cb7afb14 fdded86f dda66ed9 d323f93c 0f170fcf a67fd680 5ee00a18"
+    },
+    "permissions.disableBypassPermissionsMode": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "3200c706 2747654d 0c0f5859 fdded86f 2974d747 d323f93c 0f170fcf ee19f68d 7c3d2c42"
+    },
+    "disableAutoMode": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset",
+      "lines": "eef572ba b5d48416 0c0f5859 fdded86f d323f93c f9641beb"
+    },
+    "permissions.blockReadsOutsideWorkingDirectories": {
+      "status": "evaluated",
+      "default": "unset, so reads outside the working directories follow your [permission mode](h…",
+      "lines": "94012b4d 49df4a22 3e170030 2fb8a9c8 7795896a 066b3a66 e2b2b916 fb577ae7 dff3033c be3f9df2 9ae76155 d323f93c 0f170fcf 53d4d2d7 4f21dfdf 2af18564 f867fa00"
+    },
+    "allowManagedPermissionRulesOnly": {
+      "status": "evaluated",
+      "default": "unset, so Claude Code applies permission rules from user, project, and local se…",
+      "lines": "6618b928 eae57710 db602ac5 b564be88 5aff6d50 2741c79b 0ed5af4d 270df7d1 bb35f277 6f424438 80de6a80 dfe5455e 1a8267ef 7ab1f2d2 b39a1060 a5fd4ea8 0671a805 fb577ae7 09d75c67 feb2448f c382eddd 253983bb 0f4eecd4 7483b3d5"
+    },
+    "sandbox.enabled": {
+      "status": "evaluated",
+      "default": "false",
+      "lines": "ca2f4fcf 9d901d10 fb577ae7 a2825f4b 64eebbe2 22bea566 d323f93c 78dd16b8 7358acb6 f74b7342"
+    },
+    "sandbox.filesystem.allowWrite": {
+      "status": "evaluated",
+      "default": "unset, so sandboxed commands have the [default write access](#sandbox-filesyste…",
+      "lines": "03def760 00fd0c8e 9d901d10 3301256b f0f47ea5 222fc6a2 d323f93c 78dd16b8 3aa803e4 fc58dbb0 742e738b 12ab5025"
+    },
+    "sandbox.filesystem.denyWrite": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "47de0a40 04205ed3 3301256b fdded86f 89598fc5 d323f93c 78dd16b8 3aa803e4 db0f36db e81ca494"
+    },
+    "sandbox.filesystem.denyRead": {
+      "status": "evaluated",
+      "default": "unset, so sandboxed commands keep the [default read access](https://code.claude…",
+      "lines": "a7e60eb2 04205ed3 3301256b fdaa9ed0 d323f93c 78dd16b8 3aa803e4 55024b50 9842a77c"
+    },
+    "sandbox.filesystem.allowRead": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "63acf122 9ec70e57 93472f0d 3301256b fdded86f d4fd8936 d323f93c 78dd16b8 3aa803e4 f4210bd6 dac14eaf cceef002 c71815c1 21fd0615 cc5cb9ce"
+    },
+    "sandbox.filesystem.disabled": {
+      "status": "evaluated",
+      "default": "false",
+      "lines": "5788dd99 36ccfc7a fcf5ea82 8bb7eb46 fb577ae7 0cfb2548 407d317b 75bf2432 bfeebfa1 d323f93c 78dd16b8 afa07114 3aa803e4 ff066b8e 3c12d327 7167cf03 88b27f79 b35251df 0e24c33e f41ef782 4d18f526"
+    },
+    "sandbox.excludedCommands": {
+      "status": "evaluated",
+      "default": "unset, so no command is excluded",
+      "lines": "d46abe1e c2d5ea65 c26722c1 800e7805 ae53653a d323f93c 78dd16b8 01fb5907 d3c97cc4 5b7ddf85 98e6bcde 43bbe608 bf455f06 b4f4d8c1 c1c0566e 7044117f 99970b3f a21c3174"
+    },
+    "sandbox.allowUnsandboxedCommands": {
+      "status": "evaluated",
+      "default": "true",
+      "lines": "8cc30110 3c08349e fb577ae7 ca764d2f d5d38467 6a1b0112 0736b71f 9e6d62a6 253983bb 78dd16b8 afa07114 e455e789 475262c5 d090d811"
+    },
+    "sandbox.autoAllowBashIfSandboxed": {
+      "status": "open",
+      "default": "false",
+      "issue": 34,
+      "lines": "fe6b75ae 04205ed3 fb577ae7 6d68cdae 7c8c37ad c6d06c19 4cb4105e d323f93c 78dd16b8 afa07114 5a56e813 1f7037c5"
+    },
+    "sandbox.failIfUnavailable": {
+      "status": "evaluated",
+      "default": "false",
+      "lines": "caaad4bf 8c3965b2 9d901d10 fb577ae7 ee112ab9 a397858a 22bea566 9e2f6654 253983bb 78dd16b8 afa07114 053da990"
+    },
+    "enableAllProjectMcpServers": {
+      "status": "evaluated",
+      "default": "unset, so interactive terminal sessions ask the same way",
+      "lines": "f608c26b 500eefef fb577ae7 67868bd6 32dc0258 823c067f d323f93c fb1a0712 deb12185"
+    },
+    "enabledMcpjsonServers": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "184998b0 500eefef 24b7424c fdded86f 4a278ae9 d323f93c 17a302cd deb12185"
+    },
+    "disabledMcpjsonServers": {
+      "status": "evaluated",
+      "default": "unset",
+      "lines": "47aba32e 04205ed3 24b7424c fdded86f d323f93c 775045ae 2a0839e5"
+    },
+    "allowedMcpServers": {
+      "status": "evaluated",
+      "default": "unset, so the [`deniedMcpServers`](#deniedmcpservers) setting and [other MCP re…",
+      "lines": "fb26f5ee bd458b15 a9d31769 ffdce57f fc966f9a 6d386aac d323f93c dcedd6db 423e9edf 8d2b3608"
+    },
+    "deniedMcpServers": {
+      "status": "evaluated",
+      "default": "unset, so no server is blocked; an empty array also blocks nothing",
+      "lines": "dd187c59 91cfeeec 6c3ef07e 83860e9c d323f93c a0ecb588 f8bc2d9d 2154f858"
+    },
+    "allowManagedMcpServersOnly": {
+      "status": "evaluated",
+      "default": "false",
+      "lines": "64333d8a 0671a805 fb577ae7 f71ba50d c359522a 22bea566 feb7ddd9 253983bb 17266143 dcedd6db 4d1ee6de e9d506e8"
+    },
+    "managedMcpServers": {
+      "status": "evaluated",
+      "default": "unset, so managed settings provide no servers",
+      "lines": "754bd5a3 34107cb2 42d4a686 5f8c1326 bd644f66 253983bb 20633f88 692653c5 9a1552b4 c0da4439 6c5908a5"
+    },
+    "managedSourcesBehavior": {
+      "status": "evaluated",
+      "default": "\"first-wins\"",
+      "lines": "318327b9 8a5f2c03 67290594 55f69860 04b9c916 f9f50aa7 cf074a2d 2272fff5 9ce5229b 23b7b83e a0453b6e 61c581a1 8ac2c836 ae2cd603 60c6cc5b b507195a c62fd21b 17839552 b66dd99f 43f43afb 159dadb7 9e878f64 bd86f485 9243accf 2cbaa6a7 fd688393 9a64aff5 b878b945 c6bfa821"
+    },
+    "policyHelper": {
+      "status": "evaluated",
+      "default": "unset, so no helper runs",
+      "lines": "69ce682c cfb78d3c a4c0ebb0 851d1f32 c7855539 d821198f c2d66d23 253983bb 1fd24e92 d13a9cf3 45648209 ec9a42f4"
+    },
+    "hooks": {
+      "status": "evaluated",
+      "default": "unset, so no hooks run",
+      "lines": "022119a4 d9357c07 6ef20867 f805cbb6 59ba8ba1 d323f93c 4d54d387 ecb93065 0c92c69e fa801c5a 14ace845 631ad834"
+    },
+    "CLAUDE_CONFIG_DIR": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "e98b0050 03009bb6"
+    },
+    "CLAUDE_CODE_PROJECT_DIR_NAME": {
+      "status": "evaluated",
+      "default": null,
+      "lines": "efcff263"
+    },
+    "sandbox.credentials": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset, so only the [locations hidden by default](https://code.claude.com/docs/e…",
+      "lines": "e6d4bfba 4f5a0f4e af3d587e 1125c2e4 a92b37ee 4e45aa3e d323f93c 78dd16b8 cb12dc6d f86dbe1d 7acc53c3 b938d2df cc7817e9 40961b76 804efa41"
+    },
+    "sandbox.credentials.preset": {
+      "status": "open",
+      "issue": 34,
+      "default": "\"standard\"",
+      "lines": "f50365fe fd106fd9 d065de7c 986822dd f2022ce8 cff14489 b79f440c f8e3dd88 78dd16b8 cb12dc6d 365b88cb 6fbacd03"
+    },
+    "sandbox.credentials.files": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset",
+      "lines": "577069c5 f9f11290 891fda02 44807310 fdded86f ee682ada d323f93c 78dd16b8 cb12dc6d 1345a826 ba06e06b a94f4307 3c12d327 add2db21 3bc38dc0 e349f64c 4d2e7f2c"
+    },
+    "sandbox.filesystem.ask": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset",
+      "lines": "35990da6 04205ed3 467260b2 a650a641 573cda55 12e14cc4 fdded86f cb342d4b d323f93c 78dd16b8 3aa803e4 833c57cf 94bf01ee e02a0b04 5e7b4266 b463ca5a 2e92ea79 f5caced0 4e0627c2 6ae85dd7 6c0f7a9a e4de5e86"
+    },
+    "permissions.blockWritesOutsideWorkingDirectories": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset, so writes outside the working directories follow your [permission mode](…",
+      "lines": "d1011531 141f5c1b 0ce3503b fb577ae7 b0feb1db be3f9df2 767b8acb d323f93c 0f170fcf 1ecc66d5 841fa0c6 a86dfbff"
+    },
+    "permissions.denyInsteadOfPrompting": {
+      "status": "open",
+      "issue": 34,
+      "default": "unset, so a call that needs approval prompts you",
+      "lines": "5da26b25 6f080188 9ee24734 fb577ae7 1d1043aa 19092918 0eced2fa ab9c2a74 d323f93c 0f170fcf a2ac41a3 e39c3d3e b7256a04"
+    },
+    "sandbox.allowAppleEvents": {
+      "status": "open",
+      "issue": 34,
+      "default": "false",
+      "lines": "57bd4e80 fd106fd9 fb577ae7 836f2799 ec8fa320 22bea566 d323f93c 78dd16b8 afa07114 fb2b9e4e 82a572a3 37ab4697"
+    },
+    "sandbox.filesystem.allowManagedReadPathsOnly": {
+      "status": "open",
+      "issue": 34,
+      "default": "false",
+      "lines": "cf28aea5 0671a805 fb577ae7 e3cf0aa0 3614d427 22bea566 f10e1309 253983bb 78dd16b8 3aa803e4 f4210bd6 48700e97 a62c7d74 8d447142"
+    }
+  },
+  "ignored": [
+    {
+      "reason": "Container of settings that are listed one by one",
+      "settings": [
+        "attribution",
+        "permissions",
+        "policyHelper.path",
+        "policyHelper.refreshIntervalMs",
+        "policyHelper.timeoutMs",
+        "sandbox",
+        "sandbox.filesystem",
+        "sandbox.network",
+        "strictPluginOnlyCustomization",
+        "worktree"
+      ]
+    },
+    {
+      "reason": "Network, credentials in environment variables and sandbox internals: no effect on which folders are reachable",
+      "settings": [
+        "sandbox.allowNestedUserNamespaces",
+        "sandbox.allowNewRepositories",
+        "sandbox.bwrapPath",
+        "sandbox.credentials.allowPlaintextInject",
+        "sandbox.credentials.awsPairs",
+        "sandbox.credentials.envVars",
+        "sandbox.credentials.sigv4",
+        "sandbox.enableWeakerNestedSandbox",
+        "sandbox.enableWeakerNetworkIsolation",
+        "sandbox.ignoreViolations",
+        "sandbox.network.allowAllUnixSockets",
+        "sandbox.network.allowLocalBinding",
+        "sandbox.network.allowMachLookup",
+        "sandbox.network.allowManagedDomainsOnly",
+        "sandbox.network.allowUnixSockets",
+        "sandbox.network.allowedDomains",
+        "sandbox.network.deniedDomains",
+        "sandbox.network.httpProxyPort",
+        "sandbox.network.socksProxyPort",
+        "sandbox.network.strictAllowlist",
+        "sandbox.network.tlsTerminate",
+        "sandbox.ripgrep",
+        "sandbox.socatPath"
+      ]
+    },
+    {
+      "reason": "Plugins, skills and connectors: outside the scope of the scanner (specification, section 11)",
+      "settings": [
+        "CLAUDE_CODE_DISABLE_POLICY_SKILLS",
+        "CLAUDE_CODE_PLUGIN_CACHE_DIR",
+        "CLAUDE_CODE_PLUGIN_DIRS",
+        "CLAUDE_CODE_PLUGIN_DIR_WATCH",
+        "CLAUDE_CODE_PLUGIN_SEED_DIR",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "allowAllClaudeAiMcps",
+        "allowedChannelPlugins",
+        "appendPlugins",
+        "blockedMarketplaces",
+        "channelsEnabled",
+        "disableBundledSkills",
+        "disableClaudeAiConnectors",
+        "disableCommandPluginSources",
+        "disableDirectMcpSkills",
+        "disableSkillShellExecution",
+        "enabledPlugins",
+        "extraKnownMarketplaces",
+        "pluginConfigs",
+        "pluginSuggestionMarketplaces",
+        "pluginTrustMessage",
+        "prependPlugins",
+        "skillListingBudgetFraction",
+        "skillListingMaxDescChars",
+        "skillOverrides",
+        "strictKnownMarketplaces",
+        "strictPluginOnlyCustomization.agents",
+        "strictPluginOnlyCustomization.hooks",
+        "strictPluginOnlyCustomization.mcp",
+        "strictPluginOnlyCustomization.skills",
+        "syncClaudeAiPlugins",
+        "syncClaudeAiSkills"
+      ]
+    },
+    {
+      "reason": "Folders Claude Code itself uses for plans, memory and worktrees",
+      "settings": [
+        "autoMemoryDirectory",
+        "autoMemoryEnabled",
+        "plansDirectory",
+        "worktree.baseRef",
+        "worktree.bgIsolation",
+        "worktree.location",
+        "worktree.sparsePaths",
+        "worktree.symlinkDirectories"
+      ]
+    },
+    {
+      "reason": "Auto mode, prompts and hooks: tuning without a folder of its own",
+      "settings": [
+        "allowClaudeInChromeWithManagedMcp",
+        "allowManagedHooksOnly",
+        "allowedHttpHookUrls",
+        "autoMode",
+        "autoMode.classifyAllShell",
+        "desktopMcpServersListScope",
+        "disableAllHooks",
+        "httpHookAllowedEnvVars",
+        "permissionExplainerEnabled",
+        "skipAutoPermissionPrompt",
+        "skipDangerousModePermissionPrompt",
+        "useAutoModeDuringPlan"
+      ]
+    },
+    {
+      "reason": "Not visible to a scan of the local files, or only for managed deployment on WSL",
+      "settings": [
+        "forceRemoteSettingsRefresh",
+        "parentSettingsBehavior",
+        "wslInheritsWindowsSettings"
+      ]
+    },
+    {
+      "reason": "No effect on file access",
+      "settings": [
+        "ANTHROPIC_CONFIG_DIR",
+        "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR",
+        "CLAUDE_CLIENT_PRESENCE_FILE",
+        "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD",
+        "CLAUDE_CODE_AUTOMOUNT_ROOTS",
+        "CLAUDE_CODE_BASH_EDIT_DIFF",
+        "CLAUDE_CODE_DISABLE_ARTIFACT",
+        "CLAUDE_CODE_DISABLE_BG_STABLE_PATH",
+        "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT",
+        "CLAUDE_CODE_DISABLE_FILE_MENTIONS",
+        "CLAUDE_CODE_DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS",
+        "CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY",
+        "CLAUDE_CODE_DISABLE_SHELL_HEAD_START",
+        "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY",
+        "CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS",
+        "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE",
+        "CLAUDE_CODE_HIDE_CWD",
+        "CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST",
+        "CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP",
+        "CLAUDE_CODE_RESTRICTED",
+        "CLAUDE_CODE_RESUME_HINT_COMMAND",
+        "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS",
+        "CLAUDE_CODE_TMPDIR",
+        "CLAUDE_CODE_WARN_DISK_FREE_GIB",
+        "CLAUDE_JOB_DIR",
+        "HTTP_PROXY",
+        "advisorModel",
+        "agent",
+        "agentPushNotifEnabled",
+        "allowMobileSimulatorToolsOutsideSandbox",
+        "allowNestedModelAccessUnderForceLogin",
+        "allowedAdminConsoleOrgUUIDs",
+        "allowedProviders",
+        "alwaysThinkingEnabled",
+        "apiKeyHelper",
+        "askUserQuestionTimeout",
+        "attribution.commit",
+        "attribution.pr",
+        "attribution.sessionUrl",
+        "attributionProject",
+        "attributionProjectPolicy",
+        "autoCompactEnabled",
+        "autoCompactWindow",
+        "autoConnectIde",
+        "autoContinueAtUsageLimit",
+        "autoInstallIdeExtension",
+        "autoScrollEnabled",
+        "autoUpdatesChannel",
+        "availableModels",
+        "availableModelsMatch",
+        "awaySummaryEnabled",
+        "awsAuthRefresh",
+        "awsCredentialExport",
+        "axScreenReader",
+        "bashEditDiffEnabled",
+        "bashOutputMaxChars",
+        "browserExternalPageTools",
+        "claudeInChromeDefaultEnabled",
+        "claudeMd",
+        "claudeMdExcludes",
+        "cleanupPeriodDays",
+        "companyAnnouncements",
+        "copyFullResponse",
+        "copyOnSelect",
+        "crossSessionInbound",
+        "customHeadersHelper",
+        "defaultShell",
+        "defaultToAgentsView",
+        "deniedModels",
+        "desktopSessionCleanupPeriodDays",
+        "dialogExpiry",
+        "diffTool",
+        "disableAgentView",
+        "disableArtifact",
+        "disableBrowserExternalNavigation",
+        "disableDeepLinkRegistration",
+        "disableDesktopLocalSessions",
+        "disableMobileSimulatorTools",
+        "disableRemoteControl",
+        "disableRemotePreviewScripts",
+        "disableSideloadFlags",
+        "disableWindowsBashCommandSplit",
+        "disableWorkflows",
+        "editorMode",
+        "effortLevel",
+        "emojiCompletionEnabled",
+        "enableArtifact",
+        "enableWorkflows",
+        "enforceAnthropicSignIn",
+        "enforceAvailableModels",
+        "env",
+        "externalEditorContext",
+        "fallbackModel",
+        "fastMode",
+        "fastModePerSessionOptIn",
+        "feedbackDrafts",
+        "feedbackSurveyRate",
+        "fileCheckpointingEnabled",
+        "fileSuggestion",
+        "footerLinksRegexes",
+        "forceLoginGatewayUrl",
+        "forceLoginMethod",
+        "forceLoginOrgUUID",
+        "gatewayInternalNetworks",
+        "gcpAuthRefresh",
+        "idleCompaction",
+        "includeCoAuthoredBy",
+        "includeGitInstructions",
+        "inferenceIdpOidc",
+        "inputNeededNotifEnabled",
+        "isolatePeerMachines",
+        "keybindingFlavor",
+        "language",
+        "leftArrowOpensAgents",
+        "maxEffortLevel",
+        "maxProseWidth",
+        "minimumVersion",
+        "model",
+        "modelOverrides",
+        "modelPicker",
+        "modelPricing",
+        "modelSettings",
+        "otelHeadersHelper",
+        "outputStyle",
+        "prStatusFooterEnabled",
+        "prUrlTemplate",
+        "precomputeCompactionEnabled",
+        "preferredNotifChannel",
+        "prefersReducedMotion",
+        "processWrapper",
+        "promptCacheTtl",
+        "promptSuggestionEnabled",
+        "remote.defaultEnvironmentId",
+        "remoteControlAtStartup",
+        "requiredMaximumVersion",
+        "requiredMinimumVersion",
+        "respectGitignore",
+        "respondToBashCommands",
+        "showClearContextOnPlanAccept",
+        "showNotificationPreviews",
+        "showThinkingSummaries",
+        "showTurnDuration",
+        "skipWebFetchPreflight",
+        "spellcheck",
+        "spinnerTipsEnabled",
+        "spinnerTipsOverride",
+        "spinnerVerbs",
+        "sshConfigs",
+        "sshHostAllowlist",
+        "sshHostCommands",
+        "statusLine",
+        "subagentPromptCacheTtl",
+        "switchModelsOnFlag",
+        "syntaxHighlightingDisabled",
+        "taskOutputMaxChars",
+        "teammateDefaultModel",
+        "teammateMode",
+        "terminalProgressBarEnabled",
+        "terminalTitleFromRename",
+        "theme",
+        "timeFormat",
+        "timeZone",
+        "tui",
+        "ultracode",
+        "verbose",
+        "viewMode",
+        "vimInsertModeRemaps",
+        "voice",
+        "voiceEnabled",
+        "wheelScrollAccelerationEnabled",
+        "workflowKeywordTriggerEnabled",
+        "workflowSizeGuideline"
+      ]
+    }
+  ],
+  "pages": {
+    "https://code.claude.com/docs/en/settings.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 c6ad0e8e 324133d7 408a9f99 30c5255b 0447e09c 05a0d70b 7fbb7dcc 1d25a081 a05a8345 27319e6d ba6b7ead f256d873 315d9d18 b6a5d502 f53a5878 8e7b5a6b 4370a59f 5792ac2e 136c721c 86e17bb7 5ac7c4c7 401587df 49654591 bfad385a 88dd752e 5d511582 f24a3a6b 527d246d e503f8a0 3d3d5f37 b368f370 c6576882 c955689d 4be5d4c3 26a908af 41d860c3 5e6bd617 ed05b74e a18eebbd 4b2158fe 64cc4884 45707e81 e19996be 73691cb1 b134936c c3c7918a 699113b5 87c9997b a1fea325 0be8773b 7529faca 693b9dfb faa91b29 9700667b a6b4eaca e0939b25 70d3fb79 11cfa29b 7cb4ce21 90109158 d21b681b 90a347d8 d150b4d4 559a24ac d278c634 c3283adf 2b87ab2f 71f81eb0 7f31ad83 31bf2ded f8e3dd88 5b3a2c4d 0f170fcf 8c1ec7ef 16ee3dda 96afa2fb 3185f380 7ab01a16 668d2708 24045afd db924611 b1426ef3 1349511d 4c74238c 3453802d bd7dacf1 24ab8df7 a3612d98 d51caa58 f2a05820 fbf2b268 b694f7fe c8869389 a240e23c 1606d0d0 a55f4bc0 be2456b4 ac510128 65d28e90 ca2365e5 111eb996 6605d86e 252d0dd8 86161839 010fda05 5d8a83e8 0955908e 4565aa7a b489e6e2 e8a33eaa 9f96046e e5785bc5 b1b6c60e e7e34802 fa1c6e63 7804f3cc ddc9848f a9832b2f a6fc1747 d5ee71cf 4ebebfa3 7c38c984 6264c3e0 8cb06dd5 31078f23 13aad18f e631e118 be484e15 653d56f3 1ef28a06 eea22986 a3c920b2 b08293c7 1db2f353 16f1023a 5ce69bf4 93bb2312 40cdb1c4 b1d53b8c 91ecec24 1f1e0dae 6fbab4c7 cca08176 b9a001f2 ca9127fb ff6267f4 7d21fae2 b3737c85 44d8b0fc ddc8fe40 dca8510a 7c739cc8 967bae3f cb7db624 1d4db9c5 bbb68b1a 81dac444 1a218727 ace093b1 de91fc78 6976e659 3e569f27 1c8c5d5f 7896091c 40e80b08 60b82c12 254fab96 f0fa8029 918d0988 5d792026 aa18d3c4 f42d394e aa1e4120 c90c4662 db8206d5 cd9b5997 dec58c8f 15002b9b 05a546a8 2ee02519 23b84f0b 2c5cb0d5 2261cdb2 90509603 79fa9776 37f07418 6c2078c8 cdc26185 c7286304 fe3378dd ab3bd127 808cd704 9af2eed5 716ede13 207d6764 a45b8dfd 071ca2b7 0e5eff3e 0ecef1b9 e085fafb 6fcb13b7 e6ddb40d b90b110a ae8a60ac a47ec60e 7603edd4 780bb7e6 e048ab8f 0a42aec0",
+    "https://code.claude.com/docs/en/managed-settings.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 39e3bba4 aed51231 5e304940 76973819 1b31c2d2 2e61e60f c5f9ea24 ef6f6deb 08b1b893 253983bb 0f170fcf 3185f380 7ab01a16 945e22ea ee19f68d 0f4eecd4 5b6f4f01 78b0f950 8fbbe65d a4aab398 66fab7b3 bde08408 f56be6af f470c7dc 19219934 cd71539a 3d2dd61c 9b7ed491 b8f8a57b 3ab70f44 0747d5c2 00d1c19b b42703ee 583f2bf0 09b3ebb2 1954182d d4b6db16 8fd0ebec 491164b0 937f536c 6606cab1 8844f455 6b931bc3 c6a25345 1b62ea8c f493fe11 0102c923 bff92ddc e4d75e54 0ee3e787 8e521d42 4008052d 3c0ad099 e3ef3556 82e87491 776fa2d8 04a590de 45185766 f91e286a 071a0a7e 4948c4b8 2c4c8c71 feb1383f 140b68b9 c5a3f698 64aab968 d31347c6 5f5ad237 fbd43cb0 ae668d7b c5d8282b 81868e7e 1b54bdab 7ee495f4 a0f9c310 256dd835 fb57138d 9e8d8524 641d8584 c71baa7c 8ca47426 97ae7e5c 7bdbc698 e87f1cdc 9a22cff0 365db398 de6802e0 10a80091 fde8b6ae 1fad9148 cf144187 2549833b ec655810 60edc9db e6023c6f 1321befe 13318a0b d4a05cb1 896bac74 87858983 c95d29bd eb99d53e 0aaa9986 c0ec1607 6e049884 aa8512a7 7def3a12 d34b1262 5452399f 90ab24e8 c6a9e482 e884196b 447300bf d01c32b9 23d5efee 303937ea 39848ee1 1b818ea4 e8164a89 d5aa6d02 8d91a45f ab3b70bf 6584cb7b f721e226 fa75cfc5 b76b4c34 3be19821 904da88a 4afe0bf2 3715fdad 67967282 9305d188 e352433a d66844fb 20282e7d 1d4d7d48 6c962eae f32933ab 5ba59453 1504ebc6 40b19ada a66701fe 51c1878e 6fc121ab 76300c02 77e6be17 04c434b0 d36079eb 5331ac85 bae34d59 8f7cb1cf bbd5059e a935aaa8 a2ba0a7e 76a78faa 9112405c c692ec61 633165b4 6e93b401 6ec5aafb 71438b0a 8d7ac319 4a485703 6380f80f 3db1c19a ceef1b2d 302b724a 355ccfe5 8a6d5fcc 8ec768c4 bcf5e02b 8c1ec7ef 2844535c b7b71a0c 6a36507b d2661618 e0e7be8d f7bcb757 c3f9fefd 3d930966 4a234d69 6b95f3be a3ac928c bef0a25b e04f3967 e6665e7a 6372c0c8 3744b447 5053f817 6f298323 6a4d379d 5a8b263a ede9e1ea f4157649 c0af6c61 0eafe8ee cce2cdd2 eaca7c9d b1cbee4b 853a67be a1ed8e05 ce804887 a3a0e82d be048e2d b5342197 aaa3a2cc cac9d431 fd6dec2e df1a57dc dc96a69e 2e971a34 a8e8b04e 53acc120 050378c0 92b65d93 3eee817d 21728d30 2877e0d1 7b9bd15e 22a582ac e4a5573a 9fd3ee94 745c0027 5a41e623 f4d26c92 e9d1b183 a129ab70 07e4072d 1b3eff30 d464376f 247295d5 dc78042a 39ffef3f 07422a99 3fca03f2 ffb6fd52 9864e775 c9b6f66a e7c62d64 a53863dc f3da9b1b b9778780 0a5cf874 52531eea 3e463c81 3f2bbba8 bb52cd63 7d37f4ec 15154dba aaa2b483 8658b8f1 db4b0275 d9254de6 80ac17d4 75a5ad96 65d0a600 833c675b a7146e18 a76d7ae5 0a75a2de 564e7916 9e53e5b2 4f6c1d81 5f3dc2be eb7f2606 c707e50a 9c32aaf2 3919a47e c07a69c5 f8dddda9 b1baeb1d fb9d03b6 2e18b767 22450891 e31a83fb 9821c71b 63eb06a6 3539e609 66133132 d964f4c4 041ffb96 2040d93f 1d9b9b38 51c1a6bf 4e98e0b3 3895e130 fa74febb 7e9ba5bb 832a27fb 1250ede7 55cc5354 ed036a1f f3801e4b c591d672 54e221e9 5d135f5d 4cb16635 47fa3d2a 7fbb7dcc 9b09878c 090c10c2 aa1d23df ca3fd529 a1dd1baa 9ce5229b dfc38675 75a6edc4 00275a61 50e84d60 e20d5293 90b0c487 f86dacdb 668dadd9 a3f652a1 d257b7cb b90fe71e 127dec66",
+    "https://code.claude.com/docs/en/permissions.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 bfcb0355 564eca78 0b302b68 3e04af84 68d63481 dad150af 9cfe1a6e 83deee03 c7ee617c 93aff3d6 8b1b73e5 66925b65 3fb38b4d 70801142 b63b0e03 eec032f2 5722a8f1 bf15a425 05f9e804 b7ad73b5 ebdd4f9a b6a3a448 57a24730 75db12a7 7af474bc 8aea8d48 95deca3c c30745b2 61d7b435 63112145 1ec07119 52d0842c 28e03fb8 3eac8ec0 7fbb7dcc 566acc15 4ca1deaf b1c4ec42 45e6e716 84e97915 d50b5f06 cf53d478 167cc486 47328f97 0a3675c6 78c68155 36ccfc7a 35f549ae acb8603c 047cfeb2 2256a47b 4b35070f 6ad27088 fcfbfd18 ffb098d7 463d8860 dbc59cfb 6fc76939 1507b81f aed611a1 555ca46f 330f9b4e 8fa159da dbe8c05e 19cdee96 6b9e3664 927e51e4 67a51264 f38b6890 58149525 182760d4 8aec5af6 f9e4eca8 e54eb382 717ed69b 46a481e9 9dd72f73 b2cf53d5 4a2e412b 5a029ba9 820678f5 3b98e6dd b976aaf6 6c5175a8 9ea712e2 0a666b34 c58d8dbe da3e42e9 41e9e7c5 9ce5229b 0f170fcf 5eecd8b8 088dda3f 2b87547c fa3fbc68 ded85238 b1b91de1 4fef983b d9394a5a 730a18c1 b694f7fe 3d2727dc ba896cca cc10b442 ab5b6944 e6f8766a 9f85d39c 8c1ec7ef 15f9696c 2c26faa2 3185f380 490c4ea6 71a2db09 2db24ea1 f03319c7 7d6d16c2 da3d653b 32359d9b 9e14c895 27b73fe6 735f7910 49912d02 43ec0f0f e6c97fc8 139204bb dc274a8b 2b4d7146 f10f08a9 a7a94e3f d131aa06 60efd03b 1a40fc56 081813a9 df4d698f 6ca85563 6b828351 76f6c20a 30c5255b 1e0ad55f f76e76e8 793f3e30 d77c15af 4b180e5d 4ea238ca 9a8466be 621a172e fffaad17 f583c716 168e15e7 bc736fb6 f54019e7 1d5d8e76 24e52649 da3341fe 64ee4aaa a4efd362 c1e65fd3 01550d09 913d40cb 215420cc d738bcd7 ab1f84bd 63fc300d a0a89e9a 358a4b96 5fd298c6 2a6c3143 bb5ebc80 ea0ef755 57dc8fba e5880099 24072787 976c06db 69ade85c 379e4d66 91054f67 9cdc16df 06442748 7f1d5cdb 1eae5099 ecb70838 fd3b6828 dc3e7d64 33dca59e 5a6f05f4 fcf9695e 114fadbe 37bee799 34fc1856 ba7997d3 3033b0a7 a726734b 2dc7d8ef a649a220 5aaff4c1 3900c0ac 4c0382ad 0ff3b566 58608244 12c119a9 c7121d1e d93b0479 6920d8e1 8de94292 0fc540b7 a60b8b8b de79dc76 93c67dec 12a943b9 12c6697f dc9db50f 7e14bfb7 461ae276 0ceb5c36 47d77d64 bae82a1f a824a84c 4ac75936 cc2aa311 45c09520 22820554 7f027952 ddfdf25d 8fa59946 d403bad1 5e05b7b2 d0623637 3a89c898 a59c3de5 c99b1893 d7e90013 f9e30b04 7970ac10 019a8f09 dc4d486a 8deced77 df3ac5a5 f0982d1b 6814d418 319db391 aae6a9d9 8c832f95 27cbb680 1889f033 e0ae0f31 23ded988 641000a0 6ff864f4 fe6fa463 bcb9c82c 3f9877ee 43b12193 7d1575ef f8babc88 08fa7e7a 0a42797e 0bef75c6 691d623c fa1c6e63 0300c85e a2d21061 380eae74 d2aabf8d 003b168f e68fd6cc 947f90eb 1ef8aa38 aeb620d5 731a13d8 08f2fdf9 5e0ef92f 2b247f03 612d6746 70f821db 1d8eb6f5 03013048 3bdccf68 8ae50dab c4b25e36 2276ead8 cf710288 f475297d 42780ec6 0f4c630d e4a8cc42 f304c045 1024f894 63244590 85ec68a7 0b733cc2 92c7a8eb 9b04ba00 6f7d6636 92cbabac 6221ffb1 30e711e5 78bf3532 143f7726 46ca7253 82a547e4 421ff090 3baf2972 1e18725a 97128d8c 8d3034dc 205524ff 42d7212e 80baf664 5ff1813d f9d5561c 76f03cc1 0867d0a1 271501b8 58a80d53 3f16976f 78da9fbf 9e439d1e c414b1a5 c2d80814 66ac7888 544ede72 9fc56813 2f07b81c 8ec6c0c0 7f62e274 2372a967 c6956f0f 21e115d8 7d4bad7e 72e10d90 00cfea26 5a3d2f61 abb1138a 98f00670 04ddcee6 bbb48e3a f3c650ae cdc99e53 8000f4dc 9a9fda4d c1d1c50d 5e6a758a 8bbe00c8 89170ff3 10870fc1 6bf3863f b3ff294d 3379f55d c8dd86fa 2e2ee828 4747ea39 38ae23a6 c16ac19f 47c44bbc 71d448d1 e851a3aa 5b75c79c 8e489cba d6855231 80be9127 b9262712 19077d6d 2e812907 5e86f0b4 04085da8 5de0a471 80d9051e 81024c87 a7bf3626 91eaa6c9 4374cb8c 920cfbdb 68f1228d 298f4d5f a6a6d649 be5a73a8 330807b6 9bc57039 6df2b13c eeaede69 d680f77d 26189a28 f9e05dd5 18f3521d 46d9f9ab 93aaa89f fe9569e4 dfe55342 879933c2 7525ac28 549c4826 ea41089d 588759f7 40963065 0655985c b7412217 437ea93d e67da73f d5792635 957aec36 e05746bd bf0a56b5 75f7f8df 204490e8 0c048272 f6a7aad4 2416c4ae b206bd31 a245af25 3843d127 ec1f70f0 6423424d 5a1be8b3 0ce130cf 682c8cb1 73db0e13 fd8f7267 0718ab42 9fe9e131 45796543 852009c2 bfbdd0f6 141d66fa 4c602687 7bef1c89 ef95c662 ce6b3a74 73413480 331eaf71 a4a9a98f 41f7fbc9 2ebd5729 b60b17c5 1c3eceb3 dccadc0e 3bf1ba31 8a1b4a86 3d4cab37 c44a75f9 a9182237 e1065300 9a14f077 a5cbf14a e0623bb2 20f73a6f fd2f1383 478718db 4447c993 769335b2 b73dfacd 4a2a84e1 e8b84d90 29b9fafb ab05d208 5fac4369 d60c4740 1037402b c4144f8f 5eca57ae 88cb1ec8 7c38c984 8ae0b15a 47dff5fd d23ff13f 660eb0aa d9ad08e3 10b662c0 a03bcd19 9b182da9 864251b3 22ac21ea 6b00e421 74c88fe9 7d908d67 6af39c1b c73235e2 f92f35b7 4f991b15 e783a50e ad287967 3b30e2c0 74bd2acd a1b554f9 dacf11dc 5130663b 919ca328 08d1a5f9 33ed7b29 5ea91ffb 9cc46dbe 3d4b8227 d2fedb53 b10afa49 ec99acfd f2d0d44f ad17ba6e 7ed92307 b7a1e34f 425b0ca5 f86dacdb 4874833d 258c0879 17c0cfe2 85f58f28 1b4cd5e7 89a23141",
+    "https://code.claude.com/docs/en/permission-modes.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 22f7f0a7 0777b84d e7378d47 8bf76de7 6190bf5f c9cedb26 5eec7224 caa17c7d cbc0f17e 1b018fa9 c0ac56fc 827b4a67 736d2309 8cf2a8ff 847aba72 3f315267 8b1be24f 00b25fc5 a385b8c4 f6869839 5c8c9aa9 84c656b4 bf196d37 31692e86 4ffce538 7e8f1fd9 67c4a015 1d65bc5a 1df024b2 62bbf722 069e81a0 8ba2aa7b 4ab41be6 c1b33be3 3d6fe3bb 5392fb66 8eeeacf2 128a820c 8ff9ae30 d89cfa47 174239bf 76217c79 65fbbcbd 744510fb daeaf086 38b64e51 ff91e61a ecdc97a2 2238bbfc 8191786f 855550c7 3f9063e8 b08b4cf6 cfba56c5 4c553aa1 3e4d66d1 8f1dde67 c1064601 08592116 56eec209 bf834c22 3f2cbf72 22c073e7 73bcb20e e9f53dbb a3746b31 c4dd3847 58efb7c2 1356b082 02c733cd 163aad9a 7829694f f832140b 297cc5f0 83181334 f153e8fd 1a3cbd90 0c61d155 62b3c9ee e15f6a28 ba590ad5 6e288fb4 86ae0571 a95015ce ff3cf848 ba17829a 9d024bac 23fd58cc 9ce5229b 0f170fcf 35352b71 81d6baa8 d089188b 7e1c34ea 05230e5b 140f8f62 528e7e37 b2be46f9 8a9dcca8 05f20cc7 ec85b4f5 f1e58335 24fff6fd c69018e9 181beea1 aecdd6cc 2817c343 da55e966 2525d887 6c3f20d4 d0d8cd48 1c516f53 d8df0219 ba318578 3043a3fd 95c6a04f bb0ce3d6 c06e6bc1 d0772a2a 27d8a3b9 0a68f60d a2f3ad44 56a89be2 df747dd0 daadfc48 bd242da2 820d13a7 d0472e18 13eaf4da 6a4ed201 f2d5bab3 f32c3919 600b209f 75f95c8c 4347cbd4 825994c1 de189403 988419dd 8a8ccf75 d3a6d812 dabef668 3b0bb3ac ac8f70e8 3b0c49ce fc0fe930 7d7658b7 19fde72a 84fca42a bb0b644f b3a354d2 44f20144 7272359e cf04014c aa9d4e9d a78f6b09 d235a112 7319cc40 215fc074 e12c1e05 4e26eedc d5f2ecea 34df49b3 5e27c094 6b531d05 790831e8 e0d67ef2 b694f7fe db81edb2 74b95476 4596c935 bb1ebccf 002d84ca d84f3fda 5df685ac b9d752f9 f0c64aa9 e941186d 0349e265 e9ae5731 a24144a7 4f0807f3 17df691a 272983f8 71383271 1f82bf38 f7a53519 100d2e1e 8aeb624d 7cb68996 e44224d2 31d51d4d 171ecbc7 a27ab9a7 9f28099b 09f1ee75 df0beb72 70cade3e 876bd0df f8738c8f b1a37bec e607a976 238d9b6b 5ee61c71 0d16e1de fb8cc8c8 8c7d69a5 43066216 14ec149c b8aacc73 65fc0cf8 36ccfc7a b6b2648b 01362fca a5055e30 d45ce5e0 06153b91 7909fb4f 2d8154ed 8be0658c 7fbb7dcc 2fbda483 db06501b 3a58b7c1 6b377d4c ed237ad5 5cb211b6 a3daff55 81118e3c 3ab37cb4 0a8845ce e697fd0f 2c872e8c ec3e413b 406a06d1 fddc8469 cf487fc2 d3eb173c 5ebde37e 253daf9e 6e9600b4 d7da78cf 2563a325 0b2140e4 56262e61 80f72407 9b9e465e 2ffd78aa 316d970f a0fb106d 6fbbb2ae a4954abc 64f2cdae 1162a0d3 12927d9c 9cbc90de c90d71e3 b6ded881 dfc38675 183b4570 8d5ee494 e472935e 7e6de5a3 e5dc7941 86224dc0 b1ddaea6 96dde271 1aceb98f b6559c14 ad65bf69 85963122 f6732027 5ad5dd53 62a2be9b c03fabad 1fae2f2e 6c924ac0 1b05690e ba1c397f 8cd1e9b1 17c484fb 2cb6a1ac fa4ba2b3 fa536dd9 3b1c5e14 9de516c3 50b85e46 6a252049 778a9745 e05742ea 86d5cb3b 4f34ed89 6b7472a3 6d33002a 42708130 32dd14f0 09314a75 72e82502 d4897362 30fdee7c 35938dc9 77758c5a 7d354e89 0f27b47e 3d174c6d f3a5706b eb125db0 dd7088e3 0ef0a0c0 39fd4739 483125aa c1c2bb46 b6ca45c4 db2cab5c 3c3b5f95 eaa60c33 83ebb2da 07ebeef1 c015e86c e17f6460 0e05bbe4 5b8e1512 0d36645d c81b2eba 2f44659f 104460cc 608f5857 2bcc5832 5e1c9a83 11bb1ed7 abe41f4a 5c92284c 740bac2e b91bab7b 25d85147 97baac61 905a8cdf ee25a328 bd0787f5 32a4df85 ccff3852 f41d9d08 27d5cbfd 57b67e77 47e8d58a bdae8b65 b21a6986 e8a98769 7d7c8e3a 16f482cc b29408bf e1f1c97f 558b359c d06cdb98 5c1d5d8e bc1c5836 d370a3c9 b96e38bb 57348c36 5f251e60 53ac5771 1249aded 2cf34b37 ab90eb28 c3c7c8c9 5bcd7b2b cd779630 2b988fc4 e86162b5 3bd7e2ab 182a8162 bbc9cb3c da45c83f b4c542da 416e89c4 4359fd23 99a61de2 a1e60590 b625b622 d729a6fd d748ae6b e4cbb92a 7e484d84 4f2e4dfb 3e8a6308 3ac966c3 ced22cb0 1a79342f 556fb5cd 7f443d25 911499d7 8dc1a6b5 552e0b04 b63ee41e dc8ca884 7dffafa5 5f114031 d311ec99 598e7580 64a31aa9 c0226e76 e5921e7a 5dddaed6 719e6eeb 0fd62458 1279bff6 73ae1d90 c2963149 dc577ae4 e1326003 34e8a32d ccd6ccc4 0627d04e e3af2b20 c815ccf8 02f14783 9c25ce6e 10f3d702 7012e95a 0eb3f89d bba80e00 0a5a09f7 48797cf8 c4451139 81635f6d 11499bc6 de3bedd1 0d43a47a 2d2d905a 241e8ba9 17a8afb9 1a7a57f9 53b9a52f 13bf0687 29af05e3 50fcb5ec ce13e952 b1dfc61a da1eadef ecda4be5 3e6b09eb f80a874e 873f2493 d07379d7 c484846b 369837f0 943698db ba53ab70 2d00b0ca 1c535b58 153c1534 db1ed833 a8b92297 6cb27a34 9af71599 db61aa58 9facade5 68964f85 ac8e2b18 0d56c895 9b5369f8 f035210b 2a0c06d5 53a8cadb fa1c6e63 6619d78f 4134ddd2 ff8ea217 38a371c5 0da3c876 7b812978 418f0614 ddb30958 88e81315 3025f3fd 5365b797 9977a0da ae2c54c4 c52c3603 3314b648 440141d0 310d531d c7e95728 de37fc30 40c97760 ab489bcc a35f9867 fb42164e d339c3c8 8feeb5da 1c559207 61117355 f190d817 7b908843 99b9e419 f1d85a02 bae19ab3 a9ee9d20 05a09af3 16c2a7cd 96b88729 ade7ed26 2d093614 d4e3a616 25100726 0b312bf2 2ee7f71a 76632fa9 fbb6e8be 4fee1fa7 8c57f3b5 e03e32b6 e03d0cf4 7538790d de42114d 94abc476 a42a7450 cf41ec40 4040c5af 778b88b5 99781898 52b0807e 08aa6e3c f2d3cc24 a019b88a 704fab3c 583cdde6 1fb69af1 9cfacf30 b716a88c c878036f 741d2770 b0b45c46 734eb0f1 a1d56636 330aec06 1b6ee7b1 6e2d74ef b47f52e7 56881cdb 161532ee 1f6cda56 05387fd6 41134dbb 248d35b5 c64beed3 9d2027c1 8035530c 3e59f8bb a908b314 bbc59826 1562a1e0 f7abd087 33dcded5 83dbd5b5 3465095b 233bb49b 13cc01bf 27b50427 63cf1298 f2a08885 4022bc1d 0c24e348 c0e4e564 ecacfc57 4bd90bed 1c162271 5a6e324f 33546abe 018d1ccf 279344a7 75721f8c dede5cb0 ad0a508c f2abc712 9d863d44 20c77e61 9ba720cd 1a1890e6 d39d6d5a c7cb98f0 721a73b4 4d9d9891 0d91c599 dfb9139f 267da82c 2951380c 26952de6 7b93fb14 d53bbcc9 605f0b1e 1d3783ec 1dc48c6c c857d09d 20653cc2 e9b610ed 487b3255 65c1ee4c 15ed3838 6bfb4cbf bd1b0c62 75070f4f 4f8a3423 9403fe89 b77a71c9 8efd0973 b05551e7 d15c4106 83ea7ded ae919dc0 7125e4cb 7e8a9c09 d8b7484a 4cc32b18 d661f324 3c95c078 25db4c95 8ebfa6e4 fe8cbab6 2d8217dc 7c012931 71dcb4db f4f162b5 b4377786 967e42ae e1cb874e d6def260 cf4c2af3 4bdfbd61 fd75b824 02341f9d 11533391 460dded6 9e42c967 fb982ee6 48f980ac 28b81c9b 2be16fe5 1291b2af 12aa560f 27c638f9 a16692b2 488c897a 8b10892b cb55af80 894345e3 6a46b7d1 e5e81955 0d029a61 ecaca795 7e484f07 b13241e7 d2f56e13 c30d9236 a3536044 d9ea4227 d1bbfb95 74e6588e 36101208 b2526994 4d6efc10 3e24dfd3 ead9f18e 7fb3a7fd b4e3a5c7 2f1c25e7 81576344 a408cac1 fa5c70f1 f2d117b7 f676e9de 1232b108 2205a0e8 f86dacdb d3015659 77bc5e0e f11e7ee4 bfe3bdbc bf95de93 c6225936",
+    "https://code.claude.com/docs/en/sandboxing.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 9c948f28 d5e1fef8 9fa5efaf 1dad30c6 36ccfc7a 1cc0a987 f2917bc1 9d8ca65a dd5a879e 8d036bbf fcfde82d 182421bc ab8cd2e0 737c93ec 4d8a4e02 35754e0c dc439602 08038805 081ce3a8 500f3a40 59512e2d 308ca37b d86870dd b4e92274 9989dccd 2c5029d0 bf9aebc5 0258902a eea0e26c 3753db61 4b31eb6c c0549b61 7c82f285 6fd0c6f9 4a86d863 13234ec0 6c3f2bd7 60c5d412 1dc2e84c e88d3b45",
+    "https://code.claude.com/docs/en/sandbox-setup.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 35a096ba 33b93ebe e45469e9 bbd3d494 200b28cc c5730e9a ae759ec9 dd2534eb eabeb9a9 02c733cd a9e54ba5 0bdef399 8c8c966d fad607a3 225eeb94 f5a5f4d6 10cf7f68 e0aa4c3d 1678ec53 2fe9c56e 779c4347 e5846e8e ef87d0e4 18494e58 0e692212 36ccfc7a cbdd2533 584840e1 0eaea73d 3e038606 306d0a15 54e86e9c 64eebc33 06ff6b25 6c44b0bb e3046c99 41c2c592 16260540 f987313b 02e88efa 75d37835 74e4d8b5 696623b2 909ff3a0 9ce5229b 78dd16b8 7358acb6 f2d66d29 9328e28a a47dd5fc ad223a27 50bb88ff c027eb4c 9bae4bf8 51174158 b694f7fe dab76572 8a592ef2 81b02298 21b63f4b 6d35cbac 0ec74e7b 08f05a66 ee8963d1 a5e7cce4 28318cfe 9a73749f d1f1aa53 3c6f9a83 816de7e1 5b876ff0 c6b24724 08896577 6ff87612 7d27cc4f 3aa803e4 78f5e7b8 492f597e ce740f78 8337e7a2 14153321 3c12d327 1d74a57a c09ad1f9 2aa6a9e2 43459db5 05264ffd 6cea07fd cb12dc6d 1345a826 7078cd0a 6a170d13 a36ac5a3 d040748d fc65c6a6 6abef9c6 3ae6c131 e883cf4f f56ddbe4 1afcf653 01fb5907 70b0a5e1 cdefcd90 19648d2d 2f40a01a eb158e82 42f2ad49 d4221765 684f7c6d 3753dad1 1a25fef8 d401aebe 577dfdb7",
+    "https://code.claude.com/docs/en/sandbox-reference.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 7983d0b0 8502f1d2 53eb0281 b9ef8da7 03638725 e38459bd c9ed3701 baf159a8 512c70ec 7f220d39 9242ffe1 f197e683 fbf5b20e 08d8d402 42f36524 345c52fc 1951302e 210d1b87 aeb80124 30cf690d 2639c3be fe6927bf 46886eff caa87610 ee23c698 82506cc0 36ccfc7a d198d635 f7582531 fdec054b 720fcf5a 4b08333b 8ed3f052 8ac7f3b7 5064cca2 fe129d00 5ac20a67 dcf13990 34340670 91e1ab16 9a4b9091 6edf0b9b c15bcd24 a663bfad 33d220d9 3d111e2f e2f4ec4d e05de388 61c735da c2c0a0a6 85e7a64d 533a712c 0e71641f 4933d472 17a34a57 706bb903 18bf1aac cfdfe57b 710fde81 5205aa5b fdda100d 30ebe4ac df74e9f3 7489ed81 53c6e9cd 91e865d6 5caf0485 c7493928 55303b24 72e0d3f0 33cffa47 1d182135 5c2f831a e6d38c47 af0cddbc 3b3c0536 b89a7e6e 1250f496 a7cd8c5b d56d8fa7 86ab0550 b3fb2bb5 b879b196 28a0545d 22e77903 f8176fe7 8fc657c8 c220ef0d 7ff269a6 fba722ef 119af164 2805e782 9566bd7a 2b00794d c38de778 358bd5e4 b226c473 684f7c6d 97c37d80 2a805d37 0cadab64 d401aebe",
+    "https://code.claude.com/docs/en/mcp.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 8785e8a3 ce7b2b45 26489bfa f3d1aeb4 c206e218 879197d4 cd9ced81 66c1feac 351275a4 667dc27b ab3c5f85 1a465149 d68c2f12 8e468c0d b45d90f7 36ccfc7a 0da33fa7 30ee2c7d 8697275f 3492d310 51be6133 f6c58ee9 6e3286fa 490c7591 0509b02d 0f721ce2 08549918 b53be1ef a3be51a6 76737d90 46e4ee4e 5cfb9d6f 01be2ca3 b694f7fe 8b8e29b1 c9911420 806f89f4 0194d4a5 4b3adab1 84b0eab0 c710f325 f50cce58 fee47378 702fb892 7fbb7dcc 4473b2fe e05b0fa4 649a1288 f700ed73 afd43a32 068d8091 4a8f211f 2ad89269 c6724924 4d451c45 9bcaa649 8a3f178b c1316fbb 5d0e7bcf 7d3b2cdf 4baf6751 2669f35f af4ea084 58d6672d 0a33fb07 30eeba29 7ec22ee5 e34d3471 fd7beb49 3cd623f3 339c6246 55e4b811 9b72db9d cc895760 54d407bb e429ffb2 c0dbed63 0d869045 3374e58d 1b65df68 82bbebe5 db8fdad1 e555eda7 42277609 b4aa131d 28e9aa2c 64768d54 a9219663 f279cd87 ef2c8a8c 498bb4b6 eae86093 ec0cd35f c911d82f 2ef9a373 d6633db6 41e557c0 126251df 9ce5229b 966ef354 d70a2dc3 41134ee9 22d4a6f2 7a4174fb 338a6678 20b61c8c cbf212a5 cf430995 1491ee48 4977bd1b 421832ab 7b2cd8dc a02a453f 9e604d79 b19451bf 3989d107 88fe637b 5bd28a87 6394dd2f 81e6759f e7dea9d4 d3be93c6 3be0e17c 01dfa95b 68dcddd7 b5491aa3 b4a39dc6 d5281e0c 7ca3cdf9 ddd91a20 d03a9144 3f2459d3 59dea9f2 1c1ecf63 8c8ee415 1ac41189 cc67a424 c63be233 b4f76f2f 7b132b7d a16a94b0 9adb1a46 5cf8623a 7960023e dbd90dcd f4c1c963 6fec5c2a 9e7a5373 b47c0940 b941b524 d9715b97 11b526a7 00b7c2c8 291993d5 3cf53dcc 62dc637a be864dd1 19af86f2 ee168e98 b448a17b f19cb048 0996e0a5 50dc0a6e 3fd24958 6ac90880 2935045b d39523d9 c9e3e420 7753a9de 2a0cda34 1111c896 a8614cae 6df4493c 6771ad8c 03d2463b 29f761d4 c7636da6 e415fa3c f1527bea ef3fcca7 f2636a5d 40cd4eed e15b7401 683b3066 d3c7a945 6b9e95d0 dc225481 1b53ae09 94288ca4 3c0c8639 7584cdab dd5fb482 52f16278 5d43fab0 0d287b4a b91b2aab 657a6e74 d74b7e41 27424a56 23460ef2 450e7cb3 cbd7f6ad fd99ff51 ba2273b1 14c3ba6b e4784999 d34a607b f8483b53 1f6927f1 6b64eeb6 94f3812e 18b406fc 4f52130a 17a9b9c4 a72b58ea d98a5844 c2e0130f 25fe3dd5 890d3b68 34d91c2a 1691eab8 29346f02 85515f0e e86e0bcb 79a60b24 8de4dfa2 3c73cb8e ea52fb25 c26e617e 8b4cdee9 4e0a712e a1b5afb6 5e2301d1 47f5b82f 97ad1417 5005ef1c b11394ed c3754a52 30530f8d 9072e41b c52b0a27 4e5f720d 1355cf99 72dedac4 b451c964 2e274b73 28b81c9b 02c733cd 97866c97 12aa560f 27c638f9 c5942712 94d50286 5c0a9e19 04e6fa2b fa417b20 02b0c224 4b151fbe 218fd187 07b8e88e b96b13ff 5b1b009b b9826883 6ca69620 3044cb2d b926b561 3d350450 22c91ff1 fea0d236 65294ee7 bb869c63 79d9d5e7 50ce9b39 5ad28567 440337ab 1274a3ff 2190a88c 9f2e0117 0f158375 52aa7571 fa1c6e63 9cc567d0 7804b933 5455ba15 642b0097 59736e6e e899f666 12045957 0c404cb4 01f51983 9f2d6046 5234c2b8 867ee6ad fb2fb0d7 6941bdf4 a3f5c588 4ad1275b 8491cf25 de9293b3 dfec1053 6fccd40c 63f80c88 7518df3e 37c173a5 3b049c83 e6b95814 35f9b693 990f34a9 9c283b7e 107d3a6a 2fc1b120 b2a88f09 5d5623a3 e6365030 c66d8541 bdb59086 c1a43e6a 3078800b 76300faa 146556e4 7760be43 54bdacf8 d022a89f ddda22d1 c805943f 9ad430ec 1cd89f83 3d376321 b86f270a a2ceb717 9bf29481 2693cbc3 7a9aec3f ed84a8d9 2db62ba8 fe07a294 a70d4e47 646e7dbd b75474e7 dafa560a e3e66b3b 854ee83e 076bde3c f519804b f0fd5430 d545cc73 a93ab8f1 e618b9e6 0ca9c1bd 927cc0ef 03079d34 bd02b7e0 c5d52986 be0e6f00 7cd8f1e3 6e98a77a 0276d453 d628a778 4b5e5124 bd8519a1 8250aa60 da5f872a 7885bf4c 10d6968e af912bd0 2acbdaab df775b0e 715f8803 55b03a59 82dd24be 2468b5c8 cd1eb335 60784d29 a834b2e8 f818adc2 8c15d76a d323f93c dfc38675 1a434423 13c92248 79b31af4 ce17d2e0 f5e1a515 317af14c 62329e06 adb623ee ad368d2b ec55e0fb 3ad9ee4f 5b7bdf12 dd16d172 5e7439ba 6268d3ee 0c9aba2c ab6e8543 cdc8c54e 9da2d2db c182a609 58bff51f e5a3fc69 7f4f6719 79cb86d8 246b605f 89d3d324 47c294a6 6c5835f2 a01b043a 6c2e05e7 6a210ae2 534f261e 35561b09 c612455e 118912a0 a54b7798 5db9fb1d e8be3b63 125cd75e 0a8a8990 c53fe7f5 36b5babc 4e8c6a25 bd729250 6a169d78 9270d218 147c792c 0c3fe8ee 74926d30 dfcbbc4b ce39796e 80a8feb2 6da39165 9b1d4d0c 0b879d32 c4178699 040b1c93 0fa6cc38 6046d960 3c855891 9117be26 1b4ff5e6 1337ec31 d151a9a8 fe2f1d9c 1e9af1c8 fed12962 0599d27b 37f6ddc6 639898fb b7b2d318 2b1876fb 61430932 5897d0cf 7f304515 5358d176 f63d9893 708e2db5 61306cf9 03bf5eea 09d2114a 727c6ab5 f278740f 81a31fd4 f2823c3d ef2824d1 d3cce9bb 5754ff1f 5e5c998c 14aa3278 b7885582 0a7e66ab fb5ad6a2 2408e37d 1c20aa2d 0d34d0cd b43dcd09 c032ec2c e1fb5f5f 29ad3f8b 28afa094 b9e7b32f 3d5e4d5c 7ae42a08 710b46d1 78020c14 0917aeff 83146616 8a4c9fdb 2e634bdd 9a1552b4 d6ed3a90 e0156f7f 9e274908 c652e19b eab2146f 293ebcee 12e520be abab183d 2e2e0ee0 81182250 2e468eb1 b6ec179a 692fb94f cc179655 89ab6e6c 44150a25 4f083694 7b854328 57c76690 6dedcb7f 423683f1 ca538cb9 c20f7937 7252144d 043ed3ec 57bd744c 6ecdc0ae 7d6c61ac 49caef25 2fe0d64c 5d07be7e fa809ddb dd0a818b caef8716 a512d4fe 22974ab6 58369ee6 2e253c22 12b0c0c4 4499ed96 ae041d7c 4daa64e7 d1318f58 3a448c49 82662f51 e96dbe75 cbcae039 553ebd45 b9135153 49bb52ea 5d427173 bc49d435 18690d00 48338f5c 5f4b65b1 4235910d 45fc2175 b1cd2a8c 9781bbc8 5e9c9629 fa0c6896 7616f0ec 715d835c 3dbe53d2 d9e2a051 16cbeec0 158587ce bda6648b 7bfccb39 73e1c00f 2252cf98 3ea98409 6607f81f 426aef13 632e2cab a05b6dce 52a85c49 eb2a278a 4c3a22f0 96e415b1 1ab66bfd c5365bf3 e7f9f4f4 fb457942 8de1b6be 0fe1a510 b1770d7b f121dfd4 005a8b1d 23f51e0f 6126f8a6 c0c2c05b 38b6bbe1 ca680565 f4da1b4d 2a59cf22 4319074d 9a19b3dc 89447f61 448890e7 cb00a555 30c5255b e96c28b0 b30c1992 2b66187f a8ea0d97 b32e2778 2baa8af6 99b7438e 423cf7b9 2904c5c5 163dcdd1 2330925d 111e13b5 470cfaaa fd5b14c3 b9d94ff0 85152cfa e574aca5 fc8d2629 92811f91 c7434276 d77448fb b7f52d48 480131a3 e9e5e37b 29a49d77 58b2459d 8b042686 8a46b389 6493a516 1cae4439 46d88bd6 da70092c aeb3a5b6 7cf0a190 bf7f7aa9 70265bd0 aae01e5b 232fe26b d2cb1f33 383bbbd8 06a6b3e4 5d1684ec ce76d674 22ba0e24 f09e8a9a 230484b3 f25a306e 925e0910 adf5906b e4f7b48d e7a5a178 2159242a adf5c70d bdd55490 bb5be84f f8a8af58 0339faf2 eeba41ed 33f2acd8 87b262b6 38ca5a6e 95acf782 d4f01c65 eaa758ec ca4410d0 62bb063f bfce5adf efe09b9d 27a53baa 68cab52b c8950fb1 2cb4027d 872237ec e27a72fb 997a7dcb a481e6c3 b993b713 57e4e994 dddbbab0 309574d2 f4efe6f2 6dd0ae63 10b24fd1 e42b36cf 140332e6 e06c4a5b a61e4aad e8ca2fdc b2539d07 44f18eba ca38da42 7bb5d39a 32fa6e31 b9c2394f 9a1f5e59 fb061f77 56962d0b deb578d5 c4c6d3e6 789a1075 a5c0cbcd 484624ad 40b96cdd 06b43218 ecc3c124 0c1f0887 8c3a6fbf 77e679f0 41526a82 32c05247 28d014f6 169fb9f5 e784e481 aab74030 a4c1b07a 1784e32d fcd0f35e 6ecb807b 1cc92e81 4538d38d 62398756 daab143d 73def8d0 df9f1f5e 2111c28c 89aee333 9a23d3dc ef0fa607 4a548241 d9ad2fbb a2e497d0 f92585d0 ff511837 bfb7852b 6a1d1e95 5c84949b 367517b7 cda0c07f 59b0c7dc ec55ef1f 4a6e7ba8 420ff81d d5055931 6266a53d 8a010e73 377942fe 081b5579 01e2865f 9e94a601 bf865d26 40bf280d 681f8a69 e6e180cb 9887d4d2 54288d0d 0c4319b5 ce1b59bb 92f8a7aa a21d2dbc 7078b6ab c51c3840 87f2b259 f3c4e963 248bb002 b85bc905 04d0c746 73f3e60c d6a94955 08285e4d 1cc8571e ae181d49 41a06767 2095c2d8 e1542e25 4638e207 4ac1b35e 2debcc23 9267059f 83f57eb8 65ced06c 781ce246 3271d17d 5096dd86 933b83a6 b5c31fc5 7e932c20 b74fa2dd 365a3f8d ced0b844 22968fec 6f68f487 217eb3fd 0ebdc800 43028c8d 93944a1f c2ad0bb1 4c8add2d d5752cd4 b3a06a32 6bd25483 cda006bb b49f3a71 652d8d12 d1efbc24 d7fa44ef d8c74e0c 1b728da6 420aac05 bd36183f a778e720 333c0872 a32f5669 68399953 654393f3 4bfe7226 714d7727 0b443f9f 1588c1ac f2f6a7ce ade75230 213bd3b4 9ddac676 2c7a625d c978b547 92751fc5 8b211d44 a3699fb6 e36c6227 fcfb0fc9 02f8dd6a 69caf240 4ac5080f c3aa07a0 690f7959 130bd216 90ccabde 5a582685 92f238d1 29e6b3d1 d78e7945 95a4d096 917997c6 a0fd9e0d edf992a7 48ed103f 330c6742 1c97fa0d 1caf656b e250e09b 74abe663 af3cca48 d9d33db5 7dea0ad3 d1d94b80 b5f127cb 8d22747f 6c118eb9 61c9d7f1 451f3fa9 c6e4f8ee fd88841b f667758c bde45695 21482342 35307b98 4a08cf22 038ea521 ebe96248 f6c74164 8d2f2596 7cb9975d c0a90b19 d10d1c4f bd31260b bfac36ce 96c33eb2 e826c0c1 1f43ce60 0cafa9fc 51089c23 684527f5 3123c988 826e1c43 7088d09e 13dc987c dd8777a6 2613c56b 46736a7c 7cb5b68b 7e678302 ca5f19e4 cb8df1dd 26204fae 30f90584 ecc77f7b 5f380384 0a0625e2 50437117 c7bc2596 6e58a307 4a7934b4 d612fff9 525c6dc1 c2237846 5d6966e4 a7875096 c2ff9895 0ffc472d 89f4b5e2 aa4fb65a 3b3c16c4 b9c49772 477fc561 aaff2439 749e2617 4ed538f4 18ff50df c5e125d1 4ecdb201 170e208c f3d991b3 edbca661 114623fc c857d09d 5be848d4 3d573b4f 0b50da8b aab0f428 43d23c65 4866dd0e 160073f8 4d2de2f8 2681259d 23ad0d4c 6723a5db e1d6c431 19322086 70efb96d 835e6533 ed89e732 91128cc0 6d43c151 cfde0a96 6b130070 b5fe47f8 aa1b7b3d efa8f79f e53f68b8 e242134d 1c8693b8 1be1f4e1 6035d760 f29f19e9 add39783 69468bd5 348c215c 15f324a4 4b51cf14 8054a16d 175dd267 a80857ae ecc275fc 7da6d49b 5f4fd68a 998c28f1 b13e8d29 8b1a5250 9484816a 12385c04 0354d169 3cb28c33 d75b6983 13e9563b bec5c466 75acb2be 307ad896 8354e951 ca0c0898 fed41640 1fd647de 6a6a2d3a 843cc1aa 4d15b1ca ce473e6a b9cb1b1a dac4845f 3fb3f8cf 1cb2348c ae58dd54 81395891 1101a419 55f987b5 b73987cd 09c9b9a7 e90bbfb5 525c1cd8 a9ff6554 26cfd2e7 c8f66371 9a4152b7 52ef2072 5f211a50 d3c16ee2 4f468321 5059370d 75f74365 85d31fc5 bb9dff0f 7ab7fbbb 0b62a581 87332fdb fe035ad2 746eebc3 225ca8a1 d204b403 a170ffd4 46d2f39f 4d6dd557 72514e5b f4b34b87 34b63a6a eda76b5f 9c86714c 27c73b4c ca5e339d ee676237 027a25b7 e596b112 459b7234 7b142c58 aee39b39 0a961c91 077fecb1 352e315b b49754e1 11a5a49e e9ea5b3e 1afd0c2b f23082af 944fd8b0 0e637e1e 916e1197 69aff9d8 325a54f9 74210c57 c395c45a c6df5576 7c8d60e8 23e9ea54 172514ff 0edfe287 3915a1aa de8e866e 875a6da3 ec4f19b6 9d5854d7 4c4da3a3 d8709e1a 25e2257d 0d7b4577 424f1281 77a98fae 5dcbe128 2a9821a5 24688a8a 1f7ea0ac 5d96dcff eb2bfacb 5b62de15 a036665a b88ce344 a30bbd0a 0745fdd8 9f98e74e df92dfaf e420076d a90297e5 dab3e78d f2ac08b0 45052d75 ece08f24 faac70df 30d077d5 2294388e bc68af61 41de0d5d 5756e57e 252e490d 7b334466 58846b8c 02c6cb6c a98bb871 a5772319 9f15a4a0 7028c12b 1b3b43ad c1a6e910 6cc1bfcd fd87287b c22a828d 9d71ec66 8103bc87 6106bfa9 d7fa853e e653e84c 94c61d06 2737af6b 4bef67c2 4d159a3d 88dccbc2 31abf6a8 56fe139b f253e0ef 24043801 5511903d 66b799cd fc544206 a10e91b0 cb61519e b5a9feea 0aba7e03 ccddb598 63e1289f cb8efcbc 788dcf3d 7e913264 9145bafa 7c292069 74de2e1c d7c9ded5 d88508b6 68848e20 ad0895b2 df9b1e8e cc2c7a1f 941dd97e 87bc74aa 6e1754b2 a8aaf817 808e0ba8 fb8093c9 3ac2b43d a45527fb 43df9cdb 8ec59614 160c72c6 25b1f927 c238a5f5 08b9dfef 931ed8ee 61418c50 1d912072 83cc42c3 57552189 1eb669ff f99baadf f13db48e da95c89c 22041ae6 fd1f908a 4379c13c 0f170fcf 47bdc70e e9771b9a e0f67bf4 d0aaf6e3 7ab812f0 d889dcf5 a40703a4 436cb18b e0c41c45 f78cd34d 756d1e09 7f8e26fc 153f8263 6f7f9386 801c5cf1 55aecc16 1105bfa5 4d7dad96 86033e16 18824371 32cabe19 3071d32a a81a5f89 4e9411ee 916ebefd c26b86aa 381bf988 7bf3c9f6 fd4470d4 5ac530e9 27977e8f 279a6038 e7b2b973 fc5bcdca f1b98dea a7dbc129",
+    "https://code.claude.com/docs/en/managed-mcp.md": "96ce7f02 907ac91f a8b468a6 a57a3f8f 31bdde07 c60c5008 609915b3 e067d7a2 73c7dfb4 58dc61a8 eb050fc3 8e7fa9ce 5c5f50c6 59cafc8d 8f721fed 58c09997 6e81edf8 a652fa2a 6cec2d77 7fbb7dcc ee1cba4f b6273131 caad9997 54874e5b 546ea3fd 7e806d62 51f9d620 73a6342a b8620620 975363e2 65ebbd6f a695524d 0438ad1f 7441f40b e91bca65 f533a310 4b120a5b 0251e1aa 9144d5db ab2d9e0c ad11c0d5 3becc21c dbe56230 84d2a657 2fbae5d5 7deaba46 fbffe800 38ed83d5 347c15e5 68101cea 9ce5229b 966ef354 2f165108 9a1552b4 8f43b67b dc800018 87fa9c20 f6a99695 3123c988 5c8e78f2 7b418158 dfc38675 510e4f8e 06e09222 2245d7e7 4db4354a fed5b046 53658390 dc18a94f b349a152 121c09c9 f79a0499 8db00954 c51d8219 b727d81a 1f298122 c7c70cf8 26b457dd 52ffd6d0 18dc4f1a f9e5a96d f69f9763 81c6dfa4 7f3b4051 1701d98c 18004f4f b2298a22 2d91f143 2692a10c 02de6791 c8584f8b b4436e23 e2c34705 7b6f2d5a a659917a c707304f 3449a44f c31e2ef6 0ff85b43 84ed4f5d 20633f88 692653c5 c0da4439 c6f67b54 43ee84b8 2e253c22 8a119c44 71799aa2 d73578f7 af28a465 d75aeffc 17770c3b a9c542bb 5968f58d 4d1df237 d470530a 2fd65cfe 064ca3ec f7d6183c f99afa62 82da39bf 63a949e9 a47f0f5a 0fcf74d3 1d8cfefc 2ec3288b 4c75dc10 d61b0025 d34c3f1d f755ee66 b24e0b26 3cb16004 7b896b95 c665ab6f fda14ff1 a70fc799 a2d12756 bda76894 4532e435 cce42f76 fccf52bd c0cd83d2 241d7fe2 8860583a 1a90d883 8996a3ae 4a30fdc0 abbe2746 354d48b1 1146b076 ed7c02ac cab04f5c 841f20a0 9a924110 c9fe1934 bd0197b1 2d024ddc 7921369c 5b5ca642 704e6f31 ae34736b a3d3171d 36ccfc7a a506af4f bcf5874a ca849a47 22fef454 b479c724 2a04a27a 6e7f0daf 060b99eb 8eca7df2 ce8adf3e 4a0b7a31 2b7cd671 db601273 b344b594 4354ca14 7efcee7b 919078e3 f04ae5aa b7605109 b84ffbf5 084dc001 a3383bba f1e3521c b381ed34 a24bfa14 91dabddc 4a97d11e 3e576523 9ca317f8 a8a89e4d b48bcd0d 62957fcd 0cf08503 d82e5ee6 8f645ff1 8f1e5dd7 17e64aab a498e3d0 f3140a6b 56e0bc18 bbb99c74 f6c59ee4 74ff6a8b b8a26658 670a2cc9 2d15e9f6 107982b4 7661aaa0 928ccb65 c0ae9228 9219654c 710646bc 09068f07 b0b5a49f 4937c195 906a4dd0 fa79dd2b 44ae24ea 4a21f110 dcedd6db 635486ac 3a77a253 2defff13 2082b4df f99d94da 9a5ad87b a0ecb588 2ca63fc2 5b6cdec5 93acb2eb ccdc9ab6 163d329f 566b5dfb 0f19ad86 6b28edbe 7e5abaf2 7e678302 5486ef49 9cb1f5c5 9f781054 373dda58 1e773b03 fc45482d eb0eda5e 066475f9 300a4318 52633cdf 270b74b7 6e58cae3 fe0bc0b1 2b06560a 7f720a7e 3b2e7a5f f0e176a5 2cc07b40 0a604edf 39766383 fe73a31b 138cc031 58e9444f 8eb07452 3fd7a696 7c0cf585 f08a37c2 ac3e46b6 b745d7ae 21ee42f9 e08a7100 c1f9904d b731d701 b9963bda b875852b 17266143 d0265a3e c154af86 2e691217 b598f0a0 aaa6078d 000fde79 15470ed8 611da388 512f6201 44f89cc0 7a262104 dd2be95b fa103229 f55e89a7 20c5a040 46ee8bb4 1cb54d25 98ec594e 4b952d44 a0dbe461 664481ec b99d5ff4 2238eff9 cb29558e b10f49ab 3e6bd397 e567f605 bb46db3b 63016220 97a19c00 8a0fba70 3c6cab84 0d23eeac 508e42ce 48cb4a3a f3b5c142 684f7c6d ee55f36e 61a720ea 124a3553 2e3a342d 6d564ff2 c8081412"
+  },
+  "otherPages": [
+    "https://code.claude.com/docs/en/accessibility.md",
+    "https://code.claude.com/docs/en/admin-setup.md",
+    "https://code.claude.com/docs/en/agent-sdk/custom-tools.md",
+    "https://code.claude.com/docs/en/agent-sdk/hosting.md",
+    "https://code.claude.com/docs/en/agent-sdk/mcp.md",
+    "https://code.claude.com/docs/en/agent-sdk/permissions.md",
+    "https://code.claude.com/docs/en/agent-sdk/plugins.md",
+    "https://code.claude.com/docs/en/channels-reference.md",
+    "https://code.claude.com/docs/en/channels.md",
+    "https://code.claude.com/docs/en/claude-directory.md",
+    "https://code.claude.com/docs/en/costs.md",
+    "https://code.claude.com/docs/en/debug-your-config.md",
+    "https://code.claude.com/docs/en/features-overview.md",
+    "https://code.claude.com/docs/en/glossary.md",
+    "https://code.claude.com/docs/en/hipaa-setup.md",
+    "https://code.claude.com/docs/en/hooks.md",
+    "https://code.claude.com/docs/en/large-codebases.md",
+    "https://code.claude.com/docs/en/llm-gateway-rollout.md",
+    "https://code.claude.com/docs/en/mcp-quickstart.md",
+    "https://code.claude.com/docs/en/plugins/components.md",
+    "https://code.claude.com/docs/en/plugins/create.md",
+    "https://code.claude.com/docs/en/plugins/loading.md",
+    "https://code.claude.com/docs/en/plugins/mods/admin.md",
+    "https://code.claude.com/docs/en/plugins/org.md",
+    "https://code.claude.com/docs/en/plugins/overview.md",
+    "https://code.claude.com/docs/en/plugins/publish.md",
+    "https://code.claude.com/docs/en/plugins/relevance.md",
+    "https://code.claude.com/docs/en/pr-steward-security.md",
+    "https://code.claude.com/docs/en/sandbox-admin-config.md",
+    "https://code.claude.com/docs/en/sandbox-environments.md",
+    "https://code.claude.com/docs/en/sandbox-troubleshooting.md",
+    "https://code.claude.com/docs/en/self-hosted-agent-proxy-reference.md",
+    "https://code.claude.com/docs/en/server-managed-settings.md",
+    "https://code.claude.com/docs/en/settings-example.md",
+    "https://code.claude.com/docs/en/tools-reference.md",
+    "https://code.claude.com/docs/en/troubleshoot-install.md",
+    "https://code.claude.com/docs/en/vs-code-guide.md",
+    "https://code.claude.com/docs/en/vs-code-settings.md",
+    "https://code.claude.com/docs/en/worktrees.md"
+  ],
+  "undocumented": [
+    "`%USERPROFILE%\\.claude.json`",
+    "`.claude.json` inside `CLAUDE_CONFIG_DIR`",
+    "`projects` keys in `~/.claude.json`, except `mcpServers` and `hasTrustDialogAccepted`",
+    "session logs in `~/.claude/projects/`"
+  ]
+}
