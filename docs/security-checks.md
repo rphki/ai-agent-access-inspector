@@ -66,6 +66,13 @@ Open: the content of the linked pages is outside the inspector's control.
 | Opening files | unchanged command `open_source_file` with the source path from the report | test in `App.test.tsx` |
 | Rendering untrusted values | names, paths and values are React text or attributes (escaped) | code review |
 
+## AI-0014 – Mistral Vibe restrictions (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Keys read | new: `enabled_agents`, `disabled_agents`, `tools.<file tool>.sensitive_patterns`; same files as before, patterns limited to 64 characters for policy names | code review; fixture `restrictions` |
+| Nothing looks safer than it is | open cases of the documentation count as more access; the shell stays while one of its Windows names is on | fixtures `restrictions`, `windows-basic` |
+
 ## AI-0005 – Supported agents in the GUI (2026-12-24)
 
 | Topic | Check | Result |

@@ -184,6 +184,10 @@ pub const CATALOG: &[(&str, &str)] = &[
         "{key} of the project replaces the list in {path}; the rules there do not apply in this project.",
     ),
     (
+        "diagnostic.mistralVibe.partialAsk",
+        "The pattern {rule} makes only the tool {tool} ask. Mistral Vibe can still change these files with {other} without asking.",
+    ),
+    (
         "diagnostic.mistralVibe.partialDeny",
         "The rule {rule} blocks only the tool {tool}. Mistral Vibe can still change these files with {other}.",
     ),
@@ -192,12 +196,20 @@ pub const CATALOG: &[(&str, &str)] = &[
         "{key} = {value} has no effect: the approval policy {policy} allows this tool without asking.",
     ),
     (
+        "diagnostic.mistralVibe.policyExcluded",
+        "enabled_agents or disabled_agents excludes the approval policy {policy}. The documentation does not say which one replaces it; {assumed} is assumed.",
+    ),
+    (
         "diagnostic.mistralVibe.unknownPolicy",
         "The approval policy {policy} is not known. The default accept-edits is shown; Mistral Vibe may not start with this setting.",
     ),
     (
         "diagnostic.mistralVibe.untrustedProjectConfig",
         "{path} is ignored: the folder is not trusted.",
+    ),
+    (
+        "diagnostic.mistralVibe.windowsShellNames",
+        "The documentation calls the Windows shell tool windows_shell, Mistral Vibe 3.2.9 calls it powershell and git_bash. Turning off only one of these may leave the shell on, so it is still shown.",
     ),
     (
         "diagnostic.notARegularFile",
@@ -392,12 +404,20 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Rule for {tool}: Mistral Vibe can read these files without asking.",
     ),
     (
+        "finding.mistralVibe.rule.read.ask",
+        "Rule for {tool}: Mistral Vibe asks before it reads these files.",
+    ),
+    (
         "finding.mistralVibe.rule.read.deny",
         "Rule for {tool}: Mistral Vibe may not read these files.",
     ),
     (
         "finding.mistralVibe.rule.write.allow",
         "Rule for {tool}: Mistral Vibe can change these files without asking.",
+    ),
+    (
+        "finding.mistralVibe.rule.write.ask",
+        "Rule for {tool}: Mistral Vibe asks before it changes these files.",
     ),
     (
         "finding.mistralVibe.rule.write.deny",
@@ -711,6 +731,10 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Claude Code asks for approval before starting this server; until then it is not active.",
     ),
     ("warning.missingPath", "The path does not exist (anymore)."),
+    (
+        "warning.mistralVibe.askIgnored",
+        "The rule has no effect: with auto-approve, Mistral Vibe asks for nothing.",
+    ),
     (
         "warning.mistralVibe.autoApprove",
         "Nothing is asked and nothing is blocked: Mistral Vibe also ignores its own deny rules.",

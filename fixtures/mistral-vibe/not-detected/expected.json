@@ -3,7 +3,7 @@
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
     "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "notDetected",

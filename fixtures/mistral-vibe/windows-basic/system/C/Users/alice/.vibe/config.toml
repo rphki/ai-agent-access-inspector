@@ -1,5 +1,5 @@
 default_approval_policy = "ask"
-disabled_tools = ["bash"]
+disabled_tools = ["bash", "windows_shell"]
 
 [tools.read_file]
 allowlist = ['D:\data\*']
