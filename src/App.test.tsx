@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import App from "./App";
 import { I18nProvider } from "./i18n";
 import type { Language } from "./i18n";
-import { CODEX_APP, LINUX_BASIC, MALFORMED, NO_CONFIG, NOT_DETECTED } from "./test/fixtures";
+import { ALL_AGENTS, CODEX_APP, LINUX_BASIC, MALFORMED, NO_CONFIG, NOT_DETECTED } from "./test/fixtures";
 import type { StoredScan } from "./types/report";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -108,6 +108,31 @@ describe("App", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows every checked agent, found or not", async () => {
+    backend(ALL_AGENTS);
+    renderApp();
+    const agents = await screen.findByRole("region", { name: "Checked agents" });
+    const rows = within(agents)
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+    expect(rows).toEqual(["Claude Codefound", "ChatGPT / Codexfound", "Mistral Vibenot found"]);
+  });
+
+  it("explains what is checked and what is not", async () => {
+    backend(ALL_AGENTS);
+    renderApp();
+    const user = userEvent.setup();
+    const button = await screen.findByRole("button", { name: "What is checked?" });
+    await user.click(button);
+    const dialog = screen.getByRole("dialog", { name: "What is checked?" });
+    // Every agent has a text of its own, not the untranslated key.
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(dialog).queryByText(/scope\./)).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/Cursor, VS Code and WebStorm/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(button).toHaveFocus();
+  });
+
   it("opens and closes branches", async () => {
     backend(CODEX_APP);
     renderApp();
@@ -130,7 +155,9 @@ describe("App", () => {
   it("shows the empty states", async () => {
     backend(NOT_DETECTED);
     const { unmount } = renderApp();
-    expect(await screen.findByText("No supported agent was found on this computer.")).toBeInTheDocument();
+    const empty = await screen.findByRole("region", { name: "No supported agent found" });
+    expect(within(empty).getByText("Claude Code")).toBeInTheDocument();
+    expect(within(empty).getByText("~/.claude")).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     unmount();
 

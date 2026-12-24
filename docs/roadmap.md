@@ -17,6 +17,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | Technology | Rust core and CLI, Tauri 2, React with TypeScript, Vite, pnpm; end-to-end tests are not planned yet |
 | Project structure | Cargo workspace with separate crates for core, CLI and Tauri |
 | Supported formats | only the currently documented configuration format of an agent; older formats are not specifically evaluated but never cause an abort |
+| Agents in scope | standalone local agents whose permissions are in readable configuration files; editors with built-in agents, such as Cursor, are out of scope (decided 2026-12-24), because it is not documented where they store settings such as running without prompts |
 | Instruction files of agents | files such as `CLAUDE.md` are not treated as folder grants |
 | Language | English for documentation, code and commits |
 | Internationalisation | only the GUI is translated (German and English); the CLI is English only. The core emits user-facing texts as message keys with parameters plus an English default text |
@@ -44,7 +45,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | `0.4.0` | cross-platform GitHub releases of the GUI |
 | `0.5.0` | GUI polish (icon, colour scheme, compact overview) |
 | `0.6.0` | ChatGPT/Codex scanner |
-| later | Claude Desktop scanner, Cursor scanner |
+| later | Claude Desktop scanner |
 | `1.0.0` | stable data structure, signed releases, documented extension interface |
 
 Until `1.0.0` the scanner interface and export format may change incompatibly.

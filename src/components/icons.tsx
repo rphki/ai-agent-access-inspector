@@ -54,6 +54,19 @@ export const WarningIcon = () => (
   </Icon>
 );
 
+export const FoundIcon = () => (
+  <Icon className="icon-found" size={18}>
+    <circle cx="10" cy="10" r="9" fill="var(--write-bg)" stroke="none" />
+    <path d="m6.2 10.3 2.6 2.6 5-5.4" />
+  </Icon>
+);
+
+export const NotFoundIcon = () => (
+  <Icon className="icon-muted" size={18}>
+    <circle cx="10" cy="10" r="8" strokeDasharray="2.8 2.8" strokeLinecap="butt" />
+  </Icon>
+);
+
 export const ScanIcon = () => (
   <Icon>
     <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6l1.9 1.9M16.5 3.3v4h-4" />

@@ -6,6 +6,7 @@ import { AccessTree } from "./components/AccessTree";
 import { errorText } from "./components/errors";
 import { LocationDetail } from "./components/LocationDetail";
 import { StateBanner } from "./components/StateBanner";
+import { CheckedAgents, EmptyState } from "./components/SupportedAgents";
 import { Toolbar } from "./components/Toolbar";
 import { useI18n } from "./i18n";
 import { reportState } from "./report";
@@ -51,14 +52,17 @@ export default function App() {
 
   return (
     <div className={selected ? "app" : "app app-empty"}>
-      {view && selected && (
-        <AccessTree
-          view={view}
-          selectedId={selected.id}
-          isOpen={isOpen}
-          onToggle={(id) => setToggled((previous) => ({ ...previous, [id]: !isOpen(id) }))}
-          onSelect={setSelectedId}
-        />
+      {scan && view && selected && (
+        <div className="sidebar">
+          <AccessTree
+            view={view}
+            selectedId={selected.id}
+            isOpen={isOpen}
+            onToggle={(id) => setToggled((previous) => ({ ...previous, [id]: !isOpen(id) }))}
+            onSelect={setSelectedId}
+          />
+          <CheckedAgents results={scan.report.results} />
+        </div>
       )}
       <main>
         {scan && view && <Toolbar scan={scan} view={view} running={running} onScan={runScan} />}
@@ -74,6 +78,7 @@ export default function App() {
         )}
         {!scan && error === null && <p role="status">{t(running ? "state.running" : "state.loading")}</p>}
         {scan && <StateBanner state={reportState(scan.report)} />}
+        {scan && !selected && <EmptyState results={scan.report.results} />}
         {view && selected && (
           <LocationDetail
             key={selected.id}

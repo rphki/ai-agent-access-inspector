@@ -3,6 +3,7 @@
 // Not part of the application build.
 import claude from "../../fixtures/claude-code/linux-basic/expected.json";
 import codex from "../../fixtures/codex/mcp/expected.json";
+import mistralVibe from "../../fixtures/mistral-vibe/not-detected/expected.json";
 import type { StoredScan } from "../types/report";
 
 const scan = {
@@ -10,7 +11,7 @@ const scan = {
     formatVersion: "0.1",
     tool: { name: "ai-agent-access-inspector", version: "demo" },
     operatingSystem: "linux",
-    results: [claude, codex],
+    results: [claude, codex, mistralVibe],
   },
   finishedAt: Date.UTC(2026, 10, 1, 9, 30),
 } as unknown as StoredScan;

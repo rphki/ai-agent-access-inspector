@@ -51,7 +51,7 @@ Keep a pull request focused on one change. For larger changes, open an issue fir
 
 ## Commit style
 
-- Imperative English subject line, at most 72 characters (`Add Cursor scanner`, not `Added …`).
+- Imperative English subject line, at most 72 characters (`Add Example Agent scanner`, not `Added …`).
 - A blank line, then a bullet list of the changes.
 
 ```text
