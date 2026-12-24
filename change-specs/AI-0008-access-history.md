@@ -34,7 +34,7 @@ For the first time the GUI writes a file without a dialog. It holds paths in cle
 
 ## Open points
 - Do not release before the known gaps of the scanners are closed.
-- Try saving and copying in the packaged application on all three systems.
+- Try saving on macOS and Windows and copying on all three systems; saving was tried on Linux only.
 
 ## Acceptance criteria
 - A scan without a difference saves nothing.

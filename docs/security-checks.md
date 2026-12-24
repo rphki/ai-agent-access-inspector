@@ -14,7 +14,9 @@ Record of the security checks: one per phase, and since [AI-0001](../change-spec
 | Prompt to copy | contains only a cleaned path from the scan; copying needs a click and no additional permission | tests in `question.test.ts`, `App.test.tsx` |
 | Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
 
-Open: not tried in the packaged application, in particular copying in the system web views and the file permissions on Windows, which are those of the user's profile.
+Tried with an invented configuration in a debug build on Linux: the first start saved a state, a second one without a change saved nothing, a removed folder added a state and appeared as gone.
+
+Open: not tried on macOS and Windows, nor copying in the system web views. On Windows the file has the permissions of the user's profile.
 
 ## AI-0009 – Limits explained (2026-12-24)
 
