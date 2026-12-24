@@ -90,7 +90,7 @@ A file Claude Code writes itself (documented). It contains account data, MCP ser
 |---|---|---|
 | Location | `~/.claude.json` | documented |
 | Location on Windows | `%USERPROFILE%\.claude.json` | heuristic |
-| Location with `CLAUDE_CONFIG_DIR` | first `$CLAUDE_CONFIG_DIR/.claude.json`, then `~/.claude.json`; diagnostic states which one was read | heuristic |
+| Location with `CLAUDE_CONFIG_DIR` | first `$CLAUDE_CONFIG_DIR/.claude.json` (documented since the first research), then `~/.claude.json`; diagnostic states which one was read | documented; the fallback is heuristic |
 | Areas read | only `mcpServers` and `projects` | – |
 | Never read or output | `oauthAccount`, `userID`, `machineID`, caches and all other keys | – |
 
@@ -128,14 +128,14 @@ Variables: `${VAR}` and `${VAR:-default}` in `command`, `args`, `env`, `url`, `h
 
 | Location | Content | Classification |
 |---|---|---|
-| `~/.claude/projects/<encoded path>/` or `$CLAUDE_CONFIG_DIR/projects/…` | one directory per project with session logs (`<uuid>.jsonl`) and `memory/` | heuristic |
+| `~/.claude/projects/<encoded path>/` or `$CLAUDE_CONFIG_DIR/projects/…` | one directory per project with session logs (`<uuid>.jsonl`) and `memory/` | location documented; the line format is documented as internal, so its fields are heuristic |
 | `CLAUDE_CODE_PROJECT_DIR_NAME` | changes the subdirectory name under `projects/` | documented |
 
 The directory name replaces path separators with `-`. The encoding is **not reversible** (`ai-agent-access-inspector` and `ai/agent/access/inspector` produce the same name). The scanner therefore never derives paths from the directory name but reads the `cwd` field from the most recent `.jsonl` file:
 
 - read line by line, stop at the first record with `cwd`,
 - keep only `cwd` and `version`, discard all other fields immediately,
-- result: finding with status `Observed`, access ReadWrite, confidence `Low` to `Medium`.
+- result: finding with status `Observed`, described as "used here" (a trace, not a permission), access ReadWrite, confidence `Low` to `Medium`.
 
 ## 4. Evaluated settings keys
 

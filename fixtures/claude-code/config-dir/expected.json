@@ -45,7 +45,7 @@
       "explanation": {
         "key": "finding.knownProject",
         "args": {},
-        "text": "Known project: Claude Code has been used here and can read and write in this directory. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions."
+        "text": "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions."
       },
       "confidence": "medium",
       "pathState": {

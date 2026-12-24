@@ -125,10 +125,10 @@ describe("accessView", () => {
     expect(access[0]).toMatchObject({ blocked: ["secrets"], readOnly: ["generated"] });
   });
 
-  it("does not let Mistral Vibe's sandbox restrict its file tools", () => {
+  it("does not count what Mistral Vibe's undocumented sandbox blocks", () => {
     const view = accessView(reportOf("linux", vibeSandbox));
     expect(brief(view.computer!.access)).toEqual(["mistral-vibe r2 w1"]);
-    expect(view.hidden.restriction.map((f) => f.target.raw)).toEqual(["~/.ssh"]);
+    expect(view.hidden.restriction).toEqual([]);
   });
 
   it("shows only the wildcard part of Windows patterns", () => {

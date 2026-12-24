@@ -358,10 +358,10 @@ describe("App", () => {
     expect(await screen.findByRole("button", { name: /^Ganzer Computer/ })).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /^Claude Code/ }));
-    expect(screen.getByText("Schon als Projekt benutzt")).toBeInTheDocument();
+    expect(screen.getByText("Hier benutzt")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mehr" }));
     await user.selectOptions(screen.getByLabelText("Sprache"), "en");
-    expect(screen.getByText("Already used as a project")).toBeInTheDocument();
+    expect(screen.getByText("Used here")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
   });
 
@@ -395,7 +395,7 @@ describe("App", () => {
     const args = call[1] as { format: string; privacy: string; translations: Record<string, string> };
     expect(args.format).toBe("markdown");
     expect(args.privacy).toBe("full");
-    expect(args.translations["finding.knownProject"]).toMatch(/^Bekanntes Projekt/);
+    expect(args.translations["finding.knownProject"]).toMatch(/^Hier benutzt/);
     expect(await within(dialog).findByText("Export abgebrochen.")).toBeInTheDocument();
   });
 

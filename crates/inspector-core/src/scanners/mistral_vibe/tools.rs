@@ -586,19 +586,15 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         return;
     };
     let sandboxed = sandbox_enabled(view);
+    // The sandbox is undocumented: what it runs without asking is added, but
+    // what it blocks does not make the shell look safer.
     if sandboxed {
         sandbox(scan, view);
-        if view.get_bool("/sandbox/allow_unsandboxed") == Some(false) {
-            return;
-        }
     }
-    // Leaving the sandbox needs approval whatever the tool's permission is.
-    let level = if sandboxed { policy.ask() } else { level };
     let setting = match level {
         Access::Classified => {
             policy_setting(view).map(|(layer, pointer, _)| (layer, pointer.to_string()))
         }
-        _ if sandboxed => None,
         _ => permission(view, tool).map(|(layer, _)| (layer, format!("/tools/{tool}/permission"))),
     };
     let (raw, explanation) = match level {
@@ -606,10 +602,6 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         Access::Classified => (
             "shell: smart-approve",
             "finding.mistralVibe.shell.classified",
-        ),
-        _ if sandboxed => (
-            "shell: unsandboxed",
-            "finding.mistralVibe.shell.unsandboxed",
         ),
         _ => ("shell: ask", "finding.mistralVibe.shell.ask"),
     };
@@ -621,13 +613,19 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         level,
         Message::new(explanation),
     );
-    if !sandboxed {
-        builder = builder.warning(Warning::new(
+    builder = builder.warning(if sandboxed {
+        Warning::new(
+            WarningKind::UnsandboxedShell,
+            Severity::Medium,
+            Message::new("warning.mistralVibe.experimentalSandbox"),
+        )
+    } else {
+        Warning::new(
             WarningKind::UnsandboxedShell,
             Severity::High,
             Message::new("warning.unsandboxedShell"),
-        ));
-    }
+        )
+    });
     if level > Access::Ask {
         builder = builder.warning(Warning::new(
             WarningKind::DangerousMode,
@@ -753,23 +751,18 @@ fn sandbox_rule(
     level: Access,
 ) {
     let pointer = format!("{SANDBOX_RULES}/{}", super::pointer_key(raw));
-    let allow = if level == Access::Ask {
+    let effect = if level == Access::Ask {
         RuleEffect::Ask
     } else {
         RuleEffect::Allow
     };
-    let (effect, kind, explanation) = match access.as_str() {
-        Some("read") => (allow, AccessKind::Read, "finding.mistralVibe.sandbox.read"),
+    let (kind, explanation) = match access.as_str() {
+        Some("read") => (AccessKind::Read, "finding.mistralVibe.sandbox.read"),
         Some("read-write") => (
-            allow,
             AccessKind::ReadWrite,
             "finding.mistralVibe.sandbox.readWrite",
         ),
-        Some("blocked") => (
-            RuleEffect::Deny,
-            AccessKind::ReadWrite,
-            "finding.mistralVibe.sandbox.blocked",
-        ),
+        Some("blocked") => return,
         _ => {
             scan.diagnostic(unexpected_type(
                 &layer.path,

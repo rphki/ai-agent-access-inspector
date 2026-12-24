@@ -25,7 +25,7 @@ The application covers standalone agents that run locally and keep their permiss
 | `mistral-vibe` | Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, experimental sandbox, MCP servers | [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) |
 | `demo` | fixed example findings for testing, only on request in the CLI | – |
 
-An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence.
+An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence. They may add access to the report but never make it look smaller.
 
 ## Terms
 
@@ -40,7 +40,7 @@ The application deliberately avoids the blanket term "accessible". Every finding
 **Status** – how the access is known:
 
 - **Configured:** explicitly written in a configuration.
-- **Observed:** found in stored project or session information.
+- **Observed:** found in stored project or session information. Folders in which an agent merely worked are described as "used here": a trace, not a permanent permission.
 - **Potential:** could be reachable because of the process context or operating system rights, see [Potential access](#potential-access).
 - **Blocked:** configured but currently not reachable.
 - **Unknown:** not enough information for a reliable assessment.

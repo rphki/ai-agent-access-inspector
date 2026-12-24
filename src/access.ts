@@ -92,7 +92,6 @@ const SHELL_KEYS = [
   "finding.mistralVibe.shell.allow",
   "finding.mistralVibe.shell.ask",
   "finding.mistralVibe.shell.classified",
-  "finding.mistralVibe.shell.unsandboxed",
   "finding.mistralVibe.sandbox.default",
 ];
 /** Rules that bind shell commands only, not the agent's file tools. */

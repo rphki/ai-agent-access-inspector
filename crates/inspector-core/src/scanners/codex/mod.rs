@@ -693,7 +693,7 @@ mod tests {
         }
         assert_eq!(find(&result, "finding.mcpFilesystemPath").len(), 1);
         assert_eq!(
-            find(&result, "finding.codex.workingDirectory.read").len(),
+            find(&result, "finding.codex.workingDirectory.write").len(),
             1
         );
     }
@@ -726,8 +726,8 @@ mod tests {
     }
 
     #[test]
-    fn custom_and_unknown_app_modes_fall_back_to_the_configuration() {
-        for (mode, diagnostics) in [("custom", 0), ("something-new", 1)] {
+    fn custom_app_mode_uses_the_configuration_and_unknown_ones_the_app_default() {
+        for (mode, access, diagnostics) in [("custom", "read", 0), ("something-new", "write", 1)] {
             let system = System::new("codex-app-custom");
             system.write(
                 "/home/alice/.codex/.codex-global-state.json",
@@ -737,10 +737,8 @@ mod tests {
                 ),
             );
             let result = system.scan();
-            assert_eq!(
-                find(&result, "finding.codex.workingDirectory.read").len(),
-                1
-            );
+            let key = format!("finding.codex.workingDirectory.{access}");
+            assert_eq!(find(&result, &key).len(), 1, "{mode}");
             let unknown = result
                 .diagnostics
                 .iter()
@@ -748,5 +746,46 @@ mod tests {
                 .count();
             assert_eq!(unknown, diagnostics, "{mode}");
         }
+    }
+
+    #[test]
+    fn full_access_in_the_app_shows_without_app_only_folders() {
+        let system = System::new("codex-app-full-listed");
+        system
+            .write(
+                "/home/alice/.codex/config.toml",
+                "[projects.\"/srv/app\"]\ntrust_level = \"trusted\"\n",
+            )
+            .write(
+                "/home/alice/.codex/.codex-global-state.json",
+                r#"{"local-projects":{"p1":{"rootPaths":["/srv/app"]}},
+                    "electron-persisted-atom-state":{"agent-mode-by-host-id":{"local":"full-access"}}}"#,
+            );
+        let result = system.scan();
+        let full = find(&result, "finding.codex.fullAccess");
+        assert_eq!(full.len(), 1);
+        assert_eq!(full[0].source.config_kind, "codex/app-state");
+    }
+
+    #[test]
+    fn app_mode_never_reduces_the_configured_access() {
+        let system = System::new("codex-app-lower");
+        system
+            .write(
+                "/home/alice/.codex/config.toml",
+                "sandbox_mode = \"workspace-write\"\n",
+            )
+            .write(
+                "/home/alice/.codex/.codex-global-state.json",
+                r#"{"local-projects":{"p1":{"rootPaths":["/srv/app"]}},
+                    "thread-workspace-root-hints":{"t1":"/srv/chat"},
+                    "electron-persisted-atom-state":{"agent-mode-by-host-id":{"local":"read-only"}}}"#,
+            );
+        let result = system.scan();
+        assert_eq!(
+            find(&result, "finding.codex.workingDirectory.write").len(),
+            1
+        );
+        assert_eq!(find(&result, "finding.codex.chatDirectory.write").len(), 1);
     }
 }

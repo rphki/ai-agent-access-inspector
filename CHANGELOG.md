@@ -24,6 +24,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Documentation: new `SPEC.md` (what the application does today) and `change-specs/`, `ARCHITECTURE.md` moved to the root and updated, roadmap shortened
 - Development: the skill `docs-watch` compares the vendors' documentation with the scanners and writes an issue about what must be implemented
 - Development: `pnpm check:changes` runs the local checks that match a change; Git hooks and a Claude Code hook call it
+- Undocumented sources no longer make access look smaller: what Mistral Vibe's experimental sandbox blocks is only a note, and a lower permission mode in the ChatGPT app does not override the configuration
+- Folders in which an agent merely worked are described as "used here", a trace and not a permanent permission
+
+### Fixed
+
+- ChatGPT / Codex: *Full access* selected in the app was missing from the findings if every folder of the app was also listed in `config.toml`
+- ChatGPT / Codex: folders of the app were shown as read-only if no permission mode was selected; the app's documented default can write there
 
 ### Removed
 
