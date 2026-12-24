@@ -2,6 +2,17 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0011 – Undocumented sources (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Nothing looks safer than it is | an undocumented source adds access but does not reduce it (app mode of Codex, sandbox of Mistral Vibe) | tests in `scanners/codex/mod.rs`; fixture `sandbox`; `access.test.ts` |
+| Data read | no new files or keys | code review |
+| Data shown | a new note for the sandbox, new texts for traces; no new values | review of the `expected.json` changes |
+| Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
+
+Open: not tried with a used installation.
+
 ## AI-0009 – Limits explained (2026-12-24)
 
 | Topic | Check | Result |

@@ -96,7 +96,7 @@ If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install missi
 - **Scanners access the system only through `ScanContext`**, never `std::env` or the real home directory directly. Paths are target paths of the scanned system (`analysis::path::TargetPath`, never `std::path` logic, which follows the host); files are read via `context.host_path(...)`.
 - **Scanners never fail as a whole.** Problems become `Diagnostic`s.
 - **Privacy:** read only the keys a scanner needs; never output secrets (MCP `env`, `headers`, tokens). When inspecting the maintainer's local configuration for research, look at structure and key names only, not values.
-- **Undocumented sources** are marked `heuristic` and get at most medium confidence.
+- **Undocumented sources** are marked `heuristic` and get at most medium confidence. They may add access but never make it look smaller.
 - **Texts:** user-facing texts in `inspector-core` are never plain strings but `Message`s with a key from the English catalog (`model/message.rs`). Only the GUI is translated (German, English), the CLI is English only. After changing the catalog, regenerate `src/locales/en.json` with `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to `src/locales/de.json`.
 - **Fixtures** contain invented paths and values only. `fixtures/*/*/expected.json` are reviewed expectations: after an intended scanner change, regenerate with `UPDATE_EXPECT=1 cargo test -p inspector-core --test claude_code_fixtures` (or `codex_fixtures`, `mistral_vibe_fixtures`) and review the diff before committing.
 - **Dependencies in `inspector-core`** are added sparingly.

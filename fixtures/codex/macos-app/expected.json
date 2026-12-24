@@ -45,7 +45,7 @@
       "explanation": {
         "key": "finding.codex.outputDirectory",
         "args": {},
-        "text": "Output folder of a ChatGPT chat without a project: Codex wrote files here (from the app's state)."
+        "text": "Used here: output folder of a ChatGPT chat without a project (from the app's state). A trace, not a permanent permission."
       },
       "confidence": "low",
       "pathState": {
@@ -411,11 +411,11 @@
       },
       "additionalSources": [],
       "explanation": {
-        "key": "finding.codex.workingDirectory.write",
+        "key": "finding.codex.chatDirectory.write",
         "args": {
           "mode": "workspace-write (app: auto)"
         },
-        "text": "Working directory, sandbox workspace-write (app: auto): Codex can read and write here without asking; .git, .codex, .agents and .aws stay read-only."
+        "text": "Used here: folder of a ChatGPT chat, a trace and not a permanent permission. With sandbox workspace-write (app: auto) a chat in this folder can read and write without asking; .git, .codex, .agents and .aws stay read-only."
       },
       "confidence": "low",
       "pathState": {

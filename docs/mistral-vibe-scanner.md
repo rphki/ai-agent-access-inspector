@@ -26,7 +26,7 @@ Source classification as for Claude Code ([specification](claude-code-scanner.md
 3. **Tool permission.** `always`, `ask` or `never` per tool. Defaults: `read_file` `always`; `write_file`, `edit` and `bash` `ask`.
 4. **Path rules.** `allowlist` and `denylist` per file tool.
 5. **Shell.** Commands run with the user's rights and without a sandbox. Simple read-only commands in the working folder run without a prompt.
-6. **Sandbox.** Experimental and off by default. It restricts shell commands only.
+6. **Sandbox.** Experimental, undocumented and off by default. It restricts shell commands only.
 7. **Trust.** It decides only whether a `.vibe/config.toml` is loaded. Vibe also works in untrusted folders.
 8. **MCP servers** are plain child processes with the user's rights.
 
@@ -65,8 +65,8 @@ Never read: `.env`, `oidc_tokens*.json`, `mcp_oauth_tokens.json`, `auth_mechanis
 | `enabled_tools`, `disabled_tools` | tools that are off; `*` and `?` are evaluated, `re:` patterns become a diagnostic |
 | `tools.<tool>.permission` | permission of `read_file`, `write_file`, `edit` and the shell tools (`bash`; on Windows also `powershell`, `git_bash`) |
 | `tools.<file tool>.allowlist`, `.allowlist_extra`, `.denylist` | path rules |
-| `experimental_enable_sandbox` | must be `true` for the sandbox; ignored in a project |
-| `sandbox.enabled`, `.auto_allow`, `.allow_unsandboxed`, `sandbox.filesystem.default`, `.rules` | sandbox |
+| `experimental_enable_sandbox` | must be `true` for the sandbox; ignored in a project (heuristic) |
+| `sandbox.enabled`, `.auto_allow`, `sandbox.filesystem.default`, `.rules` | access the sandbox gives without a prompt; what it blocks is not counted (heuristic, section 7) |
 | `enable_mcp` | `false`: no MCP servers |
 | `mcp_servers[]`: `name`, `transport`, `command`, `args`, `cwd`, `disabled` | MCP servers |
 
@@ -106,12 +106,14 @@ Working folders are the entries of `trusted_folders.toml`, the projects in `loca
 | untrusted folder, project of the app, current directory | agent | same | `Observed` | Medium |
 | path rule | agent | `Read` or `Write`, `Allow` or `Deny` | `Configured` | High |
 | `auto-approve` | agent | everything, `ReadWrite`, `Allow`, warning "dangerous mode" | `Configured` | High |
-| shell | agent | everything, `ReadWrite`, `Ask` or `Allow`, warning if there is no sandbox | `Potential` | High |
+| shell | agent | everything, `ReadWrite`, `Ask` or `Allow`, warning that there is no sandbox, or that the experimental one is not counted | `Potential` | High |
 | file tools outside the working folder | agent | everything, `Ask` or `Allow` (`smart-approve`) | `Potential` | High |
 | sandbox default | agent | everything, according to `sandbox.filesystem.default` | `Potential` | Medium |
-| sandbox rule | agent | path with `Read`, `ReadWrite` or `Deny` | `Configured` | Medium |
+| sandbox rule `read` or `read-write` | agent | path with `Read` or `ReadWrite` | `Configured` | Medium |
 | local MCP server | MCP server | everything, `ReadWrite` | `Potential` | High |
 | path argument of an MCP server | MCP server | directory `ReadWrite` for the filesystem server, otherwise access unknown | `Configured` | High / Medium |
+
+The sandbox is undocumented, so it never makes the report look safer: the shell finding stays, and `blocked` rules and `allow_unsandboxed = false` have no effect on the result ([AI-0011](../change-specs/AI-0011-undocumented-sources.md)).
 
 The "everything" findings of a project appear only if its configuration changes them. Remote MCP servers are only counted.
 
@@ -140,6 +142,7 @@ The results of the fixtures `linux-basic`, `project-levels` and `auto-approve` w
 - **Folders that may not be read** are shown in the tree as "no access", although a deny rule for `read_file` alone does not stop writing. The rule itself is listed under the sources.
 - **Rules for shell commands** (`tools.bash.allowlist`, `.denylist`) are not shown.
 - **Several levels of rules:** a user rule replaced by a project is still shown at that project; the diagnostic names it.
+- **Sandbox:** what the experimental sandbox blocks is not shown, only that it is switched on.
 - **`local_projects.toml`** is undocumented and may change without notice.
 - **MCP servers** reach everything the user can reach.
 

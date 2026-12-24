@@ -195,7 +195,7 @@ Choosing the values:
 
 - **Target:** `FindingTarget::path(raw, kind, base_path)` when the path could be resolved to an absolute target path (`analysis::resolve::resolve_path` handles `~` and relative paths; `expand_env` expands variables first). Otherwise `FindingTarget::unresolved(raw, kind)`, e.g. for a whole tool (`PatternKind::Everything`). For relative patterns that are resolved later, set the anchor with `FindingSource::anchor(PathAnchor::...)`.
 - **Source documentation** (`SourceDocumentation`): `Documented` if the vendor documents the source, `Heuristic` if it is only observed in installations, `Derived` if the inspector computes the finding rather than reading it (then no `file`).
-- **Confidence:** heuristic sources get **at most `Medium`**. `High` only for documented, unambiguous values.
+- **Confidence:** heuristic sources get **at most `Medium`** and may add access but never make it look smaller. `High` only for documented, unambiguous values.
 - **Status:** `Configured` (written in a configuration), `Observed` (seen in project or session data), `Potential` (reachable through process context, e.g. an unsandboxed shell), `Blocked`.
 - **Scope:** the level the value comes from (`Managed`, `User`, `Project`, `ProjectLocal`, `Session`, `Runtime`, `OperatingSystem`).
 - **Subject:** `FindingSubject::Agent` is the default; use `.subject(FindingSubject::McpServer { name })` for paths an MCP server can reach.

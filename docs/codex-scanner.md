@@ -177,9 +177,9 @@ Managed layers override all of these: MDM `config_toml_base64` (detected only), 
 
 Tables are merged key by key; arrays (e.g. `writable_roots`) are replaced, not concatenated (14.3). A replaced `writable_roots` list gets a "not effective" warning.
 
-**Folders the app uses** (projects added in the app and folders of chats without a project, unless they also have a `[projects]` entry) run with the mode selected in the app; `custom` and unknown values fall back to the configuration. Requirements constrain the app mode as well. Folders with a `[projects]` entry keep the configured mode, since the CLI uses it.
+**Folders the app uses** (projects added in the app and folders of chats without a project, unless they also have a `[projects]` entry) run with the mode selected in the app, unless the configuration allows more: the app state is undocumented, so it may add access but never reduce it. `custom` uses the configuration. If no mode is stored and none is configured, or the value is unknown, the documented default of the app applies ("Approve for me", `workspace-write`). Requirements constrain the app mode as well. Folders with a `[projects]` entry keep the configured mode, since the CLI uses it; `full-access` in the app is still reported for the whole computer, even if every folder has such an entry.
 
-**Default without a configured mode:** a folder with a `[projects]` entry gets `workspace-write`, anything else (including folders only known from the app state, and everything outside projects) `read-only`; on Windows without a sandbox always `read-only`. The scanner applies the default per project and names the mode in the explanation.
+**Default without a configured mode:** a folder with a `[projects]` entry gets `workspace-write`, anything else (including everything outside projects) `read-only`; folders only known from the app state follow the paragraph above; on Windows without a sandbox always `read-only`. The scanner applies the default per project and names the mode in the explanation.
 
 ## 6. Path resolution
 
@@ -227,7 +227,8 @@ The app is recognised by `/Applications/ChatGPT.app/Contents/Resources/codex-cli
 | `$TMPDIR`, `/tmp` in `workspace-write` | Potential | Write | Allow | High |
 | reading in `read-only` / `workspace-write` | Potential, pattern `Everything` | Read | Allow | High |
 | Windows without `[windows] sandbox` | Potential, pattern `Everything` | ReadWrite | Allow | Medium, warning |
-| `danger-full-access` or `:danger-full-access` | Potential, pattern `Everything` | ReadWrite | Allow | High, warning |
+| chat folder (`thread-workspace-root-hints`) | Observed, described as "used here" | as a working directory | Allow | Low, heuristic |
+| `danger-full-access`, `:danger-full-access` or `full-access` in the app | Potential, pattern `Everything` | ReadWrite | Allow | High, warning |
 | `thread-projectless-output-directories` | Observed | Write | Allow | Low |
 | local MCP server | as for Claude Code ([specification](claude-code-scanner.md), section 10), but confidence High (source check) | | | |
 | enabled plugin `computer-use`, `unified-computer-use`, `browser` | Potential, no path | Unknown | NotApplicable | Low, heuristic |

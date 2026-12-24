@@ -58,48 +58,6 @@
       "related": []
     },
     {
-      "id": "mistral-vibe-d886e7d6593dc438",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "*.pem",
-        "patternKind": "glob",
-        "basePath": null,
-        "displayPath": "*.pem"
-      },
-      "effect": "deny",
-      "access": "readWrite",
-      "status": "configured",
-      "scope": "user",
-      "source": {
-        "file": "/home/alice/.vibe/config.toml",
-        "configKind": "mistral-vibe/config",
-        "documentation": "heuristic",
-        "pointer": "/sandbox/filesystem/rules/*.pem",
-        "rawValue": "*.pem",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.sandbox.blocked",
-        "args": {},
-        "text": "Sandbox rule: shell commands have no access here."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "notChecked",
-        "kind": "unknown",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": []
-    },
-    {
       "id": "mistral-vibe-8ff16a7f5eb5c206",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
@@ -184,59 +142,17 @@
       "related": []
     },
     {
-      "id": "mistral-vibe-8931310d40d343ee",
+      "id": "mistral-vibe-a97795b5f7f78a29",
       "agentId": "mistral-vibe",
       "agentName": "Mistral Vibe",
       "subject": {
         "kind": "agent"
       },
       "target": {
-        "raw": "~/.ssh",
-        "patternKind": "directory",
-        "basePath": "/home/alice/.ssh",
-        "displayPath": "/home/alice/.ssh"
-      },
-      "effect": "deny",
-      "access": "readWrite",
-      "status": "configured",
-      "scope": "user",
-      "source": {
-        "file": "/home/alice/.vibe/config.toml",
-        "configKind": "mistral-vibe/config",
-        "documentation": "heuristic",
-        "pointer": "/sandbox/filesystem/rules/~0~1.ssh",
-        "rawValue": "~/.ssh",
-        "anchor": null,
-        "parserVersion": "1",
-        "excerpt": null
-      },
-      "additionalSources": [],
-      "explanation": {
-        "key": "finding.mistralVibe.sandbox.blocked",
-        "args": {},
-        "text": "Sandbox rule: shell commands have no access here."
-      },
-      "confidence": "medium",
-      "pathState": {
-        "existence": "exists",
-        "kind": "directory",
-        "symlinkTarget": null
-      },
-      "warnings": [],
-      "related": []
-    },
-    {
-      "id": "mistral-vibe-f2c32be5d36e4457",
-      "agentId": "mistral-vibe",
-      "agentName": "Mistral Vibe",
-      "subject": {
-        "kind": "agent"
-      },
-      "target": {
-        "raw": "shell: unsandboxed",
+        "raw": "shell: ask",
         "patternKind": "everything",
         "basePath": null,
-        "displayPath": "shell: unsandboxed"
+        "displayPath": "shell: ask"
       },
       "effect": "ask",
       "access": "readWrite",
@@ -254,9 +170,9 @@
       },
       "additionalSources": [],
       "explanation": {
-        "key": "finding.mistralVibe.shell.unsandboxed",
+        "key": "finding.mistralVibe.shell.ask",
         "args": {},
-        "text": "Shell commands can leave the sandbox after approval (sandbox.allow_unsandboxed)."
+        "text": "Shell commands run with the user's rights. Mistral Vibe asks first, except for simple read-only commands in the working folder."
       },
       "confidence": "high",
       "pathState": {
@@ -264,7 +180,19 @@
         "kind": "unknown",
         "symlinkTarget": null
       },
-      "warnings": [],
+      "warnings": [
+        {
+          "kind": {
+            "type": "unsandboxedShell"
+          },
+          "severity": "medium",
+          "message": {
+            "key": "warning.mistralVibe.experimentalSandbox",
+            "args": {},
+            "text": "Mistral Vibe's experimental sandbox is switched on. It is undocumented, so what it blocks is not counted here."
+          }
+        }
+      ],
       "related": []
     },
     {

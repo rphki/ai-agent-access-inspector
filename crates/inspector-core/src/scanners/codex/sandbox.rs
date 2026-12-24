@@ -133,20 +133,33 @@ pub(crate) fn evaluate(
     let project_policies: Vec<Policy> = projects
         .iter()
         .enumerate()
-        .map(|(index, project)| match &app_policy {
-            // Folders the app uses run with the mode selected there.
-            Some(app) if project.origin != ProjectOrigin::Config => app.clone(),
-            _ => policy(
+        .map(|(index, project)| {
+            let configured = policy(
                 scan,
                 &View::project(layers, index),
                 Some(project),
                 requirements,
-            ),
+            );
+            if project.origin == ProjectOrigin::Config {
+                return configured;
+            }
+            // Folders the app uses run with the mode selected there. The app
+            // state is undocumented, so it may add access but not reduce it.
+            match &app_policy {
+                Some(app) if app.mode >= configured.mode => app.clone(),
+                None if app_mode.is_none() && matches!(configured.origin, Origin::Default) => {
+                    app_default_policy(requirements)
+                }
+                _ => configured,
+            }
         })
         .collect();
 
     let mut all: Vec<&Policy> = vec![&global];
     all.extend(project_policies.iter());
+    // Also counts if every folder has a `[projects]` entry: the app uses its
+    // mode there as well.
+    all.extend(app_policy.iter());
 
     let never_asks = global_view.get_str("/approval_policy").map(|(_, p)| p) == Some("never");
     mode_findings(scan, &all, never_asks);
@@ -239,7 +252,8 @@ fn policy(
 /// The app's permission modes (`agent-mode-by-host-id`, values taken from
 /// the app bundle): `auto`, `granular` and `guardian-approvals` write in the
 /// workspace (`guardian-approvals` follows a configured `read-only`),
-/// `custom` uses the configuration, unknown values are reported and ignored.
+/// `custom` uses the configuration, unknown values are reported and treated
+/// like the app's default.
 fn app_policy(
     scan: &mut Scan,
     app_mode: &AppMode,
@@ -267,7 +281,7 @@ fn app_policy(
                 )
                 .file(scan.locations.app_state().to_path_buf()),
             );
-            return None;
+            return Some(app_default_policy(requirements));
         }
     };
     let mut policy = Policy {
@@ -283,6 +297,22 @@ fn app_policy(
         constrain(&mut policy, requirements);
     }
     Some(policy)
+}
+
+/// What the app does if no mode is selected and nothing is configured:
+/// "Approve for me", which writes in the workspace (documented).
+fn app_default_policy(requirements: Option<&Requirements>) -> Policy {
+    let mut policy = Policy {
+        mode: Mode::WorkspaceWrite,
+        label: Mode::WorkspaceWrite.name().into(),
+        origin: Origin::Default,
+        profile: None,
+        rejected: None,
+    };
+    if let Some(requirements) = requirements {
+        constrain(&mut policy, requirements);
+    }
+    policy
 }
 
 fn default_policy(scan: &Scan, project: Option<&Project>) -> Policy {

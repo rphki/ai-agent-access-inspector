@@ -31,7 +31,7 @@ describe("accessRows", () => {
     const view = accessView(reportOf("linux", claudeLinux, codexMcp));
     const rows = rowsAt(view, "app");
     expect(brief(named(rows, "Claude Code").lines)).toEqual([
-      "Already used as a project | Remembered by Claude Code | /home/alice/.claude.json",
+      "Used here | Remembered by Claude Code | /home/alice/.claude.json",
       // A subfolder with the same access has no entry of its own in the tree.
       "Editing without a prompt | src · Settings of the project app | /home/alice/app/.claude/settings.json",
     ]);

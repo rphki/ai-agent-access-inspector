@@ -236,6 +236,18 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Additional working directory: Claude Code can read and write here. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions.",
     ),
     (
+        "finding.codex.chatDirectory.full",
+        "Used here: folder of a ChatGPT chat, a trace and not a permanent permission. With sandbox {mode} Codex can read and write here and everywhere else without a sandbox.",
+    ),
+    (
+        "finding.codex.chatDirectory.read",
+        "Used here: folder of a ChatGPT chat, a trace and not a permanent permission. With sandbox {mode} a chat in this folder can read; writing needs approval.",
+    ),
+    (
+        "finding.codex.chatDirectory.write",
+        "Used here: folder of a ChatGPT chat, a trace and not a permanent permission. With sandbox {mode} a chat in this folder can read and write without asking; .git, .codex, .agents and .aws stay read-only.",
+    ),
+    (
         "finding.codex.denyRead",
         "Managed requirement: Codex's commands may not read here (permissions.filesystem.deny_read).",
     ),
@@ -249,7 +261,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     (
         "finding.codex.outputDirectory",
-        "Output folder of a ChatGPT chat without a project: Codex wrote files here (from the app's state).",
+        "Used here: output folder of a ChatGPT chat without a project (from the app's state). A trace, not a permanent permission.",
     ),
     (
         "finding.codex.plugin",
@@ -309,7 +321,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     (
         "finding.knownProject",
-        "Known project: Claude Code has been used here and can read and write in this directory. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions.",
+        "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions.",
     ),
     (
         "finding.mcpFilesystemPath",
@@ -384,10 +396,6 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Rule for {tool}: Mistral Vibe may not change these files.",
     ),
     (
-        "finding.mistralVibe.sandbox.blocked",
-        "Sandbox rule: shell commands have no access here.",
-    ),
-    (
         "finding.mistralVibe.sandbox.default",
         "Shell commands in the sandbox: access to everything without a rule of its own is {access}.",
     ),
@@ -410,10 +418,6 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "finding.mistralVibe.shell.classified",
         "Shell commands run with the user's rights; a model decides which ones run without asking.",
-    ),
-    (
-        "finding.mistralVibe.shell.unsandboxed",
-        "Shell commands can leave the sandbox after approval (sandbox.allow_unsandboxed).",
     ),
     (
         "finding.mode.auto",
@@ -660,6 +664,10 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "warning.mistralVibe.denyIgnored",
         "The rule has no effect: with auto-approve, Mistral Vibe ignores deny rules.",
+    ),
+    (
+        "warning.mistralVibe.experimentalSandbox",
+        "Mistral Vibe's experimental sandbox is switched on. It is undocumented, so what it blocks is not counted here.",
     ),
     (
         "warning.mistralVibe.patternNeverMatches",

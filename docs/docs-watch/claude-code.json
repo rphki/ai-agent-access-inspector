@@ -578,8 +578,7 @@
   ],
   "undocumented": [
     "`%USERPROFILE%\\.claude.json`",
-    "`.claude.json` inside `CLAUDE_CONFIG_DIR`",
     "`projects` keys in `~/.claude.json`, except `mcpServers` and `hasTrustDialogAccepted`",
-    "session logs in `~/.claude/projects/`"
+    "fields of the session logs in `~/.claude/projects/` (documented as internal)"
   ]
 }

@@ -197,13 +197,17 @@ pub(crate) fn findings(scan: &mut Scan, projects: &[Project], policies: &Policie
     for (index, project) in projects.iter().enumerate() {
         let policy = &policies.projects[index];
         let (access, explanation) = match policy.mode {
-            Mode::ReadOnly => (AccessKind::Read, "finding.codex.workingDirectory.read"),
-            Mode::WorkspaceWrite => (
-                AccessKind::ReadWrite,
-                "finding.codex.workingDirectory.write",
-            ),
-            Mode::FullAccess => (AccessKind::ReadWrite, "finding.codex.workingDirectory.full"),
+            Mode::ReadOnly => (AccessKind::Read, "read"),
+            Mode::WorkspaceWrite => (AccessKind::ReadWrite, "write"),
+            Mode::FullAccess => (AccessKind::ReadWrite, "full"),
         };
+        // A chat's folder only shows where the app was used.
+        let kind = if project.origin == Origin::Observed {
+            "chatDirectory"
+        } else {
+            "workingDirectory"
+        };
+        let explanation = format!("finding.codex.{kind}.{explanation}");
         let (status, confidence, scope) = match project.origin {
             Origin::Config => (
                 FindingStatus::Configured,
@@ -235,7 +239,7 @@ pub(crate) fn findings(scan: &mut Scan, projects: &[Project], policies: &Policie
         .access(access)
         .status(status)
         .confidence(confidence)
-        .explanation(Message::new(explanation).arg("mode", &policy.label))
+        .explanation(Message::new(&explanation).arg("mode", &policy.label))
         .build();
         let mut finding = finding;
         finding.warnings.extend(rejected_warning(policy));

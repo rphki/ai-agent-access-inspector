@@ -441,7 +441,7 @@ mod tests {
         let here = finding("/here", FindingStatus::Observed, &[]);
         let mut out = String::new();
         render_observed(&mut out, &[&gone, &here], Texts::default());
-        assert_eq!(out.matches("Known project: Claude Code").count(), 1);
+        assert_eq!(out.matches("Used here: Claude Code").count(), 1);
         assert!(out.contains("- `/old` (no longer exists)"));
         assert!(out.contains("- `/here`\n"));
     }
