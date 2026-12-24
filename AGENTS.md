@@ -89,7 +89,7 @@ pnpm tauri dev                                      # GUI
 pnpm dev:demo                                       # GUI in the browser with example data
 ```
 
-If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install missing tools only after asking.
+If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install tools or packages only after asking, in cloud environments too.
 
 ## Rules
 
@@ -112,7 +112,12 @@ If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install missi
 ## Working style
 
 - **Fast inner loop:** `cargo check`, then targeted tests (`cargo test -p <crate> --test <name>` or a name filter). Run the checks that match the change once at the end of a step, before a commit.
-- **Be economical:** don't repeat checks that already passed without a reason; fix problems in a targeted way instead of rewriting; keep command output short (`-q`, `| tail`) and don't load large files or logs into context.
+- **Be economical:** the maintainer's usage limit is tight. Take the smallest route that fulfils the request, and fix problems in a targeted way instead of rewriting.
+- **Large or generated files** (such as the license list) and long logs never go into the context. Evaluate them with a script that prints only counts, errors and a few sample lines; keep other command output short (`-q`, `| tail`).
+- **Checks run once** before the pull request. Repeat them only after a change or a failure.
+- **Manual tests are spot checks:** two buttons and a few files are enough. With local AI models, use only the small model and don't repeat the test with a large one.
+- **Ask before costly extra steps** (full builds on all systems, analysis of third-party source code, extensive research): say in one sentence what the step brings and wait for a yes.
+- **New task, new session.** Don't continue a long session with a new topic.
 - **Claude models:** Sonnet with medium effort for routine implementation; Opus or higher effort for architecture decisions and hard problems (chosen per session in the app).
 
 @ARCHITECTURE.md
