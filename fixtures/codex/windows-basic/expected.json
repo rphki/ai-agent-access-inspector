@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -39,7 +39,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -81,7 +81,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -135,7 +135,7 @@
         "pointer": "/sandbox_workspace_write/writable_roots/0",
         "rawValue": "D:\\data",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -177,7 +177,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -226,7 +226,7 @@
         "pointer": "/permissions/filesystem/deny_read/0",
         "rawValue": "C:\\Users\\alice\\.aws",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -281,7 +281,7 @@
         "pointer": "/projects/C:\\Users\\alice\\source\\app",
         "rawValue": "C:\\Users\\alice\\source\\app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

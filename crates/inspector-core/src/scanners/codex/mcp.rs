@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::{Layer, Requirements, Scan, View, pointer_key, unexpected_type};
 use crate::analysis::resolve::resolve_path;
@@ -37,7 +37,7 @@ pub(crate) fn evaluate(scan: &mut Scan, layers: &[Layer], requirements: Option<&
         r.value
             .get("mcp_servers")
             .and_then(Value::as_object)
-            .map(|servers| servers.keys().cloned().collect::<BTreeSet<_>>())
+            .cloned()
     });
     let mut counts = Counts::default();
     let mut global_names = BTreeSet::new();
@@ -110,12 +110,56 @@ fn servers(scan: &mut Scan, layer: &Layer) -> Vec<(String, Value)> {
     }
 }
 
+/// Name and `identity` have to match. A rule that cannot be evaluated counts
+/// as matching, so that no server is missing from the report.
+fn is_allowed(rule: Option<&Value>, server: &Value) -> bool {
+    let Some(rule) = rule else {
+        return false;
+    };
+    let field = |name: &str| server.get(name).and_then(Value::as_str);
+    let identity = |name: &str| rule.pointer(&format!("/identity/{name}"));
+    match (identity("command"), identity("url")) {
+        (Some(Value::Object(command)), _) => {
+            let args = server.get("args").and_then(Value::as_array);
+            let args = args.map_or(&[][..], Vec::as_slice);
+            let args_match = match command.get("args").and_then(Value::as_array) {
+                None => true,
+                Some(rules) => {
+                    rules.len() == args.len()
+                        && rules.iter().zip(args).all(|(rule, arg)| {
+                            arg.as_str().is_some_and(|arg| value_matches(rule, arg))
+                        })
+                }
+            };
+            let executable = command.get("executable").and_then(Value::as_str);
+            field("command").is_some_and(|c| executable.is_none_or(|e| e == c)) && args_match
+        }
+        (Some(command), _) => field("command").is_some_and(|c| value_matches(command, c)),
+        (None, Some(url)) => field("url").is_some_and(|u| value_matches(url, u)),
+        (None, None) => true,
+    }
+}
+
+/// A string, or a matcher `exact`, `prefix` or `regex`; the last one is not
+/// evaluated.
+fn value_matches(rule: &Value, value: &str) -> bool {
+    if let Some(exact) = rule.as_str() {
+        return exact == value;
+    }
+    let expected = rule.get("value").and_then(Value::as_str);
+    match (rule.get("match").and_then(Value::as_str), expected) {
+        (Some("exact"), Some(expected)) => expected == value,
+        (Some("prefix"), Some(expected)) => value.starts_with(expected),
+        _ => true,
+    }
+}
+
 fn evaluate_server(
     scan: &mut Scan,
     layer: &Layer,
     name: &str,
     server: &Value,
-    allow_list: Option<&BTreeSet<String>>,
+    allow_list: Option<&Map<String, Value>>,
     counts: &mut Counts,
 ) {
     let pointer = format!("/mcp_servers/{}", pointer_key(name));
@@ -132,7 +176,7 @@ fn evaluate_server(
         scan.diagnostic(note("diagnostic.mcpServerDisabled"));
         return;
     }
-    if allow_list.is_some_and(|names| !names.contains(name)) {
+    if allow_list.is_some_and(|list| !is_allowed(list.get(name), server)) {
         scan.diagnostic(note("diagnostic.codex.mcpServerNotAllowed"));
         return;
     }

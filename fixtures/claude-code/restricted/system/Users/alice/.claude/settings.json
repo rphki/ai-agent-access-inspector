@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "defaultMode": "auto",
+    "denyInsteadOfPrompting": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowAppleEvents": true,
+    "autoAllowBashIfSandboxed": true,
+    "credentials": {
+      "preset": "none"
+    },
+    "filesystem": {
+      "allowRead": ["~/.ssh"]
+    }
+  }
+}

@@ -140,8 +140,7 @@
       "lines": "69e60b7b 9cb2e0d2"
     },
     "requirements.toml: allowed_permission_profiles": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "0c137120 3f525bf9"
     },
@@ -166,8 +165,7 @@
       "lines": "69e60b7b 3944996a"
     },
     "requirements.toml: mcp_servers": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "60fb5881 8920c3d9"
     },
@@ -182,50 +180,42 @@
       "lines": "ec2113d9 725bfb22"
     },
     "features.prefer_mxc": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "ec2113d9 1e1b1d4d"
     },
     "requirements.toml: permissions": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "60fb5881 dc8160fd"
     },
     "requirements.toml: permissions.<name>": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "60fb5881 aee86e34"
     },
     "requirements.toml: windows.allow_mxc": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "ec2113d9 5c11bf38"
     },
     "requirements.toml: windows.require_mxc": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "ec2113d9 e78f4979"
     },
     "requirements.toml: windows.allowed_sandbox_implementations": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "69e60b7b 2571e402"
     },
     "requirements.toml: mcp_servers.<id>.identity": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "60fb5881 d536500b"
     },
     "requirements.toml: allow_local": {
-      "status": "open",
-      "issue": 35,
+      "status": "evaluated",
       "default": null,
       "lines": "ec2113d9 5402f64d"
     }

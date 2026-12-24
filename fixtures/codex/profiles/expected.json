@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -79,7 +79,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -126,7 +126,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -177,7 +177,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -226,7 +226,7 @@
         "pointer": "/permissions/base/filesystem/~0~1reference",
         "rawValue": "~/reference",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -270,7 +270,7 @@
         "pointer": "/permissions/team/filesystem/~1srv~1out",
         "rawValue": "/srv/out",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -314,7 +314,7 @@
         "pointer": "/permissions/team/filesystem/:tmpdir",
         "rawValue": ":tmpdir",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -363,7 +363,7 @@
         "pointer": "/permissions/team/filesystem/:workspace_roots/.",
         "rawValue": ":workspace_roots .",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [
@@ -374,7 +374,7 @@
           "pointer": "/projects/~1home~1alice~1repo",
           "rawValue": "/home/alice/repo",
           "anchor": null,
-          "parserVersion": "1",
+          "parserVersion": "2",
           "excerpt": null
         }
       ],
@@ -427,7 +427,7 @@
         "pointer": "/permissions/team/filesystem/:workspace_roots/docs",
         "rawValue": ":workspace_roots docs",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -488,7 +488,7 @@
         "pointer": "/permissions/team/filesystem/~0~1secrets~1**",
         "rawValue": "~/secrets/**",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -532,7 +532,7 @@
         "pointer": "/permissions/team/workspace_roots/~1srv~1extra",
         "rawValue": "/srv/extra",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "denyInsteadOfPrompting": true
+  },
+  "sandbox": {
+    "allowAppleEvents": true,
+    "credentials": {
+      "preset": "none",
+      "files": [
+        { "path": "secrets", "mode": "deny" },
+        { "path": "token.txt", "mode": "mask" }
+      ]
+    },
+    "filesystem": {
+      "allowManagedReadPathsOnly": true,
+      "ask": ["/home/alice/Shared"]
+    }
+  }
+}

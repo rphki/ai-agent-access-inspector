@@ -4,7 +4,7 @@
 use serde_json::{Map, Value};
 
 use super::projects::{AppMode, Origin as ProjectOrigin, Project};
-use super::{Layer, Requirements, Scan, View, pointer_key, unexpected_type};
+use super::{Layer, Level, Requirements, Scan, View, pointer_key, unexpected_type};
 use crate::analysis::path::TargetPath;
 use crate::analysis::pattern::split_pattern;
 use crate::analysis::resolve::resolve_path;
@@ -44,6 +44,14 @@ impl Mode {
             Mode::ReadOnly => "read-only",
             Mode::WorkspaceWrite => "workspace-write",
             Mode::FullAccess => "danger-full-access",
+        }
+    }
+
+    fn builtin_name(self) -> &'static str {
+        match self {
+            Mode::ReadOnly => ":read-only",
+            Mode::WorkspaceWrite => ":workspace",
+            Mode::FullAccess => ":danger-full-access",
         }
     }
 
@@ -129,7 +137,8 @@ pub(crate) fn evaluate(
     let configured = global_view
         .get_str("/sandbox_mode")
         .and_then(|(_, mode)| Mode::parse(mode));
-    let app_policy = app_mode.and_then(|mode| app_policy(scan, mode, configured, requirements));
+    let app_policy =
+        app_mode.and_then(|mode| app_policy(scan, mode, configured, &global_view, requirements));
     let project_policies: Vec<Policy> = projects
         .iter()
         .enumerate()
@@ -148,7 +157,7 @@ pub(crate) fn evaluate(
             match &app_policy {
                 Some(app) if app.mode >= configured.mode => app.clone(),
                 None if app_mode.is_none() && matches!(configured.origin, Origin::Default) => {
-                    app_default_policy(requirements)
+                    app_default_policy(scan, &global_view, requirements)
                 }
                 _ => configured,
             }
@@ -163,8 +172,8 @@ pub(crate) fn evaluate(
 
     let never_asks = global_view.get_str("/approval_policy").map(|(_, p)| p) == Some("never");
     mode_findings(scan, &all, never_asks);
-    if scan.os() == OperatingSystem::Windows && global_view.get("/windows/sandbox").is_none() {
-        windows_finding(scan);
+    if scan.os() == OperatingSystem::Windows {
+        windows_finding(scan, windows_sandbox(&global_view, requirements));
     }
     temp_findings(scan, &global_view, &all);
     writable_root_findings(scan, layers, &global, &project_policies);
@@ -201,7 +210,27 @@ fn policy(
     project: Option<&Project>,
     requirements: Option<&Requirements>,
 ) -> Policy {
-    let mut policy = if let Some((layer, value)) = view.get("/sandbox_mode") {
+    let report = project.is_none();
+    // A managed list of profiles makes Codex ignore the older settings.
+    let profiles_only = allowed_profiles(requirements).is_some();
+    let sandbox_mode = view.get("/sandbox_mode");
+    if let Some((layer, _)) = sandbox_mode
+        && profiles_only
+        && report
+    {
+        scan.diagnostic(
+            Diagnostic::new(
+                DiagnosticLevel::Info,
+                DiagnosticCode::IgnoredSetting,
+                Message::new("diagnostic.codex.sandboxModeIgnored"),
+            )
+            .file(layer.path.to_path_buf())
+            .pointer("/sandbox_mode"),
+        );
+    }
+    let sandbox_mode = sandbox_mode.filter(|_| !profiles_only);
+    let default = default_policy(scan, view, project, requirements);
+    let mut policy = if let Some((layer, value)) = sandbox_mode {
         match value.as_str().and_then(Mode::parse) {
             Some(mode) => {
                 if view.get("/default_permissions").is_some() && project.is_none() {
@@ -234,17 +263,24 @@ fn policy(
                         "read-only, workspace-write or danger-full-access",
                     ));
                 }
-                default_policy(scan, project)
+                default
             }
         }
     } else if let Some((layer, name)) = view.get_str("/default_permissions") {
-        profile_policy(scan, view, layer, name, project.is_none())
-            .unwrap_or_else(|| default_policy(scan, project))
+        profile_policy(scan, view, requirements, layer, name, report).unwrap_or(default)
+    } else if let Some(managed) = requirements
+        && let Some(name) = managed
+            .value
+            .get("default_permissions")
+            .and_then(Value::as_str)
+        && !profiles_only
+    {
+        profile_policy(scan, view, requirements, managed, name, report).unwrap_or(default)
     } else {
-        default_policy(scan, project)
+        default
     };
     if let Some(requirements) = requirements {
-        constrain(&mut policy, requirements);
+        constrain(scan, &mut policy, view, requirements, report);
     }
     policy
 }
@@ -258,6 +294,7 @@ fn app_policy(
     scan: &mut Scan,
     app_mode: &AppMode,
     global_mode: Option<Mode>,
+    view: &View,
     requirements: Option<&Requirements>,
 ) -> Option<Policy> {
     let mode = match app_mode.value.as_str() {
@@ -281,7 +318,7 @@ fn app_policy(
                 )
                 .file(scan.locations.app_state().to_path_buf()),
             );
-            return Some(app_default_policy(requirements));
+            return Some(app_default_policy(scan, view, requirements));
         }
     };
     let mut policy = Policy {
@@ -294,14 +331,14 @@ fn app_policy(
         rejected: None,
     };
     if let Some(requirements) = requirements {
-        constrain(&mut policy, requirements);
+        constrain(scan, &mut policy, view, requirements, false);
     }
     Some(policy)
 }
 
 /// What the app does if no mode is selected and nothing is configured:
 /// "Approve for me", which writes in the workspace (documented).
-fn app_default_policy(requirements: Option<&Requirements>) -> Policy {
+fn app_default_policy(scan: &mut Scan, view: &View, requirements: Option<&Requirements>) -> Policy {
     let mut policy = Policy {
         mode: Mode::WorkspaceWrite,
         label: Mode::WorkspaceWrite.name().into(),
@@ -310,14 +347,20 @@ fn app_default_policy(requirements: Option<&Requirements>) -> Policy {
         rejected: None,
     };
     if let Some(requirements) = requirements {
-        constrain(&mut policy, requirements);
+        constrain(scan, &mut policy, view, requirements, false);
     }
     policy
 }
 
-fn default_policy(scan: &Scan, project: Option<&Project>) -> Policy {
+fn default_policy(
+    scan: &Scan,
+    view: &View,
+    project: Option<&Project>,
+    requirements: Option<&Requirements>,
+) -> Policy {
     // On Windows without a sandbox the default profile is always read-only.
-    let windows_unsandboxed = scan.os() == OperatingSystem::Windows;
+    let windows_unsandboxed = scan.os() == OperatingSystem::Windows
+        && windows_sandbox(view, requirements) == WindowsSandbox::Missing;
     let mode = match project {
         Some(project) if project.listed && !windows_unsandboxed => Mode::WorkspaceWrite,
         _ => Mode::ReadOnly,
@@ -334,6 +377,7 @@ fn default_policy(scan: &Scan, project: Option<&Project>) -> Policy {
 fn profile_policy(
     scan: &mut Scan,
     view: &View,
+    requirements: Option<&Requirements>,
     layer: &Layer,
     name: &str,
     report: bool,
@@ -351,7 +395,7 @@ fn profile_policy(
             rejected: None,
         });
     }
-    let profile = resolve_profile(scan, view, name, report)?;
+    let profile = resolve_profile(scan, view, requirements, name, report)?;
     Some(Policy {
         mode: profile.base.unwrap_or(Mode::ReadOnly),
         label: name.into(),
@@ -361,8 +405,15 @@ fn profile_policy(
     })
 }
 
-/// Follows `extends` and collects the filesystem entries, base first.
-fn resolve_profile(scan: &mut Scan, view: &View, name: &str, report: bool) -> Option<Profile> {
+/// Follows `extends` and collects the filesystem entries, base first. Profiles
+/// come from the configuration or from the managed requirements.
+fn resolve_profile(
+    scan: &mut Scan,
+    view: &View,
+    requirements: Option<&Requirements>,
+    name: &str,
+    report: bool,
+) -> Option<Profile> {
     let mut chain: Vec<String> = Vec::new();
     let mut current = name.to_string();
     let mut base = None;
@@ -383,7 +434,13 @@ fn resolve_profile(scan: &mut Scan, view: &View, name: &str, report: bool) -> Op
             break;
         }
         let pointer = format!("/permissions/{}", pointer_key(&current));
-        let Some((layer, Value::Object(table))) = view.get(&pointer) else {
+        let managed = || {
+            // `[permissions.filesystem]` holds requirements, not a profile.
+            requirements
+                .filter(|_| current != "filesystem")
+                .and_then(|r| Some((r, r.value.pointer(&pointer)?)))
+        };
+        let Some((layer, Value::Object(table))) = view.get(&pointer).or_else(managed) else {
             if report {
                 scan.diagnostic(Diagnostic::new(
                     DiagnosticLevel::Warning,
@@ -466,11 +523,75 @@ fn resolve_profile(scan: &mut Scan, view: &View, name: &str, report: bool) -> Op
     })
 }
 
-/// Applies `allowed_sandbox_modes`, `allowed_permission_profiles` and
-/// `deny_read`: a value that is not allowed falls back to the most
-/// restrictive allowed one.
-fn constrain(policy: &mut Policy, requirements: &Requirements) {
+/// The managed list of permission profiles, if there is one.
+fn allowed_profiles(requirements: Option<&Requirements>) -> Option<&Map<String, Value>> {
+    requirements?
+        .value
+        .get("allowed_permission_profiles")?
+        .as_object()
+}
+
+/// The profile Codex uses if the user selects none, or one that is not
+/// allowed. Without a valid `default_permissions` the documentation only
+/// names `:workspace`, and only if `:read-only` is allowed as well; the
+/// remaining cases show one that is allowed, rather a wide one.
+fn managed_default(
+    scan: &mut Scan,
+    view: &View,
+    requirements: &Requirements,
+    allowed: &Map<String, Value>,
+    report: bool,
+) -> Policy {
+    let is_allowed = |name: &&str| allowed.get(*name) == Some(&Value::Bool(true));
+    let name = requirements
+        .value
+        .get("default_permissions")
+        .and_then(Value::as_str)
+        .filter(is_allowed)
+        .or_else(|| {
+            [":workspace", ":danger-full-access"]
+                .into_iter()
+                .chain(allowed.keys().map(String::as_str))
+                .find(is_allowed)
+        })
+        .unwrap_or(":read-only");
+    profile_policy(scan, view, Some(requirements), requirements, name, report).unwrap_or(Policy {
+        mode: Mode::ReadOnly,
+        label: Mode::ReadOnly.name().into(),
+        origin: Origin::Default,
+        profile: None,
+        rejected: None,
+    })
+}
+
+/// Applies `allowed_permission_profiles` or `allowed_sandbox_modes`, and
+/// `deny_read`: a profile that is not allowed falls back to the managed
+/// default, a mode to the most restrictive allowed one.
+fn constrain(
+    scan: &mut Scan,
+    policy: &mut Policy,
+    view: &View,
+    requirements: &Requirements,
+    report: bool,
+) {
     let value = &requirements.value;
+    let deny_read = value.pointer("/permissions/filesystem/deny_read").is_some();
+    if let Some(profiles) = allowed_profiles(Some(requirements)) {
+        let name = match &policy.origin {
+            Origin::Profile { .. } => policy.label.as_str(),
+            _ => policy.mode.builtin_name(),
+        };
+        let selected = !matches!(policy.origin, Origin::Default);
+        if !selected || profiles.get(name) != Some(&Value::Bool(true)) {
+            let rejected = selected.then(|| policy.label.clone());
+            *policy = managed_default(scan, view, requirements, profiles, report);
+            policy.rejected = rejected;
+        }
+        if deny_read && policy.mode == Mode::FullAccess {
+            reject(policy, Mode::ReadOnly);
+        }
+        return;
+    }
     let allowed_modes: Option<Vec<Mode>> = value
         .get("allowed_sandbox_modes")
         .and_then(Value::as_array)
@@ -480,26 +601,23 @@ fn constrain(policy: &mut Policy, requirements: &Requirements) {
                 .filter_map(|m| m.as_str().and_then(Mode::parse))
                 .collect()
         });
-    let deny_read = value.pointer("/permissions/filesystem/deny_read").is_some();
     let allowed = |mode: Mode| {
         allowed_modes
             .as_ref()
             .is_none_or(|modes| modes.contains(&mode))
             && !(deny_read && mode == Mode::FullAccess)
     };
-    let profile_allowed = match (&policy.origin, value.get("allowed_permission_profiles")) {
-        (Origin::Profile { .. }, Some(Value::Object(profiles))) => {
-            profiles.get(&policy.label).and_then(Value::as_bool) == Some(true)
-        }
-        _ => true,
-    };
-    if allowed(policy.mode) && profile_allowed {
+    if allowed(policy.mode) {
         return;
     }
     let fallback = [Mode::ReadOnly, Mode::WorkspaceWrite, Mode::FullAccess]
         .into_iter()
         .find(|mode| allowed(*mode))
         .unwrap_or(Mode::ReadOnly);
+    reject(policy, fallback);
+}
+
+fn reject(policy: &mut Policy, fallback: Mode) {
     policy.rejected = Some(std::mem::replace(&mut policy.label, fallback.name().into()));
     policy.mode = fallback;
     policy.profile = None;
@@ -553,7 +671,7 @@ fn mode_findings(scan: &mut Scan, policies: &[&Policy], never_asks: bool) {
             ),
             Origin::Profile { file, scope } => (
                 scan.source(
-                    "config",
+                    config_kind(scan, file),
                     SourceDocumentation::Documented,
                     file,
                     "/default_permissions",
@@ -601,24 +719,74 @@ fn mode_findings(scan: &mut Scan, policies: &[&Policy], never_asks: bool) {
     }
 }
 
-/// Without `[windows] sandbox`, Codex runs commands on Windows without a
-/// sandbox; it may still pick one at runtime, hence medium confidence.
-fn windows_finding(scan: &mut Scan) {
+/// What is known about the sandbox for commands on Windows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WindowsSandbox {
+    /// `[windows] sandbox` selects one.
+    Configured,
+    /// The requirements only allow running with a sandbox.
+    Required,
+    /// MXC is used if the device supports it, which a scan cannot see.
+    PreferMxc,
+    Missing,
+}
+
+pub(crate) fn windows_sandbox(view: &View, requirements: Option<&Requirements>) -> WindowsSandbox {
+    let required = |pointer: &str| requirements.and_then(|r| r.value.pointer(pointer));
+    let is_true = |value: Option<&Value>| value == Some(&Value::Bool(true));
+    if view.get("/windows/sandbox").is_some() {
+        return WindowsSandbox::Configured;
+    }
+    if is_true(required("/windows/require_mxc"))
+        || required("/windows/allowed_sandbox_implementations").is_some()
+    {
+        return WindowsSandbox::Required;
+    }
+    let prefer_mxc = required("/features/prefer_mxc")
+        .or_else(|| view.get("/features/prefer_mxc").map(|(_, value)| value));
+    if is_true(prefer_mxc) && required("/windows/allow_mxc") != Some(&Value::Bool(false)) {
+        return WindowsSandbox::PreferMxc;
+    }
+    WindowsSandbox::Missing
+}
+
+/// Without a sandbox, Codex runs commands on Windows with the user's rights;
+/// it may still pick one at runtime, hence medium confidence.
+fn windows_finding(scan: &mut Scan, sandbox: WindowsSandbox) {
+    let (raw, explanation, warning, severity) = match sandbox {
+        WindowsSandbox::Configured | WindowsSandbox::Required => return,
+        WindowsSandbox::PreferMxc => (
+            "features.prefer_mxc: true",
+            "finding.codex.windowsMxcPreferred",
+            "warning.codex.windowsMxcPreferred",
+            Severity::Medium,
+        ),
+        WindowsSandbox::Missing => (
+            "windows.sandbox: not set",
+            "finding.codex.windowsUnsandboxed",
+            "warning.codex.windowsUnsandboxed",
+            Severity::High,
+        ),
+    };
     let finding = Finding::builder(
         &scan.meta,
         FindingScope::OperatingSystem,
-        FindingTarget::unresolved("windows.sandbox: not set", PatternKind::Everything),
+        FindingTarget::unresolved(raw, PatternKind::Everything),
         scan.derived_source(),
     )
     .effect(RuleEffect::Allow)
     .access(AccessKind::ReadWrite)
     .status(FindingStatus::Potential)
-    .confidence(Confidence::Medium)
-    .explanation(Message::new("finding.codex.windowsUnsandboxed"))
+    .confidence(if sandbox == WindowsSandbox::PreferMxc {
+        Confidence::Low
+    } else {
+        Confidence::Medium
+    })
+    .explanation(Message::new(explanation))
     .warning(Warning::new(
         WarningKind::UnsandboxedShell,
-        Severity::High,
-        Message::new("warning.codex.windowsUnsandboxed"),
+        severity,
+        Message::new(warning),
     ))
     .build();
     scan.finding(finding);
@@ -728,7 +896,7 @@ fn writable_root_findings(scan: &mut Scan, layers: &[Layer], global: &Policy, pr
                     Severity::Info,
                     Message::new("warning.codex.writableRootsReplaced"),
                 ));
-            } else if !writes_workspace(policy) {
+            } else if !writes_workspace(policy) || matches!(policy.origin, Origin::Profile { .. }) {
                 builder = builder.warning(Warning::new(
                     WarningKind::NotEffective {
                         reason: IneffectiveReason::SandboxDisabled,
@@ -795,6 +963,15 @@ fn protected_findings(
             .build();
             scan.finding(finding);
         }
+    }
+}
+
+/// Permission profiles are defined and selected in both kinds of files.
+fn config_kind(scan: &Scan, file: &TargetPath) -> &'static str {
+    if file.same_path(&scan.locations.requirements) {
+        Level::Requirements.config_kind()
+    } else {
+        Level::User.config_kind()
     }
 }
 
@@ -897,7 +1074,7 @@ fn profile_findings(scan: &mut Scan, policy: &Policy, projects: &[Project]) {
         for target in targets {
             let source = scan
                 .source(
-                    "config",
+                    config_kind(scan, &entry.file),
                     SourceDocumentation::Documented,
                     &entry.file,
                     &entry.pointer,

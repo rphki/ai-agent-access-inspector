@@ -6,8 +6,8 @@ Result of phase 1 of the [roadmap](roadmap.md). This document defines which file
 
 | | |
 |---|---|
-| Research date | 2026-11-01 |
-| Documentation checked | refers to Claude Code up to v2.1.311 |
+| Research date | 2026-11-01, updated 2026-12-24 |
+| Documentation checked | refers to Claude Code up to v2.1.354 |
 | Local installation examined | Claude Code 2.1.309 (macOS, via the Claude desktop app) |
 | Supported format | only the currently documented one (see roadmap, section 2) |
 | Implementation | `crates/inspector-core/src/scanners/claude_code/` (phase 4); open checks resolved, see section 14 |
@@ -20,7 +20,8 @@ Sources (official documentation):
 - [Permissions](https://code.claude.com/docs/en/permissions)
 - [MCP](https://code.claude.com/docs/en/mcp)
 - [Managed MCP](https://code.claude.com/docs/en/managed-mcp)
-- [Sandboxing](https://code.claude.com/docs/en/sandboxing)
+- [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- [Sandboxing](https://code.claude.com/docs/en/sandboxing), [sandboxing reference](https://code.claude.com/docs/en/sandbox-reference)
 - [Environment variables](https://code.claude.com/docs/en/env-vars)
 
 ### Source classification
@@ -38,7 +39,7 @@ These documented ground rules govern the translation into findings:
 3. **Permission rules** (`allow`, `ask`, `deny`) apply to Claude's own tools. Order: `deny` first, then `ask`, then `allow`. A deny rule from any level beats every allow rule.
 4. **Read/Edit deny rules** also apply to file commands recognised in Bash (`cat`, `head`, `sed`, redirections), but **not** to arbitrary subprocesses (e.g. a Python script) or commands that do not name the path (`grep -r pattern .`). Bash rules are text-based and, according to the documentation, "not a security boundary".
 5. **The sandbox** only applies to shell commands (Bash, PowerShell, Monitor) and their child processes. File tools, MCP servers and hooks run outside the sandbox. Without a sandbox, a shell command can reach everything the user can reach.
-6. **Sandbox defaults:** writing in the working directory, the per-user temp directory and additional directories; **reading the entire computer** except for a few denied areas. There is no sandbox on native Windows.
+6. **Sandbox defaults:** writing in the working directory, the per-user temp directory and additional directories; **reading the entire computer** except for common credential locations, which are hidden since v2.1.341 (see 4.2). There is no sandbox on native Windows.
 7. **MCP servers** are separate processes with the user's rights. Their file access follows from their program and arguments, not from Claude Code rules.
 
 Consequences for the scanner:
@@ -147,10 +148,12 @@ The directory name replaces path separators with `-`. The encoding is **not reve
 | `permissions.ask` | calls with prompt | `Read(…)` / `Edit(…)` → Configured, effect Ask |
 | `permissions.deny` | forbidden calls | `Read(…)` / `Edit(…)` → Configured, effect Deny |
 | `permissions.additionalDirectories` | additional working directories | Configured, effect Allow, access ReadWrite (writing with a prompt in the default mode) |
-| `permissions.defaultMode` | start mode: `default` (alias `manual`), `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` | warning for `bypassPermissions` and `auto`; `acceptEdits` removes the prompt for writing in working and additional directories |
+| `permissions.defaultMode` | start mode: `default` (alias `manual`), `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`. Without the key, terminal and VS Code sessions start in `auto` since v2.1.283 | warning for `bypassPermissions` and `auto`; without a key a derived finding for `auto`, confidence Medium. `acceptEdits`, `auto` and `bypassPermissions` remove the prompt for writing in working and additional directories |
 | `permissions.disableBypassPermissionsMode` | `"disable"` locks bypass mode | defuses the bypass warning |
-| `permissions.disableAutoMode` | `"disable"` locks auto mode | defuses the auto warning |
-| `permissions.blockReadsOutsideWorkingDirectories` | `true`: file tools read nothing outside the working directories (from v2.1.257) | restricts read findings outside them; effective from any level |
+| `disableAutoMode`, `permissions.disableAutoMode` | `"disable"` in any file locks auto mode; sessions start in `default` instead | no `auto` finding |
+| `permissions.denyInsteadOfPrompting` | `true` in user or managed settings refuses what would need a prompt (from v2.1.319); `dontAsk` does the same | summary; writing after a prompt no longer counts as access in the tree. The shell finding stays, because commands that are already allowed still run |
+| `permissions.blockReadsOutsideWorkingDirectories` | `true`: file tools read nothing outside the working directories (from v2.1.257) | summary; removes reading from the finding for `auto` and `bypassPermissions`; effective from any level |
+| `permissions.blockWritesOutsideWorkingDirectories` | the same for `Write`, `Edit` and `NotebookEdit` (from v2.1.314); shell commands are not limited | summary; removes writing from that finding |
 | `allowManagedPermissionRulesOnly` | only managed rules apply | rules from other levels → finding with note "not effective" |
 
 Other tool rules (`Bash(…)`, `WebFetch(…)`, `mcp__…`, `Agent(…)`) produce no folder findings. Exceptions:
@@ -172,8 +175,17 @@ Rules for `Write(…)`, `NotebookEdit(…)`, `Glob(…)` and `MultiEdit(…)` ne
 | `sandbox.filesystem.disabled` | filesystem isolation off (user and managed level, `--settings` only) | sandbox counts as off for the filesystem; warning |
 | `sandbox.excludedCommands` | commands outside the sandbox | warning per entry |
 | `sandbox.allowUnsandboxedCommands` | retry without sandbox allowed (default `true`) | note on the sandbox finding |
-| `sandbox.autoAllowBashIfSandboxed` | sandboxed commands without prompt (default `true`) | note on the sandbox finding |
+| `sandbox.autoAllowBashIfSandboxed` | sandboxed commands without prompt (default `false`, before v2.1.324 `true`) | with `true`, effect Allow instead of Ask and a warning |
+| `sandbox.filesystem.ask` | paths blocked until the user approves (from v2.1.354): strings, or objects with `path` and `access: "write"` | Configured, effect Ask; access ReadWrite, Write with `access: "write"`, Read in project settings, whose approval gives no additional write access |
+| `sandbox.credentials.files` | `deny` blocks reading, `mask` shows a placeholder (user and managed settings only); only `path` and `mode` are read | Configured, effect Deny, access Read |
+| `sandbox.credentials.preset` | `"none"` in user or managed settings leaves the default credential locations readable | no findings for them |
+| `sandbox.filesystem.allowManagedReadPathsOnly` | managed only: other `allowRead` entries and `preset: "none"` do not count | those findings are marked "not effective" |
+| `sandbox.allowAppleEvents` | macOS, user or managed settings: sandboxed commands may start applications outside the sandbox | warning on the shell finding |
 | `sandbox.failIfUnavailable` | abort startup if no sandbox is possible | note |
+
+**Hidden by default.** While the sandbox is on for all projects, the scanner adds a derived finding (Deny, Read, confidence Medium) for `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`, `~/.terraform.d/credentials.tfrc.json`, `~/.terraformrc`, `~/.gnupg` and `.credentials.json` in Claude Code's folder. It leaves out a location that `allowRead` names exactly, or that lies in a writable or additional directory of user or managed settings.
+
+**Prompt before shell commands.** The shell finding has the effect Allow if commands run without a prompt: a `Bash` allow rule, the modes `auto` and `bypassPermissions`, or `autoAllowBashIfSandboxed`. Otherwise it has the effect Ask.
 
 The path syntax of sandbox keys differs from permission rules (documented): `/` is absolute, `~/` relative to home, `.` relative to the project (project settings) or to `~/.claude` (user settings). The scanner treats `./` and paths without a prefix like `.`, and `//` like `/` *(unconfirmed)*. Relative paths in managed settings are not resolved.
 
@@ -222,6 +234,7 @@ Rules for the scanner:
   - `permissions.allow` and `permissions.additionalDirectories` from `.claude/settings.json` only take effect after the trust dialog has been accepted. If `hasTrustDialogAccepted` in `~/.claude.json` is not `true`, the finding gets a warning "not yet effective".
   - `deny` and `ask` take effect immediately.
   - `defaultMode` with `auto` or `bypassPermissions` has no effect from project and local settings → diagnostic instead of warning.
+  - The same applies to `denyInsteadOfPrompting`, `sandbox.allowAppleEvents`, `sandbox.credentials.preset` and `mask` entries.
   - `CLAUDE_CONFIG_DIR` in project or local settings is ignored.
 - **Restrictive exception:** `permissions.blockReadsOutsideWorkingDirectories: true` applies from any level, even if managed settings set `false`.
 
@@ -311,6 +324,10 @@ These points are documented visibly in the application and the README:
 - **MDM profiles** (macOS) are only detected, not evaluated; **registry policies** (Windows) are not detected at all.
 - **`CLAUDE_CONFIG_DIR`** is only recognised from the environment of the scan, not from a settings `env` block.
 - **Higher managed sources** (server-managed settings, device policy) may override managed files without the scanner noticing.
+- **Start mode without a setting:** `auto` is assumed. Older versions, `claude -p`, the Agent SDK and accounts or models without auto mode start in `default`, which the configuration does not show.
+- **Permission modes of single projects** (`defaultMode` in project settings) only affect the shell finding of that project, not the prompts shown in the tree.
+- **Path rules outside the working directories** are shown even if `blockReadsOutsideWorkingDirectories` or `blockWritesOutsideWorkingDirectories` is on, because the directory of a session is not known.
+- **Hidden credentials:** some sessions of the desktop app do not hide them. `Read` and `Edit` rules, which also reach the sandbox, are not carried over to shell commands.
 - **Bash rules** are not a security boundary; actual reachability depends on the sandbox.
 - **Read deny rules** do not prevent access by arbitrary subprocesses.
 - **MCP servers** can access everything the user can reach, regardless of their arguments.
@@ -331,6 +348,8 @@ Phase 4 needs at least the following under `fixtures/claude-code/`:
 | `rules/conflicts` | allow and deny on the same path from different levels |
 | `modes/bypass` | `defaultMode: bypassPermissions` in user and project settings, with and without `disableBypassPermissionsMode` |
 | `sandbox/on` and `sandbox/off` | sandbox with `allowWrite`, `denyRead`, `excludedCommands`; without sandbox |
+| `sandbox-credentials` | hidden and listed credentials, `ask` paths, keys without effect in a project |
+| `restricted` | auto mode locked by the administrator, prompts refused, writing outside blocked, `allowManagedReadPathsOnly` |
 | `mcp/scopes` | servers on all levels, name conflict, filesystem server, server with an `env` secret |
 | `mcp/approval` | `.mcp.json` with approved, rejected and pending servers |
 | `trust/untrusted` | project with `allow` rules without accepted trust dialog |

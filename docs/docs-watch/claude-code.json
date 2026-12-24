@@ -41,8 +41,7 @@
       "lines": "4df0c47c 3fa1b34d 33d17995 fdded86f 2011386b d323f93c 0f170fcf 4261ee34 c60e1632"
     },
     "permissions.defaultMode": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset",
       "lines": "7e52862f 96cae07c 55f69860 1b4ef43c 8679517b 30f5f8ca 23e18e5e 0cc263b7 51aa5f87 cb7afb14 fdded86f dda66ed9 d323f93c 0f170fcf a67fd680 5ee00a18"
     },
@@ -52,8 +51,7 @@
       "lines": "3200c706 2747654d 0c0f5859 fdded86f 2974d747 d323f93c 0f170fcf ee19f68d 7c3d2c42"
     },
     "disableAutoMode": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset",
       "lines": "eef572ba b5d48416 0c0f5859 fdded86f d323f93c f9641beb"
     },
@@ -108,9 +106,8 @@
       "lines": "8cc30110 3c08349e fb577ae7 ca764d2f d5d38467 6a1b0112 0736b71f 9e6d62a6 253983bb 78dd16b8 afa07114 e455e789 475262c5 d090d811"
     },
     "sandbox.autoAllowBashIfSandboxed": {
-      "status": "open",
+      "status": "evaluated",
       "default": "false",
-      "issue": 34,
       "lines": "fe6b75ae 04205ed3 fb577ae7 6d68cdae 7c8c37ad c6d06c19 4cb4105e d323f93c 78dd16b8 afa07114 5a56e813 1f7037c5"
     },
     "sandbox.failIfUnavailable": {
@@ -179,50 +176,42 @@
       "lines": "efcff263"
     },
     "sandbox.credentials": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset, so only the [locations hidden by default](https://code.claude.com/docs/e…",
       "lines": "e6d4bfba 4f5a0f4e af3d587e 1125c2e4 a92b37ee 4e45aa3e d323f93c 78dd16b8 cb12dc6d f86dbe1d 7acc53c3 b938d2df cc7817e9 40961b76 804efa41"
     },
     "sandbox.credentials.preset": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "\"standard\"",
       "lines": "f50365fe fd106fd9 d065de7c 986822dd f2022ce8 cff14489 b79f440c f8e3dd88 78dd16b8 cb12dc6d 365b88cb 6fbacd03"
     },
     "sandbox.credentials.files": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset",
       "lines": "577069c5 f9f11290 891fda02 44807310 fdded86f ee682ada d323f93c 78dd16b8 cb12dc6d 1345a826 ba06e06b a94f4307 3c12d327 add2db21 3bc38dc0 e349f64c 4d2e7f2c"
     },
     "sandbox.filesystem.ask": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset",
       "lines": "35990da6 04205ed3 467260b2 a650a641 573cda55 12e14cc4 fdded86f cb342d4b d323f93c 78dd16b8 3aa803e4 833c57cf 94bf01ee e02a0b04 5e7b4266 b463ca5a 2e92ea79 f5caced0 4e0627c2 6ae85dd7 6c0f7a9a e4de5e86"
     },
     "permissions.blockWritesOutsideWorkingDirectories": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset, so writes outside the working directories follow your [permission mode](…",
       "lines": "d1011531 141f5c1b 0ce3503b fb577ae7 b0feb1db be3f9df2 767b8acb d323f93c 0f170fcf 1ecc66d5 841fa0c6 a86dfbff"
     },
     "permissions.denyInsteadOfPrompting": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "unset, so a call that needs approval prompts you",
       "lines": "5da26b25 6f080188 9ee24734 fb577ae7 1d1043aa 19092918 0eced2fa ab9c2a74 d323f93c 0f170fcf a2ac41a3 e39c3d3e b7256a04"
     },
     "sandbox.allowAppleEvents": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "false",
       "lines": "57bd4e80 fd106fd9 fb577ae7 836f2799 ec8fa320 22bea566 d323f93c 78dd16b8 afa07114 fb2b9e4e 82a572a3 37ab4697"
     },
     "sandbox.filesystem.allowManagedReadPathsOnly": {
-      "status": "open",
-      "issue": 34,
+      "status": "evaluated",
       "default": "false",
       "lines": "cf28aea5 0671a805 fb577ae7 e3cf0aa0 3614d427 22bea566 f10e1309 253983bb 78dd16b8 3aa803e4 f4210bd6 48700e97 a62c7d74 8d447142"
     }

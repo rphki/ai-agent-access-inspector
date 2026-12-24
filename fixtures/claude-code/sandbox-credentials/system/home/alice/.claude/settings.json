@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "default"
+  },
+  "sandbox": {
+    "enabled": true,
+    "credentials": {
+      "files": [
+        { "path": "~/.pgpass", "mode": "deny" },
+        { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] },
+        { "path": "~/.netrc" }
+      ],
+      "envVars": [{ "name": "INVENTED_TOKEN", "mode": "deny" }]
+    },
+    "filesystem": {
+      "allowRead": ["~/.azure"],
+      "ask": ["~/Notes", { "path": "~/Reports", "access": "write", "yesLasts": "session" }, 7]
+    }
+  }
+}

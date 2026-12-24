@@ -3,7 +3,7 @@
     "id": "codex",
     "name": "ChatGPT / Codex",
     "description": "Sandbox, permission profiles, projects, MCP servers and plugins of the ChatGPT app and the Codex CLI",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -38,7 +38,7 @@
         "pointer": "/thread-projectless-output-directories/t1",
         "rawValue": "/Users/alice/Documents/Codex/2026-11-01/report/outputs",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -85,7 +85,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -127,7 +127,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -169,7 +169,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -211,7 +211,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -260,7 +260,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -309,7 +309,7 @@
         "pointer": "/projects/~1Users~1alice~1Developer~1shop",
         "rawValue": "/Users/alice/Developer/shop",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -362,7 +362,7 @@
         "pointer": "/local-projects/p1/rootPaths/0",
         "rawValue": "/Users/alice/Documents/Notes",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -406,7 +406,7 @@
         "pointer": "/thread-workspace-root-hints/t1",
         "rawValue": "/Users/alice/Documents/Codex",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -456,7 +456,7 @@
         "pointer": "/mcp_servers/node_repl",
         "rawValue": "/Applications/ChatGPT.app/Contents/Resources/node/bin/node repl.js",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -501,7 +501,7 @@
         "pointer": "/plugins/browser@openai-bundled/enabled",
         "rawValue": "browser@openai-bundled",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -545,7 +545,7 @@
         "pointer": "/plugins/computer-use@openai-bundled/enabled",
         "rawValue": "computer-use@openai-bundled",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

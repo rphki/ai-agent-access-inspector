@@ -3,7 +3,7 @@
     "id": "claude-code",
     "name": "Claude Code",
     "description": "Settings, permission rules, sandbox and MCP servers of Claude Code",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -39,7 +39,7 @@
         "anchor": {
           "kind": "home"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -114,7 +114,7 @@
           "kind": "directory",
           "path": "/home/alice/.claude"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -184,7 +184,7 @@
         "anchor": {
           "kind": "workingDirectory"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -228,7 +228,7 @@
         "anchor": {
           "kind": "home"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -284,7 +284,7 @@
         "anchor": {
           "kind": "home"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -328,7 +328,7 @@
         "anchor": {
           "kind": "workingDirectory"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -372,7 +372,7 @@
         "anchor": {
           "kind": "workingDirectory"
         },
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -390,6 +390,62 @@
         "symlinkTarget": null
       },
       "warnings": [],
+      "related": []
+    },
+    {
+      "id": "claude-code-a2a3999cde6052a0",
+      "agentId": "claude-code",
+      "agentName": "Claude Code",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "permissions.defaultMode: auto",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "permissions.defaultMode: auto"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "claude-code/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "2",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mode.builtInAuto",
+        "args": {},
+        "text": "No permission mode is configured. Claude Code then starts in auto mode in a terminal and in VS Code: a classifier approves actions without asking. Versions before 2.1.283, claude -p and accounts without auto mode start in the default mode, which asks."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "dangerousMode"
+          },
+          "severity": "medium",
+          "message": {
+            "key": "warning.dangerousMode",
+            "args": {
+              "mode": "auto"
+            },
+            "text": "Permission mode auto lets Claude Code act without asking."
+          }
+        }
+      ],
       "related": []
     },
     {
@@ -416,7 +472,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -500,9 +556,9 @@
       "value": {
         "key": "value.raw",
         "args": {
-          "value": "default"
+          "value": "auto"
         },
-        "text": "default"
+        "text": "auto"
       }
     },
     {
@@ -536,12 +592,25 @@
       "label": {
         "key": "summary.readsOutsideWorkingDirectories",
         "args": {},
-        "text": "File tools outside working directories"
+        "text": "File tools reading outside working directories"
       },
       "value": {
-        "key": "value.withPrompt",
+        "key": "value.allowedWithoutPrompt",
         "args": {},
-        "text": "with prompt"
+        "text": "allowed without prompt"
+      }
+    },
+    {
+      "key": "writesOutsideWorkingDirectories",
+      "label": {
+        "key": "summary.writesOutsideWorkingDirectories",
+        "args": {},
+        "text": "File tools writing outside working directories"
+      },
+      "value": {
+        "key": "value.allowedWithoutPrompt",
+        "args": {},
+        "text": "allowed without prompt"
       }
     },
     {

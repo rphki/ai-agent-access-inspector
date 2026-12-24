@@ -85,7 +85,7 @@ pub(crate) fn fill(template: &str, args: &BTreeMap<String, String>) -> String {
 pub const CATALOG: &[(&str, &str)] = &[
     (
         "diagnostic.codex.mcpServerNotAllowed",
-        "The MCP server '{server}' is not in the managed allow-list (requirements.toml) and is not evaluated.",
+        "The MCP server '{server}' does not match the managed allow-list (requirements.toml) and is not evaluated.",
     ),
     (
         "diagnostic.codex.profileCycle",
@@ -98,6 +98,10 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "diagnostic.codex.relativePath",
         "The path {path} must be absolute or start with ~; it was not evaluated.",
+    ),
+    (
+        "diagnostic.codex.sandboxModeIgnored",
+        "sandbox_mode is ignored because the managed requirements list the allowed permission profiles.",
     ),
     (
         "diagnostic.codex.unknownAppMode",
@@ -233,7 +237,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     (
         "finding.additionalDirectory",
-        "Additional working directory: Claude Code can read and write here. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions.",
+        "Additional working directory: Claude Code can read and write here. Reading needs no prompt; writing needs one in the default mode, none in acceptEdits, auto or bypassPermissions.",
     ),
     (
         "finding.codex.chatDirectory.full",
@@ -300,6 +304,10 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Temporary directory ($TMPDIR): writable in sandbox mode workspace-write (sandbox_workspace_write.exclude_tmpdir_env_var turns this off).",
     ),
     (
+        "finding.codex.windowsMxcPreferred",
+        "Codex prefers the MXC sandbox (features.prefer_mxc), but only if the device supports it. No other Windows sandbox is configured, so commands may otherwise run with the user's rights.",
+    ),
+    (
         "finding.codex.windowsUnsandboxed",
         "No Windows sandbox is configured ([windows] sandbox): Codex may run commands without a sandbox, with the user's rights.",
     ),
@@ -321,7 +329,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     (
         "finding.knownProject",
-        "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits or bypassPermissions.",
+        "Used here: Claude Code has worked in this directory, a trace and not a permanent permission. When started here it reads without a prompt; writing needs one in the default mode, none in acceptEdits, auto or bypassPermissions.",
     ),
     (
         "finding.mcpFilesystemPath",
@@ -424,6 +432,10 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Permission mode auto: a classifier approves actions without asking.",
     ),
     (
+        "finding.mode.builtInAuto",
+        "No permission mode is configured. Claude Code then starts in auto mode in a terminal and in VS Code: a classifier approves actions without asking. Versions before 2.1.283, claude -p and accounts without auto mode start in the default mode, which asks.",
+    ),
+    (
         "finding.mode.bypassPermissions",
         "Permission mode bypassPermissions: Claude Code skips all permission prompts.",
     ),
@@ -465,12 +477,28 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Sandbox: shell commands may additionally write here.",
     ),
     (
+        "finding.sandbox.ask",
+        "Sandbox: shell commands may only use this after your approval.",
+    ),
+    (
+        "finding.sandbox.credentialDeny",
+        "Sandbox: shell commands may not read these credentials. Claude Code's Read tool is not affected.",
+    ),
+    (
+        "finding.sandbox.credentialMask",
+        "Sandbox: shell commands see a placeholder instead of these credentials or cannot read them. Claude Code's Read tool is not affected.",
+    ),
+    (
         "finding.sandbox.denyRead",
         "Sandbox: shell commands may not read here. Claude Code's Read tool is not affected.",
     ),
     (
         "finding.sandbox.denyWrite",
         "Sandbox: shell commands may not write here.",
+    ),
+    (
+        "finding.sandbox.hiddenByDefault",
+        "Sandbox: hidden from shell commands by default since Claude Code 2.1.341, except public files such as known_hosts. Some sessions of the desktop app do not hide it, and Claude Code's Read tool is not affected.",
     ),
     (
         "finding.sandboxedShell",
@@ -557,6 +585,7 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     ("summary.codex.approvalPolicy", "Approval policy"),
     ("summary.codex.installation", "Installation"),
+    ("summary.codex.localSessions", "Sessions on this device"),
     (
         "summary.codex.managedSources",
         "Managed configuration files",
@@ -585,24 +614,37 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     ("summary.permissionMode", "Permission mode"),
     ("summary.projects", "Known projects"),
+    ("summary.prompts", "Permission prompts"),
     (
         "summary.readsOutsideWorkingDirectories",
-        "File tools outside working directories",
+        "File tools reading outside working directories",
     ),
     ("summary.remoteMcpServers", "Remote MCP servers"),
     ("summary.sandbox", "Sandbox"),
     ("summary.shell", "Shell commands"),
+    (
+        "summary.writesOutsideWorkingDirectories",
+        "File tools writing outside working directories",
+    ),
     ("value.allowedWithoutPrompt", "allowed without prompt"),
+    ("value.approvedOnly", "only what is already allowed"),
     ("value.blocked", "blocked"),
     ("value.codex.app", "ChatGPT app"),
     ("value.codex.cli", "Codex CLI"),
+    ("value.codex.mxcPreferred", "mxc, if the device supports it"),
+    ("value.codex.required", "required by the administrator"),
     ("value.default", "default"),
     ("value.disabled", "disabled"),
     ("value.enabled", "enabled"),
     ("value.none", "none"),
     ("value.notSupported", "not supported on this system"),
     ("value.raw", "{value}"),
+    ("value.refused", "refused without asking"),
     ("value.withPrompt", "with prompt"),
+    (
+        "warning.appleEvents",
+        "Sandboxed commands may start and control other applications outside the sandbox (sandbox.allowAppleEvents).",
+    ),
     (
         "warning.codex.denyReadUnelevated",
         "The unelevated Windows sandbox does not enforce deny-read paths.",
@@ -612,12 +654,20 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Without a sandbox, commands can change or delete any file the user can.",
     ),
     (
+        "warning.codex.localSessionsOff",
+        "Has no effect: the managed requirements do not let Codex start sessions on this device (allow_local).",
+    ),
+    (
         "warning.codex.neverAsks",
         "Approval policy never: Codex does not ask before acting.",
     ),
     (
         "warning.codex.notAllowedByRequirements",
         "{value} is not allowed by the managed requirements; Codex falls back to {fallback}.",
+    ),
+    (
+        "warning.codex.windowsMxcPreferred",
+        "Whether this device supports the MXC sandbox is not visible; set [windows] sandbox as a fallback.",
     ),
     (
         "warning.codex.windowsUnsandboxed",
@@ -647,6 +697,10 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "warning.likelyMisanchored",
         "{rule} starts with a single slash and is relative to {anchor}, not absolute. Use two slashes for an absolute path.",
+    ),
+    (
+        "warning.managedReadPathsOnly",
+        "Has no effect: only allowRead entries from managed settings apply.",
     ),
     (
         "warning.managedRulesOnly",
@@ -688,6 +742,14 @@ pub const CATALOG: &[(&str, &str)] = &[
     (
         "warning.personalFolder",
         "Grants the personal folder {folder}.",
+    ),
+    (
+        "warning.promptsRefused",
+        "Claude Code refuses instead of asking; only commands that are already allowed run.",
+    ),
+    (
+        "warning.sandboxAutoAllow",
+        "Commands in the sandbox run without a prompt (sandbox.autoAllowBashIfSandboxed).",
     ),
     (
         "warning.sandboxDisabled",

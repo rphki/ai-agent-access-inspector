@@ -3,7 +3,7 @@
     "id": "claude-code",
     "name": "Claude Code",
     "description": "Settings, permission rules, sandbox and MCP servers of Claude Code",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "notDetected",

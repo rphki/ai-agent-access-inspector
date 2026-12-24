@@ -6,7 +6,7 @@ use serde_json::Value;
 use super::projects::Project;
 use super::rules::{Anchors, PathTool, Rule, parse_rule, resolve_rule_path};
 use super::{Scan, unexpected_type};
-use crate::analysis::path::TargetPath;
+use crate::analysis::path::{PathError, TargetPath};
 use crate::analysis::resolve::resolve_path;
 use crate::model::{
     AccessKind, Confidence, Diagnostic, DiagnosticCode, DiagnosticLevel, Finding, FindingScope,
@@ -81,6 +81,18 @@ impl SettingsFile {
         }
         strings
     }
+
+    /// The items of an array setting; reports other types.
+    fn items(&self, scan: &mut Scan, pointer: &str) -> Vec<&Value> {
+        match self.pointer(pointer) {
+            None => Vec::new(),
+            Some(Value::Array(items)) => items.iter().collect(),
+            Some(_) => {
+                scan.diagnostic(unexpected_type(&self.path, pointer, "an array"));
+                Vec::new()
+            }
+        }
+    }
 }
 
 /// Settings files that apply in one situation, highest precedence first.
@@ -144,21 +156,59 @@ impl<'a> View<'a> {
         })
     }
 
-    /// The effective permission mode and the file that sets it. `auto` and
-    /// `bypassPermissions` have no effect from project files or when they
-    /// are disabled by `disableAutoMode`/`disableBypassPermissionsMode`.
-    pub fn mode(&self) -> Option<(&'a SettingsFile, String)> {
-        self.files.iter().find_map(|f| {
-            let mode = f.pointer("/permissions/defaultMode")?.as_str()?;
-            let ignored = match mode {
-                "bypassPermissions" => {
-                    f.level.is_project()
-                        || self.any_disabled("/permissions/disableBypassPermissionsMode")
-                }
-                "auto" => f.level.is_project() || self.any_disabled("/permissions/disableAutoMode"),
-                _ => false,
+    /// Whether any file locks auto mode; the key is accepted in two places.
+    fn auto_mode_disabled(&self) -> bool {
+        self.any_disabled("/disableAutoMode") || self.any_disabled("/permissions/disableAutoMode")
+    }
+
+    /// The permission mode terminal sessions start in. `auto` and
+    /// `bypassPermissions` have no effect from project files.
+    pub fn mode(&self) -> Mode<'a> {
+        let mut bypass_ignored = false;
+        for &file in &self.files {
+            let Some(mode) = file
+                .pointer("/permissions/defaultMode")
+                .and_then(Value::as_str)
+            else {
+                continue;
             };
-            (!ignored).then(|| (*f, mode.to_string()))
+            match mode {
+                "bypassPermissions" if file.level.is_project() => bypass_ignored = true,
+                "bypassPermissions"
+                    if self.any_disabled("/permissions/disableBypassPermissionsMode") => {}
+                "auto" if file.level.is_project() => {}
+                "auto" if self.auto_mode_disabled() => return Mode::built_in("default"),
+                _ => {
+                    return Mode {
+                        name: mode.to_string(),
+                        file: Some(file),
+                    };
+                }
+            }
+        }
+        // The built-in default since v2.1.283.
+        Mode::built_in(if bypass_ignored || self.auto_mode_disabled() {
+            "default"
+        } else {
+            "auto"
+        })
+    }
+
+    /// Whether calls that would need a prompt are refused instead.
+    fn prompts_denied(&self) -> bool {
+        self.mode().name == "dontAsk"
+            || self.files.iter().any(|f| {
+                !f.level.is_project()
+                    && f.pointer("/permissions/denyInsteadOfPrompting") == Some(&Value::Bool(true))
+            })
+    }
+
+    /// Whether only `allowRead` entries from managed settings count.
+    fn managed_read_paths_only(&self) -> bool {
+        self.files.iter().any(|f| {
+            f.level == Level::Managed
+                && f.pointer("/sandbox/filesystem/allowManagedReadPathsOnly")
+                    == Some(&Value::Bool(true))
         })
     }
 
@@ -179,6 +229,27 @@ impl<'a> View<'a> {
     }
 }
 
+/// The permission mode a session starts in.
+pub(crate) struct Mode<'a> {
+    pub name: String,
+    /// `None` if no settings file decides and the built-in default applies.
+    pub file: Option<&'a SettingsFile>,
+}
+
+impl Mode<'_> {
+    fn built_in(name: &str) -> Self {
+        Self {
+            name: name.to_string(),
+            file: None,
+        }
+    }
+
+    /// Actions run without asking the user.
+    fn skips_prompts(&self) -> bool {
+        matches!(self.name.as_str(), "auto" | "bypassPermissions")
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum SandboxState {
     Enabled,
@@ -194,8 +265,10 @@ const PERMISSION_KEYS: &[&str] = &[
     "allow",
     "ask",
     "blockReadsOutsideWorkingDirectories",
+    "blockWritesOutsideWorkingDirectories",
     "defaultMode",
     "deny",
+    "denyInsteadOfPrompting",
     "disableAutoMode",
     "disableBypassPermissionsMode",
 ];
@@ -223,6 +296,7 @@ const SANDBOX_FILESYSTEM_KEYS: &[&str] = &[
     "allowManagedReadPathsOnly",
     "allowRead",
     "allowWrite",
+    "ask",
     "denyRead",
     "denyWrite",
     "disabled",
@@ -240,6 +314,27 @@ const MANAGED_ONLY: &[&str] = &[
     "/sandbox/socatPath",
 ];
 
+/// Settings without effect in project and local settings (relevant subset).
+const NOT_IN_PROJECTS: &[&str] = &[
+    "/permissions/denyInsteadOfPrompting",
+    "/sandbox/allowAppleEvents",
+    "/sandbox/credentials/preset",
+];
+
+/// Credentials that sandboxed commands cannot read since v2.1.341, relative
+/// to the home directory.
+const HIDDEN_CREDENTIALS: &[&[&str]] = &[
+    &[".ssh"],
+    &[".aws"],
+    &[".config", "gcloud"],
+    &[".azure"],
+    &[".okta"],
+    &[".vault-token"],
+    &[".terraform.d", "credentials.tfrc.json"],
+    &[".terraformrc"],
+    &[".gnupg"],
+];
+
 pub(crate) fn evaluate(scan: &mut Scan, files: &[SettingsFile], projects: &[Project]) {
     let global = View::global(files);
     let managed_rules_only = global.managed_rules_only();
@@ -253,8 +348,9 @@ pub(crate) fn evaluate(scan: &mut Scan, files: &[SettingsFile], projects: &[Proj
         let project = file.project.map(|i| &projects[i]);
         rule_findings(scan, file, project, managed_rules_only);
         directory_findings(scan, file, project);
-        sandbox_path_findings(scan, file, project, view.sandbox(scan.os()));
+        sandbox_path_findings(scan, file, project, &view);
     }
+    hidden_credential_findings(scan, &global);
 
     mode_findings(scan, &global);
     let global_shell = shell_state(scan.os(), &global, projects, managed_rules_only);
@@ -305,6 +401,26 @@ fn check_keys(scan: &mut Scan, file: &SettingsFile) {
                         DiagnosticCode::IgnoredSetting,
                         Message::new("diagnostic.managedOnlySetting")
                             .arg("key", pointer.trim_start_matches('/').replace('/', ".")),
+                    )
+                    .file(file.path.to_path_buf())
+                    .pointer(*pointer),
+                );
+            }
+        }
+    }
+    if file.level.is_project() {
+        for pointer in NOT_IN_PROJECTS {
+            if let Some(value) = file.pointer(pointer) {
+                let value = value
+                    .as_str()
+                    .map_or_else(|| value.to_string(), str::to_string);
+                scan.diagnostic(
+                    Diagnostic::new(
+                        DiagnosticLevel::Warning,
+                        DiagnosticCode::IgnoredSetting,
+                        Message::new("diagnostic.scopeNotAllowed")
+                            .arg("key", pointer.trim_start_matches('/').replace('/', "."))
+                            .arg("value", value),
                     )
                     .file(file.path.to_path_buf())
                     .pointer(*pointer),
@@ -552,163 +668,384 @@ fn directory_findings(scan: &mut Scan, file: &SettingsFile, project: Option<&Pro
     }
 }
 
-/// `sandbox.filesystem.*` path lists. Paths use plain conventions: `/`
-/// absolute, `~/` home, anything else relative to the project (project
-/// settings) or `~/.claude` (user settings).
+/// One entry of a sandbox path list.
+struct SandboxPath {
+    raw: String,
+    pointer: String,
+    /// Last part of the message key `finding.sandbox.<key>`.
+    key: &'static str,
+    effect: RuleEffect,
+    access: AccessKind,
+    status: FindingStatus,
+}
+
+/// `sandbox.filesystem.*` and `sandbox.credentials.files`. Paths use plain
+/// conventions: `/` absolute, `~/` home, anything else relative to the project
+/// (project settings) or `~/.claude` (user settings).
 fn sandbox_path_findings(
     scan: &mut Scan,
     file: &SettingsFile,
     project: Option<&Project>,
-    sandbox: SandboxState,
+    view: &View,
 ) {
-    let home = scan.locations.home.clone();
-    let relative_base = match file.level {
-        Level::User => Some(scan.locations.config_dir.clone()),
-        Level::Project | Level::ProjectLocal => project.map(|p| p.path.clone()),
-        Level::Managed => None,
-    };
+    use AccessKind::{Read, Write};
+    use FindingStatus::{Configured, Potential};
+    use RuleEffect::{Allow, Deny, NotApplicable};
+
+    let mut entries = Vec::new();
     for (key, effect, access, status) in [
-        (
-            "allowWrite",
-            RuleEffect::Allow,
-            AccessKind::Write,
-            FindingStatus::Potential,
-        ),
-        (
-            "denyWrite",
-            RuleEffect::Deny,
-            AccessKind::Write,
-            FindingStatus::Configured,
-        ),
-        (
-            "denyRead",
-            RuleEffect::Deny,
-            AccessKind::Read,
-            FindingStatus::Configured,
-        ),
+        ("allowWrite", Allow, Write, Potential),
+        ("denyWrite", Deny, Write, Configured),
+        ("denyRead", Deny, Read, Configured),
         // An exception inside a denyRead region, not a grant of its own.
-        (
-            "allowRead",
-            RuleEffect::NotApplicable,
-            AccessKind::Read,
-            FindingStatus::Configured,
-        ),
+        ("allowRead", NotApplicable, Read, Configured),
     ] {
         let pointer = format!("/sandbox/filesystem/{key}");
         for (i, raw) in file.strings(scan, &pointer) {
-            let item_pointer = format!("{pointer}/{i}");
-            let resolved = if let Some(absolute) = raw.strip_prefix("//") {
-                super::rules::absolute_posix(scan.os(), absolute).map(Some)
-            } else {
-                match resolve_path(&raw, &home, relative_base.as_ref()) {
-                    Ok(path) => Ok(Some(path)),
-                    Err(crate::analysis::path::PathError::RelativeWithoutBase(_)) => Ok(None),
-                    Err(error) => Err(error),
-                }
-            };
-            let target = match resolved {
-                Ok(Some(path)) => {
-                    FindingTarget::path(&raw, PatternKind::Directory, path.to_path_buf())
-                }
-                Ok(None) => FindingTarget::unresolved(&raw, PatternKind::Directory),
-                Err(error) => {
-                    scan.diagnostic(
-                        Diagnostic::new(
-                            DiagnosticLevel::Warning,
-                            DiagnosticCode::UnparsableRule,
-                            Message::new("diagnostic.unresolvedPath")
-                                .arg("path", &raw)
-                                .arg("error", error),
-                        )
-                        .file(file.path.to_path_buf())
-                        .pointer(&item_pointer),
-                    );
-                    continue;
-                }
-            };
-            let source = scan
-                .source(
-                    file.level.config_kind(),
-                    SourceDocumentation::Documented,
-                    &file.path,
-                    &item_pointer,
-                )
-                .raw_value(&raw);
-            let mut builder = Finding::builder(&scan.meta, file.level.scope(), target, source)
-                .effect(effect)
-                .access(access)
-                .status(status)
-                .confidence(Confidence::High)
-                .explanation(Message::new(&format!("finding.sandbox.{key}")));
-            match sandbox {
-                SandboxState::Enabled => {}
-                SandboxState::Unsupported => {
-                    builder = builder.warning(Warning::new(
-                        WarningKind::NotEffective {
-                            reason: IneffectiveReason::PlatformUnsupported,
-                        },
-                        Severity::Info,
-                        Message::new("warning.sandboxUnsupported"),
-                    ));
-                }
-                SandboxState::Disabled | SandboxState::FilesystemDisabled => {
-                    builder = builder.warning(Warning::new(
-                        WarningKind::NotEffective {
-                            reason: IneffectiveReason::SandboxDisabled,
-                        },
-                        Severity::Info,
-                        Message::new("warning.sandboxDisabled"),
-                    ));
-                }
-            }
-            scan.finding(builder.build());
+            entries.push(SandboxPath {
+                raw,
+                pointer: format!("{pointer}/{i}"),
+                key,
+                effect,
+                access,
+                status,
+            });
         }
+    }
+    entries.extend(sandbox_ask_entries(scan, file));
+    entries.extend(credential_file_entries(scan, file));
+
+    let sandbox = view.sandbox(scan.os());
+    let managed_reads_only = file.level != Level::Managed && view.managed_read_paths_only();
+    for entry in entries {
+        sandbox_path_finding(scan, file, project, sandbox, managed_reads_only, entry);
     }
 }
 
-/// A finding for `bypassPermissions` or `auto` as effective default mode.
-fn mode_findings(scan: &mut Scan, global: &View) {
-    let Some((file, mode)) = global.mode() else {
-        return;
+/// `sandbox.filesystem.ask`: paths, or objects with a `path`.
+fn sandbox_ask_entries(scan: &mut Scan, file: &SettingsFile) -> Vec<SandboxPath> {
+    let list = "/sandbox/filesystem/ask";
+    let mut entries = Vec::new();
+    for (i, item) in file.items(scan, list).into_iter().enumerate() {
+        let pointer = format!("{list}/{i}");
+        let path = item.as_str().or_else(|| item.get("path")?.as_str());
+        let Some(path) = path else {
+            scan.diagnostic(unexpected_type(
+                &file.path,
+                &pointer,
+                "a path or an object with a path",
+            ));
+            continue;
+        };
+        let access = if item.get("access").and_then(Value::as_str) == Some("write") {
+            AccessKind::Write
+        } else if file.level.is_project() {
+            // Approving an entry of a repository gives no additional write access.
+            AccessKind::Read
+        } else {
+            AccessKind::ReadWrite
+        };
+        entries.push(SandboxPath {
+            raw: path.to_string(),
+            pointer,
+            key: "ask",
+            effect: RuleEffect::Ask,
+            access,
+            status: FindingStatus::Configured,
+        });
+    }
+    entries
+}
+
+/// `sandbox.credentials.files`. Only `path` and `mode` are used.
+fn credential_file_entries(scan: &mut Scan, file: &SettingsFile) -> Vec<SandboxPath> {
+    let list = "/sandbox/credentials/files";
+    let mut entries = Vec::new();
+    for (i, item) in file.items(scan, list).into_iter().enumerate() {
+        let pointer = format!("{list}/{i}");
+        let field = |name| item.get(name).and_then(Value::as_str);
+        let (path, key) = match (field("path"), field("mode")) {
+            (Some(path), Some("deny")) => (path, "credentialDeny"),
+            (Some(path), Some("mask")) if !file.level.is_project() => (path, "credentialMask"),
+            (Some(_), Some("mask")) => {
+                scan.diagnostic(
+                    Diagnostic::new(
+                        DiagnosticLevel::Warning,
+                        DiagnosticCode::IgnoredSetting,
+                        Message::new("diagnostic.scopeNotAllowed")
+                            .arg("key", "sandbox.credentials.files.mode")
+                            .arg("value", "mask"),
+                    )
+                    .file(file.path.to_path_buf())
+                    .pointer(&pointer),
+                );
+                continue;
+            }
+            _ => {
+                scan.diagnostic(unexpected_type(
+                    &file.path,
+                    &pointer,
+                    "an object with a path and the mode deny or mask",
+                ));
+                continue;
+            }
+        };
+        entries.push(SandboxPath {
+            raw: path.to_string(),
+            pointer,
+            key,
+            effect: RuleEffect::Deny,
+            access: AccessKind::Read,
+            status: FindingStatus::Configured,
+        });
+    }
+    entries
+}
+
+/// Base for relative sandbox paths of a file.
+fn sandbox_base(scan: &Scan, file: &SettingsFile, project: Option<&Project>) -> Option<TargetPath> {
+    match file.level {
+        Level::User => Some(scan.locations.config_dir.clone()),
+        Level::Project | Level::ProjectLocal => project.map(|p| p.path.clone()),
+        Level::Managed => None,
+    }
+}
+
+/// `None` for a relative path without a base.
+fn resolve_sandbox_path(
+    scan: &Scan,
+    raw: &str,
+    base: Option<&TargetPath>,
+) -> Result<Option<TargetPath>, PathError> {
+    if let Some(absolute) = raw.strip_prefix("//") {
+        return super::rules::absolute_posix(scan.os(), absolute).map(Some);
+    }
+    match resolve_path(raw, &scan.locations.home, base) {
+        Ok(path) => Ok(Some(path)),
+        Err(PathError::RelativeWithoutBase(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn sandbox_path_finding(
+    scan: &mut Scan,
+    file: &SettingsFile,
+    project: Option<&Project>,
+    sandbox: SandboxState,
+    managed_reads_only: bool,
+    entry: SandboxPath,
+) {
+    let base = sandbox_base(scan, file, project);
+    let raw = &entry.raw;
+    let target = match resolve_sandbox_path(scan, raw, base.as_ref()) {
+        Ok(Some(path)) => FindingTarget::path(raw, PatternKind::Directory, path.to_path_buf()),
+        Ok(None) => FindingTarget::unresolved(raw, PatternKind::Directory),
+        Err(error) => {
+            scan.diagnostic(
+                Diagnostic::new(
+                    DiagnosticLevel::Warning,
+                    DiagnosticCode::UnparsableRule,
+                    Message::new("diagnostic.unresolvedPath")
+                        .arg("path", raw)
+                        .arg("error", error),
+                )
+                .file(file.path.to_path_buf())
+                .pointer(&entry.pointer),
+            );
+            return;
+        }
     };
-    let severity = match mode.as_str() {
-        "bypassPermissions" => Severity::High,
-        "auto" => Severity::Medium,
-        _ => return,
-    };
-    let raw = format!("permissions.defaultMode: {mode}");
     let source = scan
         .source(
             file.level.config_kind(),
             SourceDocumentation::Documented,
             &file.path,
-            "/permissions/defaultMode",
+            &entry.pointer,
         )
-        .raw_value(&mode);
+        .raw_value(raw);
+    let mut builder = Finding::builder(&scan.meta, file.level.scope(), target, source)
+        .effect(entry.effect)
+        .access(entry.access)
+        .status(entry.status)
+        .confidence(Confidence::High)
+        .explanation(Message::new(&format!("finding.sandbox.{}", entry.key)));
+    let not_effective = match sandbox {
+        SandboxState::Enabled if managed_reads_only && entry.key == "allowRead" => Some((
+            IneffectiveReason::ManagedRulesOnly,
+            "warning.managedReadPathsOnly",
+        )),
+        SandboxState::Enabled => None,
+        SandboxState::Unsupported => Some((
+            IneffectiveReason::PlatformUnsupported,
+            "warning.sandboxUnsupported",
+        )),
+        SandboxState::Disabled | SandboxState::FilesystemDisabled => Some((
+            IneffectiveReason::SandboxDisabled,
+            "warning.sandboxDisabled",
+        )),
+    };
+    if let Some((reason, message)) = not_effective {
+        builder = builder.warning(Warning::new(
+            WarningKind::NotEffective { reason },
+            Severity::Info,
+            Message::new(message),
+        ));
+    }
+    scan.finding(builder.build());
+}
+
+/// Credential locations the sandbox hides from commands on its own.
+fn hidden_credential_findings(scan: &mut Scan, global: &View) {
+    let managed_reads_only = global.managed_read_paths_only();
+    let preset_off = global
+        .files()
+        .iter()
+        .filter(|f| !managed_reads_only || f.level == Level::Managed)
+        .find_map(|f| f.pointer("/sandbox/credentials/preset"))
+        .and_then(Value::as_str)
+        == Some("none");
+    if global.sandbox(scan.os()) != SandboxState::Enabled || preset_off {
+        return;
+    }
+
+    // An exact allowRead entry opens a location again, and so does write
+    // access to it or to a folder above it.
+    let mut readable = Vec::new();
+    let mut writable = Vec::new();
+    for file in global.files() {
+        let base = sandbox_base(scan, file, None);
+        let paths = |pointer: &str| -> Vec<TargetPath> {
+            let entries = file.pointer(pointer).and_then(Value::as_array);
+            entries
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .filter_map(|raw| resolve_sandbox_path(scan, raw, base.as_ref()).ok()?)
+                .collect()
+        };
+        if !managed_reads_only || file.level == Level::Managed {
+            readable.extend(paths("/sandbox/filesystem/allowRead"));
+        }
+        writable.extend(paths("/sandbox/filesystem/allowWrite"));
+        writable.extend(paths("/permissions/additionalDirectories"));
+    }
+
+    let home = &scan.locations.home;
+    let mut locations: Vec<TargetPath> = HIDDEN_CREDENTIALS
+        .iter()
+        .filter_map(|parts| {
+            parts
+                .iter()
+                .try_fold(home.clone(), |path, part| path.join(part))
+                .ok()
+        })
+        .collect();
+    locations.extend(scan.locations.config_dir.join(".credentials.json").ok());
+    for path in locations {
+        if readable.iter().any(|open| open.same_path(&path))
+            || writable.iter().any(|open| path.starts_with(open))
+        {
+            continue;
+        }
+        let finding = Finding::builder(
+            &scan.meta,
+            FindingScope::OperatingSystem,
+            FindingTarget::path(path.to_string(), PatternKind::Directory, path.to_path_buf()),
+            scan.derived_source(),
+        )
+        .effect(RuleEffect::Deny)
+        .access(AccessKind::Read)
+        .status(FindingStatus::Configured)
+        .confidence(Confidence::Medium)
+        .explanation(Message::new("finding.sandbox.hiddenByDefault"))
+        .build();
+        scan.finding(finding);
+    }
+}
+
+/// A finding for `bypassPermissions` or `auto` as the mode sessions start in.
+fn mode_findings(scan: &mut Scan, global: &View) {
+    let mode = global.mode();
+    let severity = match mode.name.as_str() {
+        "bypassPermissions" => Severity::High,
+        "auto" => Severity::Medium,
+        _ => return,
+    };
+    // Shell commands are not bound by these two and have their own finding.
+    let access = match (
+        global.any_true("/permissions/blockReadsOutsideWorkingDirectories"),
+        global.any_true("/permissions/blockWritesOutsideWorkingDirectories"),
+    ) {
+        (false, false) => AccessKind::ReadWrite,
+        (false, true) => AccessKind::Read,
+        (true, false) => AccessKind::Write,
+        (true, true) => AccessKind::Execute,
+    };
+    let (source, scope, confidence, explanation) = match mode.file {
+        Some(file) => (
+            scan.source(
+                file.level.config_kind(),
+                SourceDocumentation::Documented,
+                &file.path,
+                "/permissions/defaultMode",
+            )
+            .raw_value(&mode.name),
+            file.level.scope(),
+            Confidence::High,
+            format!("finding.mode.{}", mode.name),
+        ),
+        None => (
+            scan.derived_source(),
+            FindingScope::OperatingSystem,
+            Confidence::Medium,
+            "finding.mode.builtInAuto".to_string(),
+        ),
+    };
     let finding = Finding::builder(
         &scan.meta,
-        file.level.scope(),
-        FindingTarget::unresolved(raw, PatternKind::Everything),
+        scope,
+        FindingTarget::unresolved(
+            format!("permissions.defaultMode: {}", mode.name),
+            PatternKind::Everything,
+        ),
         source,
     )
     .effect(RuleEffect::Allow)
-    .access(AccessKind::ReadWrite)
-    .status(FindingStatus::Configured)
-    .confidence(Confidence::High)
-    .explanation(Message::new(&format!("finding.mode.{mode}")))
+    .access(access)
+    .status(if mode.file.is_some() {
+        FindingStatus::Configured
+    } else {
+        FindingStatus::Potential
+    })
+    .confidence(confidence)
+    .explanation(Message::new(&explanation))
     .warning(Warning::new(
         WarningKind::DangerousMode,
         severity,
-        Message::new("warning.dangerousMode").arg("mode", &mode),
+        Message::new("warning.dangerousMode").arg("mode", &mode.name),
     ))
     .build();
     scan.finding(finding);
+}
+
+/// What happens before a shell command that no rule for single commands covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ShellPrompt {
+    None,
+    Asks,
+    /// Refused without asking.
+    Refused,
 }
 
 /// How shell commands can reach the filesystem in one view.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ShellState {
     sandbox: SandboxState,
+    prompt: ShellPrompt,
+    /// Sandboxed commands run without a prompt.
+    auto_allowed: bool,
+    /// Sandboxed commands may start other applications outside the sandbox.
+    apple_events: bool,
     /// An allow rule for the whole Bash tool.
     allowed_by: Option<String>,
     /// The Bash tool is denied entirely.
@@ -757,8 +1094,29 @@ fn shell_state(
             }
         }
     }
+    let sandbox = view.sandbox(os);
+    let auto_allowed = matches!(
+        sandbox,
+        SandboxState::Enabled | SandboxState::FilesystemDisabled
+    ) && view.get_bool("/sandbox/autoAllowBashIfSandboxed") == Some(true);
+    let prompt = if allowed_by.is_some() || auto_allowed || view.mode().skips_prompts() {
+        ShellPrompt::None
+    } else if view.prompts_denied() {
+        ShellPrompt::Refused
+    } else {
+        ShellPrompt::Asks
+    };
+    let apple_events = os == OperatingSystem::MacOs
+        && sandbox == SandboxState::Enabled
+        && view.files().iter().any(|f| {
+            !f.level.is_project()
+                && f.pointer("/sandbox/allowAppleEvents") == Some(&Value::Bool(true))
+        });
     ShellState {
-        sandbox: view.sandbox(os),
+        sandbox,
+        prompt,
+        auto_allowed,
+        apple_events,
         allowed_by,
         denied,
         excluded_commands,
@@ -781,7 +1139,10 @@ fn shell_finding(scan: &mut Scan, state: &ShellState, project: Option<&Project>)
         FindingTarget::unresolved(raw, PatternKind::Everything),
         scan.derived_source(),
     )
-    .effect(RuleEffect::Allow)
+    .effect(match state.prompt {
+        ShellPrompt::None => RuleEffect::Allow,
+        ShellPrompt::Asks | ShellPrompt::Refused => RuleEffect::Ask,
+    })
     .status(FindingStatus::Potential)
     .confidence(Confidence::Medium);
     builder = if sandboxed {
@@ -814,6 +1175,27 @@ fn shell_finding(scan: &mut Scan, state: &ShellState, project: Option<&Project>)
             Message::new("warning.shellAllowedWithoutPrompt").arg("rule", rule),
         ));
     }
+    if state.prompt == ShellPrompt::Refused {
+        builder = builder.warning(Warning::new(
+            WarningKind::UnsandboxedShell,
+            Severity::Info,
+            Message::new("warning.promptsRefused"),
+        ));
+    }
+    if state.auto_allowed {
+        builder = builder.warning(Warning::new(
+            WarningKind::DangerousMode,
+            Severity::Low,
+            Message::new("warning.sandboxAutoAllow"),
+        ));
+    }
+    if state.apple_events {
+        builder = builder.warning(Warning::new(
+            WarningKind::UnsandboxedShell,
+            Severity::Medium,
+            Message::new("warning.appleEvents"),
+        ));
+    }
     if sandboxed {
         for command in &state.excluded_commands {
             builder = builder.warning(Warning::new(
@@ -834,10 +1216,8 @@ fn shell_finding(scan: &mut Scan, state: &ShellState, project: Option<&Project>)
 }
 
 fn summary(scan: &mut Scan, files: &[SettingsFile], global: &View, shell: &ShellState) {
-    let mode = global
-        .mode()
-        .map(|(_, mode)| mode)
-        .unwrap_or_else(|| "default".into());
+    let mode = global.mode();
+    let refused = global.prompts_denied();
     let sandbox = match shell.sandbox {
         SandboxState::Enabled => Message::new("value.enabled"),
         SandboxState::Disabled | SandboxState::FilesystemDisabled => Message::new("value.disabled"),
@@ -845,16 +1225,26 @@ fn summary(scan: &mut Scan, files: &[SettingsFile], global: &View, shell: &Shell
     };
     let shell_value = if shell.denied {
         Message::new("value.blocked")
-    } else if shell.allowed_by.is_some() {
-        Message::new("value.allowedWithoutPrompt")
     } else {
-        Message::new("value.withPrompt")
+        Message::new(match shell.prompt {
+            ShellPrompt::None => "value.allowedWithoutPrompt",
+            ShellPrompt::Asks => "value.withPrompt",
+            ShellPrompt::Refused => "value.approvedOnly",
+        })
     };
-    let reads_outside = if global.any_true("/permissions/blockReadsOutsideWorkingDirectories") {
-        Message::new("value.blocked")
-    } else {
-        Message::new("value.withPrompt")
+    let outside = |block: &str| {
+        Message::new(if global.any_true(block) {
+            "value.blocked"
+        } else if mode.skips_prompts() {
+            "value.allowedWithoutPrompt"
+        } else if refused {
+            "value.approvedOnly"
+        } else {
+            "value.withPrompt"
+        })
     };
+    let reads_outside = outside("/permissions/blockReadsOutsideWorkingDirectories");
+    let writes_outside = outside("/permissions/blockWritesOutsideWorkingDirectories");
     let hooks: usize = files.iter().map(|f| count_hooks(f.pointer("/hooks"))).sum();
     let managed = files.iter().filter(|f| f.level == Level::Managed).count();
     let count = |n: usize| {
@@ -864,14 +1254,18 @@ fn summary(scan: &mut Scan, files: &[SettingsFile], global: &View, shell: &Shell
             Message::raw(n)
         }
     };
-    let entries = [
-        ("permissionMode", Message::raw(mode)),
+    let mut entries = vec![
+        ("permissionMode", Message::raw(mode.name)),
         ("sandbox", sandbox),
         ("shell", shell_value),
         ("readsOutsideWorkingDirectories", reads_outside),
+        ("writesOutsideWorkingDirectories", writes_outside),
         ("hooks", count(hooks)),
         ("managedSettings", count(managed)),
     ];
+    if refused {
+        entries.insert(1, ("prompts", Message::new("value.refused")));
+    }
     for (key, value) in entries {
         scan.out.summary.push(SummaryEntry::new(
             key,
