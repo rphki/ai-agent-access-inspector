@@ -12,6 +12,7 @@
     "allow-get-app-info",
     "allow-open-path-in-file-manager",
     "allow-open-source-file",
+    "allow-open-documentation",
     "allow-export-scan"
   ]
 }

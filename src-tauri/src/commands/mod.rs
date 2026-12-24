@@ -1,5 +1,6 @@
 //! Tauri commands, the only interface between frontend and core.
 
+mod docs;
 mod export;
 mod open;
 
@@ -19,6 +20,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+use docs::DocPage;
 use export::ExportFormat;
 use open::OpenAction;
 
@@ -64,6 +66,8 @@ pub enum ErrorKind {
     PathNotInReport,
     /// The operating system could not open the path.
     OpenFailed,
+    /// The operating system could not open the web page.
+    LinkFailed,
     /// The export file could not be written.
     ExportFailed,
 }
@@ -192,6 +196,15 @@ pub fn open_source_file(
             .map_err(|e| CommandError::new(ErrorKind::OpenFailed, e.to_string())),
         OpenAction::Reveal(path) => reveal(&path),
     }
+}
+
+/// Opens a page of official documentation in the default browser. The
+/// application itself loads nothing.
+#[tauri::command]
+pub fn open_documentation(page: DocPage, app: AppHandle) -> Result<(), CommandError> {
+    app.opener()
+        .open_url(page.url(), None::<&str>)
+        .map_err(|e| CommandError::new(ErrorKind::LinkFailed, format!("{}: {e}", page.url())))
 }
 
 /// Exports the last scan. The file is chosen in a save dialog opened here,

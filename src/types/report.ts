@@ -153,7 +153,21 @@ export type CommandErrorKind =
   | "noScan"
   | "pathNotInReport"
   | "openFailed"
+  | "linkFailed"
   | "exportFailed";
+
+/** Web pages the backend can open, see `src-tauri/src/commands/docs.rs`. */
+export type DocPage =
+  | "claudePermissions"
+  | "claudeSandbox"
+  | "claudeDevContainer"
+  | "codexSandbox"
+  | "codexRules"
+  | "codexSecurity"
+  | "vibePermissions"
+  | "vibeConfiguration"
+  | "dockerInstall"
+  | "dockerVibe";
 
 export type ExportFormat = "json" | "markdown";
 export type PathPrivacy = "full" | "home" | "anonymized";

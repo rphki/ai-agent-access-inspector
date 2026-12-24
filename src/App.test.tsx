@@ -147,6 +147,42 @@ describe("App", () => {
     expect(button).toHaveFocus();
   });
 
+  it("says that it gives no guarantee and leads to the isolation guide", async () => {
+    backend(ALL_AGENTS);
+    renderApp();
+    const user = userEvent.setup();
+    const button = await screen.findByRole("button", { name: "What is checked?" });
+    await user.click(button);
+    expect(screen.getByRole("heading", { name: "An overview, not a guarantee" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "How to isolate an agent" }));
+    const dialog = screen.getByRole("dialog", { name: "How reliable are the permissions?" });
+    expect(within(dialog).getByRole("tab", { name: "Isolate" })).toHaveAttribute("aria-selected", "true");
+    expect(within(dialog).getByText("sbx login")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(button).toHaveFocus();
+  });
+
+  it("explains every agent and opens its documentation by name, not by address", async () => {
+    backend(ALL_AGENTS, { open_documentation: { kind: "linkFailed", detail: "no browser" } });
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "How reliable are the permissions?" }));
+    const dialog = screen.getByRole("dialog");
+    const tabs = within(dialog).getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Basics", "Claude Code", "Codex", "Mistral Vibe", "Isolate"]);
+    for (const tab of tabs) {
+      await user.click(tab);
+      // No untranslated key.
+      expect(within(dialog).queryByText(/ui\.|rights\./)).not.toBeInTheDocument();
+    }
+    await user.click(tabs[0]);
+    await user.keyboard("{ArrowRight}");
+    expect(tabs[1]).toHaveFocus();
+    await user.click(within(dialog).getByRole("link", { name: "Permissions" }));
+    expect(invokeMock).toHaveBeenCalledWith("open_documentation", { page: "claudePermissions" });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("could not be opened in the browser");
+  });
+
   it("opens and closes branches", async () => {
     backend(CODEX_APP);
     renderApp();
