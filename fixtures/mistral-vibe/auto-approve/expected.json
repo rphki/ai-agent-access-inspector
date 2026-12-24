@@ -1,0 +1,288 @@
+{
+  "scanner": {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
+    "parserVersion": "1"
+  },
+  "detection": {
+    "status": "configured",
+    "evidence": [
+      "/home/alice/.vibe"
+    ],
+    "version": null
+  },
+  "findings": [
+    {
+      "id": "mistral-vibe-b1c9d74f95f2387f",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/private/*",
+        "patternKind": "directory",
+        "basePath": "/home/alice/private",
+        "displayPath": "/home/alice/private"
+      },
+      "effect": "deny",
+      "access": "read",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/tools/read_file/denylist/0",
+        "rawValue": "/home/alice/private/*",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.rule.read.deny",
+        "args": {
+          "tool": "read_file"
+        },
+        "text": "Rule for read_file: Mistral Vibe may not read these files."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "notEffective",
+            "reason": "overriddenByHigherScope"
+          },
+          "severity": "high",
+          "message": {
+            "key": "warning.mistralVibe.denyIgnored",
+            "args": {},
+            "text": "The rule has no effect: with auto-approve, Mistral Vibe ignores deny rules."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-d517091b2ecb0042",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "auto-approve",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "auto-approve"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/default_agent",
+        "rawValue": "auto-approve",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.autoApprove",
+        "args": {},
+        "text": "Approval policy auto-approve: Mistral Vibe reads, writes and runs commands everywhere without asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "dangerousMode"
+          },
+          "severity": "high",
+          "message": {
+            "key": "warning.mistralVibe.autoApprove",
+            "args": {},
+            "text": "Nothing is asked and nothing is blocked: Mistral Vibe also ignores its own deny rules."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-f36f845fb294bbd4",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/app",
+        "patternKind": "directory",
+        "basePath": "/home/alice/app",
+        "displayPath": "/home/alice/app"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "configured",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/.vibe/trusted_folders.toml",
+        "configKind": "mistral-vibe/trusted-folders",
+        "documentation": "documented",
+        "pointer": "/trusted/0",
+        "rawValue": "/home/alice/app",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.readWrite",
+        "args": {
+          "policy": "auto-approve"
+        },
+        "text": "Working folder: Mistral Vibe can read and write here without asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.mistralVibe.permissionOverridden",
+        "args": {
+          "key": "tools.write_file.permission",
+          "policy": "auto-approve",
+          "value": "never"
+        },
+        "text": "tools.write_file.permission = never has no effect: the approval policy auto-approve allows this tool without asking."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": "/tools/write_file/permission"
+    }
+  ],
+  "summary": [
+    {
+      "key": "approvalPolicy",
+      "label": {
+        "key": "summary.mistralVibe.approvalPolicy",
+        "args": {},
+        "text": "Approval policy"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "auto-approve"
+        },
+        "text": "auto-approve"
+      }
+    },
+    {
+      "key": "outsideWorkdir",
+      "label": {
+        "key": "summary.mistralVibe.outsideWorkdir",
+        "args": {},
+        "text": "Outside the working folder"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "deny"
+        },
+        "text": "deny"
+      }
+    },
+    {
+      "key": "sandbox",
+      "label": {
+        "key": "summary.sandbox",
+        "args": {},
+        "text": "Sandbox"
+      },
+      "value": {
+        "key": "value.disabled",
+        "args": {},
+        "text": "disabled"
+      }
+    },
+    {
+      "key": "managedSettings",
+      "label": {
+        "key": "summary.managedSettings",
+        "args": {},
+        "text": "Managed settings"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "projects",
+      "label": {
+        "key": "summary.projects",
+        "args": {},
+        "text": "Known projects"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "1"
+        },
+        "text": "1"
+      }
+    },
+    {
+      "key": "localMcpServers",
+      "label": {
+        "key": "summary.localMcpServers",
+        "args": {},
+        "text": "Local MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "remoteMcpServers",
+      "label": {
+        "key": "summary.remoteMcpServers",
+        "args": {},
+        "text": "Remote MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    }
+  ]
+}

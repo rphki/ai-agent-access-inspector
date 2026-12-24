@@ -1,0 +1,8 @@
+default_approval_policy = "yolo"
+enable_auto_approve = "no"
+disabled_tools = ["re:^bash$"]
+mcp_servers = "none"
+
+[tools.read_file]
+allowlist = "everything"
+denylist = [1, "/srv/private/*"]

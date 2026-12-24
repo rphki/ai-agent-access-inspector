@@ -9,6 +9,13 @@ import codexMcp from "../fixtures/codex/mcp/expected.json";
 import codexProfiles from "../fixtures/codex/profiles/expected.json";
 import codexRequirements from "../fixtures/codex/requirements/expected.json";
 import codexWindows from "../fixtures/codex/windows-basic/expected.json";
+import vibeAuto from "../fixtures/mistral-vibe/auto-approve/expected.json";
+import vibeLinux from "../fixtures/mistral-vibe/linux-basic/expected.json";
+import vibeManaged from "../fixtures/mistral-vibe/macos-managed/expected.json";
+import vibeMcp from "../fixtures/mistral-vibe/mcp/expected.json";
+import vibeProjects from "../fixtures/mistral-vibe/project-levels/expected.json";
+import vibeSandbox from "../fixtures/mistral-vibe/sandbox/expected.json";
+import vibeWindows from "../fixtures/mistral-vibe/windows-basic/expected.json";
 import { accessView, allNodes, findHome, initiallyOpen, segments, tildify } from "./access";
 import type { Access, AccessView, TreeNode } from "./access";
 import { reportOf } from "./test/fixtures";
@@ -92,6 +99,7 @@ describe("accessView", () => {
     const results = [
       claudeLinux, claudeManaged, claudeRules, claudeUntrusted, claudeWindows,
       codexApp, codexLevels, codexMcp, codexProfiles, codexRequirements, codexWindows,
+      vibeAuto, vibeLinux, vibeManaged, vibeMcp, vibeProjects, vibeSandbox, vibeWindows,
     ];
     for (const result of results) {
       const report = reportOf("linux", result);
@@ -105,6 +113,26 @@ describe("accessView", () => {
       expect(new Set([...shown, ...hidden]).size).toBe(report.results[0].findings.length);
       expect(new Set(hidden).size).toBe(hidden.length);
     }
+  });
+
+  it("shows what Mistral Vibe may do in each working folder", () => {
+    const view = accessView(reportOf("linux", vibeProjects));
+    expect(brief(at(view, "work").access)).toEqual(["mistral-vibe r2 w1"]);
+    expect(brief(at(view, "fast").access)).toEqual(["mistral-vibe r2 w2"]);
+    // The project's configuration is not loaded in the folder above it.
+    expect(at(view, "work").access[0].blocked).toEqual([]);
+    const { access } = at(accessView(reportOf("linux", vibeLinux)), "app");
+    expect(access[0]).toMatchObject({ blocked: ["secrets"], readOnly: ["generated"] });
+  });
+
+  it("does not let Mistral Vibe's sandbox restrict its file tools", () => {
+    const view = accessView(reportOf("linux", vibeSandbox));
+    expect(brief(view.computer!.access)).toEqual(["mistral-vibe r2 w1"]);
+    expect(view.hidden.restriction.map((f) => f.target.raw)).toEqual(["~/.ssh"]);
+  });
+
+  it("shows only the wildcard part of Windows patterns", () => {
+    expect(at(accessView(reportOf("windows", vibeWindows)), "D:\\data").access[0].patterns).toEqual(["*"]);
   });
 
   it("hides rules that are not effective", () => {

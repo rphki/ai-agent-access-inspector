@@ -24,6 +24,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | ChatGPT/Codex | one scanner `codex` (display name "ChatGPT / Codex") for the ChatGPT desktop app (bundle ID `com.openai.codex`) and the Codex CLI, because both share `~/.codex`; the chat side of ChatGPT (connectors, uploads) is configured server-side and out of scope |
 | Codex plugins | enabled plugins (e.g. computer use, browser) are only detected and reported as a heuristic hint; their permissions are not evaluated |
 | Codex app state | `.codex-global-state.json` is read heuristically, only the keys holding project folders and the permission mode selected in the app (decided 2026-11-03), with at most medium confidence |
+| Mistral Vibe | one scanner `mistral-vibe` for the local agent (decided 2026-12-24, [AI-0004](../change-specs/AI-0004-mistral-vibe-scanner.md)); the experimental sandbox and the undocumented `local_projects.toml` get at most medium confidence |
 | CI | pull requests start no checks, except those from Dependabot; full checks on all platforms before every release (decided 2026-12-22, see [AGENTS.md](../AGENTS.md#checks-and-security)) |
 | Working method | change specs instead of phases, `AGENTS.md` as the only instruction file (decided 2026-12-22, [AI-0001](../change-specs/AI-0001-docs-foundation.md)) |
 

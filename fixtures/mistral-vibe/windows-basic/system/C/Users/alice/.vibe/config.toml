@@ -1,0 +1,6 @@
+default_approval_policy = "ask"
+disabled_tools = ["bash"]
+
+[tools.read_file]
+allowlist = ['D:\data\*']
+denylist = ['C:\Users\alice\source\app\secrets\*']

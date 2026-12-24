@@ -1,0 +1,5 @@
+default_approval_policy = "auto-approve"
+default_agent = "reviewer"
+
+[tools.bash]
+permission = "always"

@@ -1,0 +1,4 @@
+default_approval_policy = "auto-approve"
+
+[tools.read_file]
+denylist = ["/home/alice/work/fast/keys/*"]

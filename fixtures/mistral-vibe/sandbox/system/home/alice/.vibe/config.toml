@@ -1,0 +1,14 @@
+experimental_enable_sandbox = true
+
+[sandbox]
+enabled = true
+
+[sandbox.filesystem]
+default = "read"
+
+[sandbox.filesystem.rules]
+"~/.ssh" = "blocked"
+"/srv/cache" = "read-write"
+"/srv/docs" = "read"
+"*.pem" = "blocked"
+"/srv/odd" = "execute"

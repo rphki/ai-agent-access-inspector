@@ -1,0 +1,2 @@
+trusted = ["/home/alice/work"]
+untrusted = ["/home/alice/work/vendor", "/home/alice/work/nested/copy"]

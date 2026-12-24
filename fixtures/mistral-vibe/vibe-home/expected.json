@@ -1,0 +1,282 @@
+{
+  "scanner": {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
+    "parserVersion": "1"
+  },
+  "detection": {
+    "status": "configured",
+    "evidence": [
+      "/home/alice/config/vibe"
+    ],
+    "version": null
+  },
+  "findings": [
+    {
+      "id": "mistral-vibe-738bc8d1b5bedfa6",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "shell: always",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "shell: always"
+      },
+      "effect": "allow",
+      "access": "readWrite",
+      "status": "potential",
+      "scope": "user",
+      "source": {
+        "file": "/home/alice/config/vibe/config.toml",
+        "configKind": "mistral-vibe/config",
+        "documentation": "documented",
+        "pointer": "/tools/bash/permission",
+        "rawValue": "shell: always",
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.shell.allow",
+        "args": {},
+        "text": "Shell commands run without asking, with the user's rights."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [
+        {
+          "kind": {
+            "type": "unsandboxedShell"
+          },
+          "severity": "high",
+          "message": {
+            "key": "warning.unsandboxedShell",
+            "args": {},
+            "text": "No sandbox is configured; shell commands run with the user's rights."
+          }
+        },
+        {
+          "kind": {
+            "type": "dangerousMode"
+          },
+          "severity": "medium",
+          "message": {
+            "key": "warning.mistralVibe.shellWithoutPrompt",
+            "args": {},
+            "text": "Shell commands run without asking."
+          }
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-9bfb444463370a9b",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "outside_workdir: ask",
+        "patternKind": "everything",
+        "basePath": null,
+        "displayPath": "outside_workdir: ask"
+      },
+      "effect": "ask",
+      "access": "read",
+      "status": "potential",
+      "scope": "operatingSystem",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.outside.ask",
+        "args": {},
+        "text": "Outside the working folder, Mistral Vibe can use files after asking."
+      },
+      "confidence": "high",
+      "pathState": {
+        "existence": "notChecked",
+        "kind": "unknown",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    },
+    {
+      "id": "mistral-vibe-4cfd7f3ba31f562d",
+      "agentId": "mistral-vibe",
+      "agentName": "Mistral Vibe",
+      "subject": {
+        "kind": "agent"
+      },
+      "target": {
+        "raw": "/home/alice/site",
+        "patternKind": "directory",
+        "basePath": "/home/alice/site",
+        "displayPath": "/home/alice/site"
+      },
+      "effect": "allow",
+      "access": "read",
+      "status": "observed",
+      "scope": "project",
+      "source": {
+        "file": null,
+        "configKind": "mistral-vibe/derived",
+        "documentation": "derived",
+        "pointer": null,
+        "rawValue": null,
+        "anchor": null,
+        "parserVersion": "1",
+        "excerpt": null
+      },
+      "additionalSources": [],
+      "explanation": {
+        "key": "finding.mistralVibe.folder.read",
+        "args": {
+          "policy": "ask"
+        },
+        "text": "Working folder: Mistral Vibe can read here without asking."
+      },
+      "confidence": "medium",
+      "pathState": {
+        "existence": "exists",
+        "kind": "directory",
+        "symlinkTarget": null
+      },
+      "warnings": [],
+      "related": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "level": "info",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.mistralVibe.untrustedProjectConfig",
+        "args": {
+          "path": "/home/alice/.vibe/config.toml"
+        },
+        "text": "/home/alice/.vibe/config.toml is ignored: the folder is not trusted."
+      },
+      "file": "/home/alice/.vibe/config.toml",
+      "pointer": null
+    }
+  ],
+  "summary": [
+    {
+      "key": "approvalPolicy",
+      "label": {
+        "key": "summary.mistralVibe.approvalPolicy",
+        "args": {},
+        "text": "Approval policy"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "ask"
+        },
+        "text": "ask"
+      }
+    },
+    {
+      "key": "outsideWorkdir",
+      "label": {
+        "key": "summary.mistralVibe.outsideWorkdir",
+        "args": {},
+        "text": "Outside the working folder"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "ask"
+        },
+        "text": "ask"
+      }
+    },
+    {
+      "key": "sandbox",
+      "label": {
+        "key": "summary.sandbox",
+        "args": {},
+        "text": "Sandbox"
+      },
+      "value": {
+        "key": "value.disabled",
+        "args": {},
+        "text": "disabled"
+      }
+    },
+    {
+      "key": "managedSettings",
+      "label": {
+        "key": "summary.managedSettings",
+        "args": {},
+        "text": "Managed settings"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "projects",
+      "label": {
+        "key": "summary.projects",
+        "args": {},
+        "text": "Known projects"
+      },
+      "value": {
+        "key": "value.raw",
+        "args": {
+          "value": "1"
+        },
+        "text": "1"
+      }
+    },
+    {
+      "key": "localMcpServers",
+      "label": {
+        "key": "summary.localMcpServers",
+        "args": {},
+        "text": "Local MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    },
+    {
+      "key": "remoteMcpServers",
+      "label": {
+        "key": "summary.remoteMcpServers",
+        "args": {},
+        "text": "Remote MCP servers"
+      },
+      "value": {
+        "key": "value.none",
+        "args": {},
+        "text": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[[projects]]
+root_paths = ["/home/alice/work/fast"]
+
+[[projects]]
+root_paths = ["/home/alice/work/nested/deep"]
+
+[[projects]]
+root_paths = ["/home/alice/work/smart"]

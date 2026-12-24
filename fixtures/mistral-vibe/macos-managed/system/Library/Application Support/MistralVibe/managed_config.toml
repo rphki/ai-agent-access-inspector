@@ -1,0 +1,8 @@
+enable_auto_approve = false
+outside_workdir = "deny"
+
+[tools.write_file]
+permission = "ask"
+
+[tools.edit]
+permission = "never"

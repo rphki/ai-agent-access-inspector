@@ -1,0 +1,7 @@
+[[projects]]
+name = "Site"
+root_paths = ["/home/alice/site"]
+
+[[projects]]
+name = "App"
+root_paths = ["/home/alice/app"]

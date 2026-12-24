@@ -1,0 +1,12 @@
+# Defaults: the approval policy is accept-edits.
+active_model = "devstral-small"
+
+[tools.read_file]
+allowlist = ["/srv/data/**", "vibe-path:directory_recursive:/srv/shared", "~/notes/*"]
+denylist = ["/home/alice/app/secrets/*", "*/id_rsa"]
+
+[tools.write_file]
+denylist = ["/home/alice/app/generated/*", "/home/alice/app/dist/*"]
+
+[tools.edit]
+denylist = ["/home/alice/app/generated/*"]

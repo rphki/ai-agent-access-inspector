@@ -1,0 +1,6 @@
+[sandbox]
+allow_unsandboxed = false
+auto_allow = false
+
+[sandbox.filesystem]
+default = "blocked"

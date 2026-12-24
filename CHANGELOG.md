@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Scanner for Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, shell access, the experimental sandbox and MCP servers. Rules that Mistral Vibe ignores or that never match are marked
+
 ### Changed
 
 - New GUI: one compressed tree of all folders with access for all agents, details only for the selected folder, access that is not limited to a folder under "Whole computer". Diagnostics, agent summaries, the export and findings without a folder are in a menu

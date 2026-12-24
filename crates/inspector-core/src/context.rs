@@ -27,6 +27,7 @@ pub const CAPTURED_ENV_VARS: &[&str] = &[
     "ProgramFiles",
     "TMPDIR",
     "USERPROFILE",
+    "VIBE_HOME",
     "XDG_CONFIG_HOME",
 ];
 
