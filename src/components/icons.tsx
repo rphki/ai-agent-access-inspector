@@ -78,3 +78,9 @@ export const MoreIcon = () => (
     <path strokeWidth="3.2" d="M4 10h.01M10 10h.01M16 10h.01" />
   </Icon>
 );
+
+export const OpenIcon = () => (
+  <Icon size={16}>
+    <path d="M6 14 14 6M7.5 6H14v6.5" />
+  </Icon>
+);

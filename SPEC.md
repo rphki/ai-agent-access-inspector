@@ -95,7 +95,9 @@ The right side shows the selected entry:
 
 - Each agent and MCP server with *Read*, *Write*, *Read + write* or *Unclear*, including access through a folder above. A line below names conditions and exceptions: prompts, read-only or blocked places, patterns.
 - Warnings, except informational ones.
-- *Where does this come from?* expands the explanation, file, position and value for each finding. *Open* opens a `.json` or `.md` source in its default application; other files, including `.toml`, are only shown in the file manager.
+- Clicking an agent opens its reasons in place, one agent at a time: a short reason, who set it (the user, a project, the administrator or the agent itself) and the file. Subfolders without an entry of their own are named there. The tooltips show the full explanation, and the full path, position and value.
+- Clicking the file opens a `.json` or `.md` source in its default application; other files, including `.toml`, are only shown in the file manager. Access that follows from the settings as a whole has no file.
+- Under *Whole computer*, several MCP servers share one row, and so do several plugins. The opened row names each with the agent it belongs to.
 - Clicking the path shows the folder in the file manager.
 
 Access is what the configuration says: deny rules beat ask rules, ask rules beat allow rules. A prompt before writing is derived from Claude Code's permission mode.
@@ -104,7 +106,7 @@ Access is what the configuration says: deny rules beat ask rules, ask rules beat
 
 - *Scan again* repeats the scan. The menu next to it contains the export, the language, the time of the last scan and:
   - *Agents:* detection state, where it was detected, version and a summary, e.g. permission mode and sandbox.
-  - *Not in the tree:* findings without an entry, by reason: missing folder, not effective, only restricting or overridden, no fixed folder, temporary folder.
+  - *Not in the tree:* findings without an entry, by reason: missing folder, not effective, only restricting or overridden, no fixed folder, temporary folder. Each line shows the place or rule, the reason, who set it and the file.
   - *Diagnostics* of the scan.
 - Banners appear for: agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. An internal error is shown with the option to scan again.
 
