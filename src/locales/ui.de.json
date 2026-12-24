@@ -205,7 +205,7 @@
   "ui.scope.disclaimer": "Ein Überblick, keine Garantie",
   "ui.scope.disclaimer.isolate": "So schottest du einen Agenten ab",
   "ui.scope.disclaimer.purpose": "Sie soll dir ein Gefühl dafür geben, was offen steht. Sicherheit stellt sie nicht her.",
-  "ui.scope.disclaimer.source": "Die App zeigt, was deine Agenten laut ihrer Konfiguration dürfen, soweit wir es aus den offiziellen Dokumentationen kennen. Sie verspricht nicht, vollständig oder aktuell zu sein: Bei KI-Agenten kann sich alle paar Tage etwas ändern.",
+  "ui.scope.disclaimer.source": "Die App zeigt, was deine Agenten laut ihrer Konfiguration dürfen, soweit wir es aus den offiziellen Dokumentationen kennen. Wir prüfen die Dokumentationen regelmäßig auf Änderungen und passen die App mit neuen Versionen an. Trotzdem verspricht sie nicht, vollständig oder aktuell zu sein: Bei KI-Agenten kann sich alle paar Tage etwas ändern.",
   "ui.scope.editors": "Editoren und ihre eingebauten Agenten",
   "ui.scope.editors.detail": "Zum Beispiel Cursor, VS Code und WebStorm. Claude Code und Codex als Erweiterung im Editor werden erfasst.",
   "ui.scope.heading": "Was wird geprüft?",
