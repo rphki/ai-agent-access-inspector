@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - New GUI: one compressed tree of all folders with access for all agents, details only for the selected folder, access that is not limited to a folder under "Whole computer". Diagnostics, agent summaries, the export and findings without a folder are in a menu
+- GUI: clicking an agent shows in its row why it has access, in a few words with who set it and the file; the full explanation and position are in tooltips. MCP servers with access to the whole computer share one row, and *Not in the tree* uses the same short lines
 - CI: pull requests and pushes no longer start checks on GitHub, except Dependabot pull requests, which are checked on Ubuntu; audits run weekly, and the platforms can be selected in a manual run
 - CodeQL runs weekly, before a release and on demand instead of on every pull request and push
 - Releases are only built after the full checks (format, Clippy, tests, frontend, audits) have passed on macOS, Windows and Linux
