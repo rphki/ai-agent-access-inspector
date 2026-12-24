@@ -47,6 +47,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | `0.4.0` | cross-platform GitHub releases of the GUI |
 | `0.5.0` | GUI polish (icon, colour scheme, compact overview) |
 | `0.6.0` | ChatGPT/Codex scanner |
+| `0.7.0` | compressed access tree, history of the access, Mistral Vibe scanner, About window and third-party licenses |
 | later | Claude Desktop scanner |
 | `1.0.0` | stable data structure, signed releases, documented extension interface |
 
@@ -68,7 +69,6 @@ What is deliberately not planned is in [SPEC.md](../SPEC.md#out-of-scope).
 - `rust-version` in `Cargo.toml` was raised to `1.88` in phase 5, because the lower value kept `cargo update` from picking security fixes (see [security checks](security-checks.md)). It is still not verified in CI. Decide whether to drop the field or verify it with a CI job.
 - The platform selection in manual CI runs, the checks before a release and `codeql.yml` have not run on GitHub yet. Check CodeQL after its first weekly run and the others at the next release.
 - The docs check ([AI-0007](../change-specs/AI-0007-docs-watch.md)) runs weekly since 2026-12-24. If it is switched off, remove the sentence about regular checks from the disclaimer ([AI-0009](../change-specs/AI-0009-limits-explained.md)).
-- The history ([AI-0008](../change-specs/AI-0008-access-history.md)) should not be released before the known gaps of the scanners are closed: otherwise changes it does not see look like no change.
 - Phase 7: acceptance by installing a release build, and a check by an outside person.
 
 ## 6. Status

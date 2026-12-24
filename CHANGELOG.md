@@ -4,13 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
 ### Added
 
 - GUI: a history of the access. A new state is saved locally whenever a scan differs from the last one; dots mark what was added or removed, earlier states can be browsed, and the menu deletes them. Until now the GUI kept nothing between starts
 - GUI: below warnings about wide access, *Do you need this?* offers a prompt with which you can ask the agent how to limit it, and a link to its documentation
 - GUI: a disclaimer (*An overview, not a guarantee*) and *How reliable are the permissions?*, which explains rules, sandbox and containers for each agent and how to isolate an agent with Docker Sandboxes. Links open the official documentation in the browser
 - Scanner for Mistral Vibe: configuration levels, approval policy (also as restricted by `enabled_agents` and `disabled_agents`), sensitive file patterns, path rules, trusted folders and projects, shell access, the experimental sandbox and MCP servers. Rules that Mistral Vibe ignores or that never match are marked
-
 - GUI: an About window on all systems, in the application menu on macOS and in a new *Help* menu on Windows and Linux, with links to the repository and the author
 - Every release contains the licenses of all third-party libraries: in the About window and as `THIRD-PARTY-LICENSES.txt` in the CLI archives. The build stops if a license is not approved
 
@@ -117,7 +118,8 @@ First release: a command line tool that shows which folders Claude Code can acce
 - Release workflow for CLI archives (macOS, Linux, Windows) with checksums
 - Documentation: roadmap, architecture, data model, Claude Code scanner specification, onboarding, release process, security checks, `SECURITY.md`
 
-[Unreleased]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.1.0...v0.4.0
