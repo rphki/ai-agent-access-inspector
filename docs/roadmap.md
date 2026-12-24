@@ -27,7 +27,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | Codex app state | `.codex-global-state.json` is read heuristically, only the keys holding project folders and the permission mode selected in the app (decided 2026-11-03), with at most medium confidence |
 | Mistral Vibe | one scanner `mistral-vibe` for the local agent (decided 2026-12-24, [AI-0004](../change-specs/AI-0004-mistral-vibe-scanner.md)); the experimental sandbox and the undocumented `local_projects.toml` get at most medium confidence |
 | Undocumented sources | kept and marked; they may add access but never make it look smaller (decided 2026-12-24, [AI-0011](../change-specs/AI-0011-undocumented-sources.md)) |
-| Third-party licenses | shipped with every release; only approved licenses; no AppImage (LGPL) and no MSI (MS-RL) (decided 2026-12-24, [AI-0014](../change-specs/AI-0014-about-licenses.md)) |
+| Third-party licenses | shipped with every release; only approved licenses; no AppImage (LGPL) and no MSI (MS-RL) (decided 2026-12-24, [AI-0015](../change-specs/AI-0015-about-licenses.md)) |
 | CI | pull requests start no checks, except those from Dependabot; full checks on all platforms before every release (decided 2026-12-22, see [AGENTS.md](../AGENTS.md#checks-and-security)) |
 | Working method | change specs instead of phases, `AGENTS.md` as the only instruction file (decided 2026-12-22, [AI-0001](../change-specs/AI-0001-docs-foundation.md)) |
 

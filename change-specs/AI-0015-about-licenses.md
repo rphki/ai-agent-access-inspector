@@ -1,4 +1,4 @@
-# AI-0014: About window and third-party licenses
+# AI-0015: About window and third-party licenses
 
 - **Status:** Implemented
 - **Type:** Feature

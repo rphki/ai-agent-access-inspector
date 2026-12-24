@@ -2,7 +2,7 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
-## AI-0014 – About window and licenses (2026-12-24)
+## AI-0015 – About window and licenses (2026-12-24)
 
 | Topic | Check | Result |
 |---|---|---|
