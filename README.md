@@ -6,6 +6,7 @@ It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **M
 
 - **Read-only:** it never changes agent configuration and never runs the agent or its MCP servers.
 - **Local:** no network access, no telemetry, no account. Nothing leaves your computer unless you export a report yourself.
+- **With a history:** the application remembers earlier states on your computer and marks what was added or removed since the last one.
 - **Explained:** every finding names its source file and position, says what it means and warns about broad or sensitive grants.
 
 ![Access tree with the details of a folder](docs/images/overview.png)
@@ -79,6 +80,10 @@ On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare wi
 ## Usage
 
 Start the application. It scans immediately; *Scan again* repeats the scan after you changed a configuration.
+
+**History:** whenever a scan finds other access than the last one, the application saves the new state. An orange dot with a plus marks what was added, one with a minus what is gone. The arrows above the tree show earlier states. They are stored in one file on your computer that contains folder names in clear text, also of projects you have deleted, but no configuration contents or credentials. *Delete history …* in the menu removes it ([details](docs/privacy.md#7-history)).
+
+**Do you need this?** Below warnings about wide access you find a prompt to copy, with which you can ask the agent how to limit it. The application itself changes nothing.
 
 **Export:** *Export …* in the menu saves the report as Markdown (readable, in the GUI language) or JSON (machine-readable). Before saving you choose how paths appear: full, with the home directory as `~`, or additionally with anonymised user names. Secrets such as tokens are always redacted. What is read and what is never shown is described in [docs/privacy.md](docs/privacy.md).
 

@@ -28,10 +28,23 @@ export interface Access {
   shell: boolean;
   /** Patterns, if only matching files are covered. */
   patterns: string[];
+  /** Set if there is no access beyond the patterns. */
+  onlyPatterns: boolean;
   /** Places below that the agent may read but not change. */
   readOnly: string[];
   /** Places below that the agent may not read. */
   blocked: string[];
+  /** Set by `history.ts` if this differs from the state before. */
+  change?: AccessChange;
+}
+
+export interface AccessChange {
+  more: boolean;
+  less: boolean;
+  /** The access before; `null` if there was none. */
+  was: Access | null;
+  /** The access is gone; `read` and `write` say what it was. */
+  gone: boolean;
 }
 
 export interface Location {
@@ -44,6 +57,8 @@ export interface Location {
   /** Findings for folders below with the same access, which get no entry of their own. */
   folded: Finding[];
   attention: boolean;
+  /** Set by `history.ts`: no access any more, only shown as removed. */
+  gone?: "removed" | "missing";
 }
 
 export interface TreeNode {
@@ -105,7 +120,7 @@ function join(parts: string[]): string {
   return parts.length === 1 && parts[0].endsWith(":") ? `${parts[0]}\\` : parts.join("\\");
 }
 
-const startsWith = (path: string[], prefix: string[]) =>
+export const startsWith = (path: string[], prefix: string[]) =>
   prefix.length <= path.length && prefix.every((part, index) => part === path[index]);
 
 /** Shortens the home directory to `~`. */
@@ -194,7 +209,7 @@ function ruleApplies(rule: Entry, grant: Entry, os: OperatingSystem): boolean {
   );
 }
 
-const comparable = (parts: string[], os: OperatingSystem) =>
+export const comparable = (parts: string[], os: OperatingSystem) =>
   os === "linux" ? parts : parts.map((part) => part.toLowerCase());
 
 /** The part of a rule from its first wildcard on, e.g. `**\/*.env`. */
@@ -339,6 +354,7 @@ export function accessView(report: ScanReport): AccessView {
         inheritedFrom: own.length === 0 ? nearest.parts[nearest.parts.length - 1] : null,
         shell: false,
         patterns: [...new Set(extra.map((e) => patternOf(e.finding)))],
+        onlyPatterns: full.length === 0,
         readOnly: [],
         blocked: [],
       });
@@ -418,10 +434,10 @@ export function accessView(report: ScanReport): AccessView {
     }
   }
 
-  return { tree: buildTree(kept, home === null ? null : comparable(segments(home), os)), computer: computerAccess(everything, levelsOf), hidden, home };
+  return { tree: treeOf(kept.map((place) => place.location), os, home), computer: computerAccess(everything, levelsOf), hidden, home };
 }
 
-function bySubjectName(a: Access, b: Access): number {
+export function bySubjectName(a: Access, b: Access): number {
   const rank = (s: Subject) => (s.mcpServer ? 1 : s.plugin ? 2 : 0);
   const name = (s: Subject) => `${s.agentName} ${s.mcpServer ?? s.plugin ?? ""}`;
   return rank(a.subject) - rank(b.subject) || name(a.subject).localeCompare(name(b.subject));
@@ -464,6 +480,7 @@ function computerAccess(findings: Finding[], levelsOf: (f: Finding) => { read: L
     inheritedFrom: null,
     shell: own.every((f) => SHELL_KEYS.includes(f.explanation.key)),
     patterns: [],
+    onlyPatterns: false,
     readOnly: [],
     blocked: [],
   }));
@@ -484,6 +501,16 @@ interface Place {
   key: string[];
   parts: string[];
   location: Location;
+}
+
+export const locationKey = (path: string, os: OperatingSystem) => comparable(segments(path), os);
+
+export function treeOf(locations: Location[], os: OperatingSystem, home: string | null): TreeNode[] {
+  const places = locations.map((location) => {
+    const parts = segments(location.path);
+    return { key: comparable(parts, os), parts, location };
+  });
+  return buildTree(places, home === null ? null : comparable(segments(home), os));
 }
 
 /** Nests the places by path; levels that neither grant nor branch are merged into one label. */
@@ -533,6 +560,10 @@ export function allNodes(tree: TreeNode[]): TreeNode[] {
   return tree.flatMap((node) => [node, ...allNodes(node.children)]);
 }
 
+export const hasMore = (location: Location | null) => location?.access.some((a) => a.change?.more) ?? false;
+export const hasLess = (location: Location | null) => location?.access.some((a) => a.change?.less) ?? false;
+const isChanged = (location: Location | null) => hasMore(location) || hasLess(location);
+
 /** Up to this many entries the whole tree starts open. */
 const OPEN_LIMIT = 20;
 
@@ -541,6 +572,6 @@ export function initiallyOpen(tree: TreeNode[]): string[] {
   const nodes = allNodes(tree);
   return nodes
     .filter((node) => node.children.length > 0)
-    .filter((node) => nodes.length <= OPEN_LIMIT || allNodes(node.children).some((n) => n.location?.attention))
+    .filter((node) => nodes.length <= OPEN_LIMIT || allNodes(node.children).some((n) => n.location?.attention || isChanged(n.location)))
     .map((node) => node.id);
 }

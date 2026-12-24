@@ -65,7 +65,8 @@ What is deliberately not planned is in [SPEC.md](../SPEC.md#out-of-scope).
 
 - `rust-version` in `Cargo.toml` was raised to `1.88` in phase 5, because the lower value kept `cargo update` from picking security fixes (see [security checks](security-checks.md)). It is still not verified in CI. Decide whether to drop the field or verify it with a CI job.
 - The platform selection in manual CI runs, the checks before a release and `codeql.yml` have not run on GitHub yet. Check CodeQL after its first weekly run and the others at the next release.
-- The docs check ([AI-0007](../change-specs/AI-0007-docs-watch.md)) runs weekly since 2026-12-24. If it is switched off, remove the sentence about regular checks from the disclaimer ([AI-0009](../change-specs/AI-0009-limits-explained.md)).
+- The docs check ([AI-0007](../change-specs/AI-0007-docs-watch.md)) runs on request only. Its weekly run is switched on after the maintainer has reviewed the first issues. The disclaimer ([AI-0009](../change-specs/AI-0009-limits-explained.md)) can mention regular checks from then on.
+- The history ([AI-0008](../change-specs/AI-0008-access-history.md)) should not be released before the known gaps of the scanners are closed: otherwise changes it does not see look like no change.
 - Phase 7: acceptance by installing a release build, and a check by an outside person.
 
 ## 6. Status

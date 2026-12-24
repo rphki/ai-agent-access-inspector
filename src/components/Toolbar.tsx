@@ -6,6 +6,7 @@ import type { Language } from "../i18n";
 import { allDiagnostics } from "../report";
 import type { StoredScan } from "../types/report";
 import { AgentsDialog } from "./AgentsDialog";
+import { ClearHistoryDialog } from "./ClearHistoryDialog";
 import { DiagnosticsDialog } from "./Diagnostics";
 import { ExportDialog } from "./ExportDialog";
 import { HiddenDialog } from "./HiddenDialog";
@@ -16,12 +17,14 @@ interface Props {
   view: AccessView;
   running: boolean;
   onScan: () => void;
+  /** Deletes the history; `null` if there is none. */
+  onClearHistory: (() => Promise<void>) | null;
 }
 
-type OpenDialog = "export" | "agents" | "hidden" | "diagnostics";
+type OpenDialog = "export" | "agents" | "hidden" | "diagnostics" | "history";
 
 /** Scan button and the menu for everything that is not needed at first sight. */
-export function Toolbar({ scan, view, running, onScan }: Props) {
+export function Toolbar({ scan, view, running, onScan, onClearHistory }: Props) {
   const { t, language, setLanguage } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
@@ -105,6 +108,11 @@ export function Toolbar({ scan, view, running, onScan }: Props) {
                 {t("menu.diagnostics", { count: diagnostics.length })}
               </button>
             )}
+            {onClearHistory && (
+              <button type="button" className="plain" onClick={() => show("history")}>
+                {t("menu.clearHistory")}
+              </button>
+            )}
             <label>
               {t("app.language")}
               <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
@@ -119,6 +127,7 @@ export function Toolbar({ scan, view, running, onScan }: Props) {
           </div>
         )}
       </div>
+      {dialog === "history" && onClearHistory && <ClearHistoryDialog onClear={onClearHistory} onClose={close} />}
       {dialog === "export" && <ExportDialog onClose={close} />}
       {dialog === "agents" && <AgentsDialog results={scan.report.results} onClose={close} />}
       {dialog === "hidden" && <HiddenDialog view={view} onClose={close} />}

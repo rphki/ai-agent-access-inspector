@@ -1,5 +1,6 @@
 // The only place that talks to the Tauri backend.
 import { invoke } from "@tauri-apps/api/core";
+import type { History } from "./types/history";
 import type { AppInfo, CommandError, DocPage, ExportFormat, PathPrivacy, StoredScan } from "./types/report";
 
 export const api = {
@@ -13,6 +14,10 @@ export const api = {
   /** Opens a save dialog in the backend; resolves to the written path, or null if cancelled. */
   exportScan: (format: ExportFormat, privacy: PathPrivacy, translations: Record<string, string> | null) =>
     invoke<string | null>("export_scan", { format, privacy, translations }),
+  /** `null` if nothing has been saved yet. */
+  getHistory: () => invoke<History | null>("get_history"),
+  saveHistory: (history: History) => invoke<void>("save_history", { history }),
+  clearHistory: () => invoke<void>("clear_history"),
 };
 
 export function isCommandError(value: unknown): value is CommandError {

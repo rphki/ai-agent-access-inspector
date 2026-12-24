@@ -1,10 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
+import { accessView } from "./access";
 import App from "./App";
+import { EMPTY_HISTORY, record } from "./history";
 import { I18nProvider } from "./i18n";
 import type { Language } from "./i18n";
 import { ALL_AGENTS, CODEX_APP, LINUX_BASIC, MALFORMED, NO_CONFIG, NOT_DETECTED } from "./test/fixtures";
+import type { History } from "./types/history";
 import type { StoredScan } from "./types/report";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -52,6 +55,7 @@ describe("App", () => {
     expect(invokeMock).toHaveBeenCalledWith("run_scan");
     const names = within(tree)
       .getAllByRole("button")
+      .filter((button) => !button.closest(".history"))
       .map((button) => button.textContent);
     expect(names).toEqual(["Whole computer", "app", "docs", "shared"]);
     // The first folder is selected.
@@ -107,6 +111,116 @@ describe("App", () => {
     const detail = screen.getByRole("region", { name: "Whole computer" });
     expect(within(detail).getByText("through shell commands · asks first")).toBeInTheDocument();
     expect(within(detail).getByText(/No sandbox is configured/)).toBeInTheDocument();
+  });
+
+  describe("history", () => {
+    const shared = "/home/alice/shared";
+    const [claude] = LINUX_BASIC.report.results;
+    /** The scan after `shared` was taken out of the settings. */
+    const LESS: StoredScan = {
+      finishedAt: LINUX_BASIC.finishedAt + 86_400_000,
+      report: {
+        ...LINUX_BASIC.report,
+        results: [{ ...claude, findings: claude.findings.filter((f) => f.target.basePath !== shared) }],
+      },
+    };
+    const saved = record(EMPTY_HISTORY, accessView(LINUX_BASIC.report), LINUX_BASIC.report, LINUX_BASIC.finishedAt).history;
+    const savedStates = () =>
+      invokeMock.mock.calls
+        .filter(([command]) => command === "save_history")
+        .map(([, args]) => (args as { history: History }).history.states.length);
+
+    it("saves a state only when something has changed", async () => {
+      backend(LINUX_BASIC);
+      renderApp();
+      const user = userEvent.setup();
+      await screen.findByRole("group", { name: "History" });
+      expect(savedStates()).toEqual([1]);
+      await user.click(screen.getByRole("button", { name: "Scan again" }));
+      expect(savedStates()).toEqual([1]);
+      backend(LESS);
+      await user.click(screen.getByRole("button", { name: "Scan again" }));
+      expect(await screen.findByText("1 less")).toBeInTheDocument();
+      expect(savedStates()).toEqual([1, 2]);
+    });
+
+    it("shows what is gone and lets the user look at earlier states", async () => {
+      backend(LESS, { get_history: saved });
+      renderApp();
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: /^shared ?Removed$/ }));
+      const detail = screen.getByRole("region", { name: "shared" });
+      expect(within(detail).getAllByText("no access any more")).toHaveLength(2);
+      expect(within(detail).getByText(/^What applies to the/)).toBeInTheDocument();
+      expect(within(detail).queryByRole("button", { name: /Show in file manager/ })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Previous state" }));
+      expect(screen.getByText("Earlier state")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "shared" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Previous state" })).toBeDisabled();
+      // Only the access of an earlier state is known, not where it came from.
+      expect(within(detail).queryByRole("button", { name: /^Claude Code/ })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "To the current state" }));
+      expect(screen.queryByText("Earlier state")).not.toBeInTheDocument();
+    });
+
+    it("shows no dots at the next start, only when the state is chosen", async () => {
+      const both = record(saved, accessView(LESS.report), LESS.report, LESS.finishedAt).history;
+      backend(LESS, { get_history: both });
+      renderApp();
+      const user = userEvent.setup();
+      const time = await screen.findByTitle("All states");
+      expect(savedStates()).toEqual([]);
+      expect(screen.queryByRole("img", { name: "Removed" })).not.toBeInTheDocument();
+      await user.click(time);
+      const list = screen.getByRole("list", { name: "All states" });
+      expect(within(list).getAllByRole("button")).toHaveLength(2);
+      await user.click(within(list).getAllByRole("button")[0]);
+      expect(screen.getByRole("button", { name: /^shared ?Removed$/ })).toBeInTheDocument();
+    });
+
+    it("does not overwrite a history it cannot read, until the user deletes it", async () => {
+      backend(LINUX_BASIC, { get_history: { kind: "historyUnreadable", detail: "history.json" } });
+      renderApp();
+      const user = userEvent.setup();
+      expect(await screen.findByText(/The history cannot be read/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "shared" })).toBeInTheDocument();
+      expect(savedStates()).toEqual([]);
+
+      await user.click(screen.getByRole("button", { name: "More" }));
+      await user.click(screen.getByRole("button", { name: "Delete history …" }));
+      const dialog = screen.getByRole("dialog", { name: "Delete history" });
+      expect(invokeMock).not.toHaveBeenCalledWith("clear_history");
+      await user.click(within(dialog).getByRole("button", { name: "Delete history" }));
+      expect(invokeMock).toHaveBeenCalledWith("clear_history");
+      expect(screen.queryByText(/The history cannot be read/)).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Scan again" }));
+      expect(savedStates()).toEqual([1]);
+    });
+
+    it("says so if the history cannot be written", async () => {
+      backend(LINUX_BASIC, { save_history: { kind: "historyNotWritten", detail: "disk full" } });
+      renderApp();
+      expect(await screen.findByText(/could not be written\. Details: disk full/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "shared" })).toBeInTheDocument();
+    });
+  });
+
+  it("asks below a warning whether the access is needed and copies a prompt", async () => {
+    backend(LINUX_BASIC);
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "whole computer" }));
+    const button = screen.getByRole("button", { name: "Do you need this?" });
+    expect(screen.queryByText(/^According to your settings/)).not.toBeInTheDocument();
+    await user.click(button);
+    const prompt = screen.getByText(/^According to your settings/).textContent;
+    await user.click(screen.getByRole("button", { name: "Copy prompt" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(prompt);
+    await user.click(screen.getByRole("link", { name: "Claude Code documentation" }));
+    expect(invokeMock).toHaveBeenCalledWith("open_documentation", { page: "claudePermissions" });
   });
 
   it("lists what is not in the tree in a dialog", async () => {
