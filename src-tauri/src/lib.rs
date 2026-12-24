@@ -26,6 +26,9 @@ pub fn run() {
             commands::open_source_file,
             commands::open_documentation,
             commands::export_scan,
+            commands::get_history,
+            commands::save_history,
+            commands::clear_history,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the application");

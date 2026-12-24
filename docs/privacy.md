@@ -9,6 +9,7 @@ The AI Agent Access Inspector works locally and only reads. This page describes 
 - No program is executed: neither the agent nor configured MCP servers or helper programs.
 - Links to documentation open in your browser, only when you click them. The address is fixed and contains nothing about you or your configuration.
 - Exports are only written on an explicit action, to the file you choose.
+- The GUI remembers earlier access states in one file on your computer (section 7). You can delete it in the menu.
 
 ## 2. What is read
 
@@ -57,7 +58,23 @@ Limits: anonymisation replaces the home directory and names in user directories.
 
 ## 6. Where data stays
 
-- The GUI keeps the last scan in memory only; it is gone when the application is closed. The chosen language is remembered in the web view's local storage.
-- Nothing is written anywhere except export files you save yourself.
+- The GUI keeps the last scan report in memory only; it is gone when the application is closed. The chosen language is remembered in the web view's local storage.
+- Nothing is written anywhere except the history of the GUI and export files you save yourself. The CLI writes nothing.
+
+## 7. History
+
+The GUI saves a state when the access differs from the last saved one, without asking each time. Everything is in the file `history.json` in the application's local data folder:
+
+| System | Folder |
+|---|---|
+| macOS | `~/Library/Application Support/io.github.rphki.ai-agent-access-inspector` |
+| Linux | `~/.local/share/io.github.rphki.ai-agent-access-inspector` |
+| Windows | `%LOCALAPPDATA%\io.github.rphki.ai-agent-access-inspector` |
+
+- **Contained:** for each of the last 100 states its time, the operating system and app version, the folders and files with access, which agent, MCP server or plugin may read or write there, exceptions and patterns of the rules, and the paths of configuration files that could not be evaluated.
+- **Not contained:** contents of configuration files, commands of MCP servers, tokens or other credentials. Texts taken from rules have passed the redaction of section 4.
+- **Paths are in clear text**, including your user name and the names of projects that you have deleted since. Whoever can read your files can read them there. On macOS and Linux only your user account may read the file.
+- *Delete history …* in the menu deletes the file. The next scan starts a new one. Uninstalling the application may leave the file behind.
+- The history is never part of an export and never leaves the computer through the application. Your own backups may contain it.
 
 See [SECURITY.md](../SECURITY.md) for reporting vulnerabilities and [security-checks.md](security-checks.md) for how these properties are checked in each phase.

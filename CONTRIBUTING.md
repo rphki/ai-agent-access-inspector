@@ -38,7 +38,7 @@ Keep a pull request focused on one change. For larger changes, open an issue fir
 
 ## Project rules
 
-- **Read-only.** The tool never modifies agent configuration or any other file of the scanned system.
+- **Read-only.** The tool never modifies agent configuration or any other file of the scanned system. The GUI writes only its own history file and exports the user saves.
 - **Scanners access the system only through `ScanContext`.** Never use `std::env` or the real home directory directly. Paths are target paths of the scanned system (`analysis::path::TargetPath`); files are read via `context.host_path(...)`, usually through the helpers in `crates/inspector-core/src/read.rs`. This is what makes fixtures for every platform testable on every machine.
 - **Scanners never fail as a whole.** Problems become `Diagnostic`s.
 - **User-facing texts are messages, not strings.** In `inspector-core`, every text shown to users is a `Message` with a key from the English catalog in [`crates/inspector-core/src/model/message.rs`](crates/inspector-core/src/model/message.rs). After changing the catalog, regenerate the English GUI file with `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to [`src/locales/de.json`](src/locales/de.json). The CLI is English only; the GUI is translated into German and English.

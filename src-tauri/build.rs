@@ -10,6 +10,9 @@ const COMMANDS: &[&str] = &[
     "open_source_file",
     "open_documentation",
     "export_scan",
+    "get_history",
+    "save_history",
+    "clear_history",
 ];
 
 fn main() {

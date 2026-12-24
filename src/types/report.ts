@@ -153,8 +153,10 @@ export type CommandErrorKind =
   | "noScan"
   | "pathNotInReport"
   | "openFailed"
-  | "linkFailed"
-  | "exportFailed";
+  | "exportFailed"
+  | "historyUnreadable"
+  | "historyNotWritten"
+  | "linkFailed";
 
 /** Web pages the backend can open, see `src-tauri/src/commands/docs.rs`. */
 export type DocPage =
