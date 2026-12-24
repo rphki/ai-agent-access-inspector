@@ -13,13 +13,14 @@ export function subjectName(subject: Subject, t: T): string {
 
 export type AccessLabel = "read" | "write" | "readWrite" | "unclear";
 
-export function accessLabel({ read, write }: Access): AccessLabel {
+export function accessLabel({ read, write }: Pick<Access, "read" | "write">): AccessLabel {
   if (read && write) return "readWrite";
   if (read) return "read";
   return write ? "write" : "unclear";
 }
 
-function names(paths: string[], t: T): string {
+/** The first names, and how many more there are. */
+export function joinNames(paths: string[], t: T): string {
   const shown = paths.slice(0, MAX_NAMES).join(", ");
   return paths.length > MAX_NAMES ? t("access.more", { paths: shown, count: paths.length - MAX_NAMES }) : shown;
 }
@@ -32,11 +33,11 @@ export function accessNotes(access: Access, t: T): string {
   if (subject.plugin !== null) notes.push(t("access.ofPlugin", { agent: subject.agentName }));
   if (access.inheritedFrom !== null) notes.push(t("access.inherited", { folder: access.inheritedFrom }));
   if (access.shell) notes.push(t("access.shell"));
-  if (access.patterns.length > 0) notes.push(t("access.patterns", { patterns: names(access.patterns, t) }));
+  if (access.patterns.length > 0) notes.push(t("access.patterns", { patterns: joinNames(access.patterns, t) }));
   if (read !== 2 && write !== 2 && (read === 1 || write === 1)) notes.push(t("access.asksAll"));
   else if (write === 1) notes.push(t("access.asksWrite"));
   else if (read === 1) notes.push(t("access.asksRead"));
-  if (access.readOnly.length > 0) notes.push(t("access.readOnly", { paths: names(access.readOnly, t) }));
-  if (access.blocked.length > 0) notes.push(t("access.blocked", { paths: names(access.blocked, t) }));
+  if (access.readOnly.length > 0) notes.push(t("access.readOnly", { paths: joinNames(access.readOnly, t) }));
+  if (access.blocked.length > 0) notes.push(t("access.blocked", { paths: joinNames(access.blocked, t) }));
   return notes.join(" · ");
 }

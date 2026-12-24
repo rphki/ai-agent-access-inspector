@@ -170,7 +170,7 @@ function subjectOf(finding: Finding): Subject {
 
 export const subjectId = (subject: Subject) =>
   JSON.stringify([subject.agentId, subject.mcpServer, subject.plugin]);
-const subjectIdOf = (finding: Finding) => subjectId(subjectOf(finding));
+export const subjectIdOf = (finding: Finding) => subjectId(subjectOf(finding));
 
 const covers = (finding: Finding, kind: "read" | "write") =>
   finding.access === kind || finding.access === "readWrite";
