@@ -302,6 +302,7 @@ Add unit tests next to the code for parsing details that a fixture would make ha
 - `CHANGELOG.md`: an entry under `Unreleased`.
 - `README.md`: the table of supported agents.
 - The GUI: a text `ui.scope.covers.<scanner-id>` in `src/locales/ui.*.json` and the usual configuration folder in `src/components/SupportedAgents.tsx`.
+- The review question: its documentation page in `src/components/ReviewQuestion.tsx`.
 - The explanation of its permissions: an entry in `src/components/RightsDialog.tsx`, texts `ui.rights.<scanner-id>.*` and its documentation pages in `src-tauri/src/commands/docs.rs`.
 
 ## 8. Checks

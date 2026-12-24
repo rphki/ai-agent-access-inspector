@@ -70,7 +70,7 @@ Without a sandbox, an agent can reach everything the user can reach through shel
 
 ## GUI
 
-The GUI always scans the real system with all scanners for real agents. It scans on start; *Scan again* repeats the scan. The last scan is kept in memory only.
+The GUI always scans the real system with all scanners for real agents. It scans on start; *Scan again* repeats the scan. The last scan report is kept in memory only; what is remembered between starts is described under [History](#history).
 
 ### Access tree
 
@@ -82,6 +82,23 @@ The left side shows one tree for all agents, with only the folders an agent or M
 - *Whole computer* at the top stands for access that is not limited to a folder: shell commands, MCP servers, plugins, reading in Codex's sandbox, Mistral Vibe's file tools outside its working folder.
 - A warning sign marks entries with warnings of medium or high severity, and closed branches that contain one.
 - Small trees (up to 20 entries) start fully open, larger ones only where there is a warning. The first folder is selected.
+
+### History
+
+The GUI remembers who had access to what and shows what has changed. After every scan, also the one at the start, it saves a new state if the access differs from the last saved one; otherwise nothing is saved.
+
+- A bar above the tree shows the time of the state and how many places have more or less access than before. Its arrows step through the states, its date opens the list of all.
+- A dot with a plus marks a place or an agent with more access than in the state before, a dot with a minus one with less. What is gone stays visible very faintly. A closed branch shows the dots of what is inside. The details name the access before.
+- If only one of several agents lost its access, the folder itself stays normal.
+- After the next start without a change the dots are gone. They appear again when a state is chosen in the history.
+- An earlier state shows only the access: no sources, warnings or review question.
+- For the first difference after an update of the app, the dots are grey and a notice says that new rules of the app are the probable reason.
+- If a configuration file cannot be evaluated any more, the agent keeps its last valid access, nothing is saved for it, and a notice names the file. Changes of other agents are saved as usual.
+- If a folder was deleted, its access counts as gone, with that reason.
+- Compared is the resulting access, not the configuration: a rule that is moved or repeats another one is no change. Folders that Codex protects by itself, such as `.git`, are not compared.
+- The last 100 states are kept, in one file on this computer. *Delete history …* in the menu removes them. A history file that cannot be read is reported and never overwritten.
+
+What the file contains: [docs/privacy.md](docs/privacy.md#7-history). The CLI has no history, and an export never contains it.
 
 ### Checked agents
 
@@ -104,6 +121,7 @@ The right side shows the selected entry:
 
 - Each agent and MCP server with *Read*, *Write*, *Read + write* or *Unclear*, including access through a folder above. A line below names conditions and exceptions: prompts, read-only or blocked places, patterns.
 - Warnings, except informational ones.
+- Below warnings about wide access, *Do you need this?* opens a prompt to copy and links to the documentation of the agents concerned, see [Review question](#review-question).
 - Clicking an agent opens its reasons in place, one agent at a time: a short reason, who set it (the user, a project, the administrator or the agent itself) and the file. Subfolders without an entry of their own are named there. The tooltips show the full explanation, and the full path, position and value.
 - Clicking the file opens a `.json` or `.md` source in its default application; other files, including `.toml`, are only shown in the file manager. Access that follows from the settings as a whole has no file.
 - Under *Whole computer*, several MCP servers share one row, and so do several plugins. The opened row names each with the agent it belongs to.
@@ -111,12 +129,17 @@ The right side shows the selected entry:
 
 Access is what the configuration says: deny rules beat ask rules, ask rules beat allow rules. A prompt before writing is derived from Claude Code's permission mode.
 
+### Review question
+
+The question *Do you need this?* appears once per entry, closed, and only below warnings of medium or high severity about wide access: the home directory, the file system or a drive, personal folders, credential locations, modes without prompts, a shell without a sandbox. Opened, it offers a prompt with which the user can ask the agent how to limit the access according to its own documentation, without changing anything yet. The path is the only part of the prompt that comes from the scan. The app recommends no settings, gives no rating and changes nothing.
+
 ### Menu
 
 - *Scan again* repeats the scan. The menu next to it contains the export, the language, the time of the last scan and:
   - *Agents:* detection state, where it was detected, version and a summary, e.g. permission mode and sandbox.
   - *Not in the tree:* findings without an entry, by reason: missing folder, not effective, only restricting or overridden, no fixed folder, temporary folder. Each line shows the place or rule, the reason, who set it and the file.
   - *Diagnostics* of the scan.
+  - *Delete history …*, after a confirmation.
 - Banners appear for: agent without relevant configuration, partially successful scan, unreadable files, invalid configuration. An internal error is shown with the option to scan again.
 
 ### Language and accessibility
@@ -175,6 +198,7 @@ Each release contains GUI installers and CLI archives for macOS (Apple Silicon a
 - MCP servers can reach everything the user can reach, regardless of their arguments.
 - Only the local agent is covered, not the connectors or uploads of ChatGPT.
 - Heuristic sources, such as project lists and app state, may change without notice.
+- The history shows differences between scans, not when a change was made or by whom. What the scanners do not evaluate does not appear as a change.
 - Redaction and anonymisation can miss something. Read an export before sharing it.
 - The GUI has been tested mainly on macOS.
 

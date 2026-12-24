@@ -27,6 +27,16 @@ export interface AccessRow {
   note: string;
   label: AccessLabel;
   lines: SourceLine[];
+  /** Differences from the state before; `null` if there are none. */
+  change: RowChange | null;
+}
+
+export interface RowChange {
+  more: boolean;
+  less: boolean;
+  gone: boolean;
+  /** The access before, if there was some and the row still has access. */
+  was: string;
 }
 
 /** Files in which the agents themselves keep what they have seen or the user has confirmed. */
@@ -160,19 +170,23 @@ export function accessRows(location: Location, isComputer: boolean, home: string
         source,
       })),
     );
+    const change = rowChange(access, t);
     return {
       id: subjectId(access.subject),
       name: subjectName(access.subject, t),
-      note: accessNotes(access, t),
+      note: change?.gone ? t(location.gone === "missing" ? "history.folderMissing" : "history.gone") : accessNotes(access, t),
       label: accessLabel(access),
       lines: merge(drafts, home, t),
+      change,
     };
   };
 
   /** Many servers or plugins with access to the whole computer share one row. */
-  const grouped = (kind: "mcp" | "plugins", members: Access[]): AccessRow[] => {
+  const grouped = (kind: "mcp" | "plugins", all: Access[]): AccessRow[] => {
+    const members = all.filter((access) => !access.change?.gone);
+    const gone = all.filter((access) => access.change?.gone).map(single);
     if (members.length < 2) {
-      return members.map(single);
+      return [...members.map(single), ...gone];
     }
     const drafts = members.flatMap((access) =>
       findingsOf(access, location.findings).flatMap((finding) =>
@@ -187,6 +201,8 @@ export function accessRows(location: Location, isComputer: boolean, home: string
     );
     const read = members.some((a) => a.read) ? 2 : 0;
     const write = members.some((a) => a.write) ? 2 : 0;
+    const more = members.some((a) => a.change?.more);
+    const less = members.some((a) => a.change?.less);
     return [
       {
         id: kind,
@@ -194,7 +210,9 @@ export function accessRows(location: Location, isComputer: boolean, home: string
         note: t(`group.${kind}.note`),
         label: accessLabel({ read, write }),
         lines: merge(drafts, home, t),
+        change: more || less ? { more, less, gone: false, was: "" } : null,
       },
+      ...gone,
     ];
   };
 
@@ -207,6 +225,20 @@ export function accessRows(location: Location, isComputer: boolean, home: string
     ...grouped("mcp", access.filter((a) => a.subject.mcpServer !== null)),
     ...grouped("plugins", access.filter((a) => a.subject.plugin !== null)),
   ];
+}
+
+function rowChange(access: Access, t: T): RowChange | null {
+  const { change } = access;
+  if (!change) {
+    return null;
+  }
+  const { more, less, gone, was } = change;
+  if (gone || !was) {
+    return { more, less, gone, was: "" };
+  }
+  const label = accessLabel(was);
+  const before = label === accessLabel(access) ? accessNotes(was, t) || t("history.noLimits") : t(`access.label.${label}`);
+  return { more, less, gone, was: t("history.was", { access: before }) };
 }
 
 function startedBy(subject: Subject, finding: Finding, source: FindingSource, t: T): string {

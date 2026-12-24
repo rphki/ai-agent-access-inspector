@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window may only call the inspector's own read-only commands.",
+  "description": "The main window may only call the inspector's own commands. None of them changes agent configuration.",
   "windows": [
     "main"
   ],
@@ -13,6 +13,9 @@
     "allow-open-path-in-file-manager",
     "allow-open-source-file",
     "allow-open-documentation",
-    "allow-export-scan"
+    "allow-export-scan",
+    "allow-get-history",
+    "allow-save-history",
+    "allow-clear-history"
   ]
 }

@@ -2,6 +2,22 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0008 – History and review question (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Writing a file | first file the GUI writes without a dialog: one fixed name in the app's data folder, written next to the old one and renamed; mode `0600` on Unix; the frontend passes no path | tests in `commands/history.rs` |
+| Data kept | computed access only; no finding, value, position or message is stored, unknown fields are dropped | tests in `history.test.ts` and `commands/history.rs` |
+| Damaged or newer history | reported, not overwritten; only the user can delete it | tests in `commands/history.rs`, `App.test.tsx` |
+| Agent configuration | the new commands touch nothing but the history file | code review |
+| Opening paths | unchanged: only paths of the last scan report; entries of earlier states offer no button to open them | tests in `App.test.tsx`; review of `open.rs` |
+| Prompt to copy | contains only a cleaned path from the scan; copying needs a click and no additional permission | tests in `question.test.ts`, `App.test.tsx` |
+| Dependencies | none new | `Cargo.lock`, `pnpm-lock.yaml` unchanged |
+
+Tried with an invented configuration in a debug build on Linux: the first start saved a state, a second one without a change saved nothing, a removed folder added a state and appeared as gone.
+
+Open: not tried on macOS and Windows, nor copying in the system web views. On Windows the file has the permissions of the user's profile.
+
 ## AI-0009 – Limits explained (2026-12-24)
 
 | Topic | Check | Result |

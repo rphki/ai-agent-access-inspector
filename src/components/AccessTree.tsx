@@ -1,24 +1,31 @@
-import { COMPUTER_ID } from "../access";
-import type { AccessView, TreeNode } from "../access";
+import type { ReactNode } from "react";
+import { allNodes, COMPUTER_ID, hasLess, hasMore } from "../access";
+import type { Location, TreeNode } from "../access";
 import { useI18n } from "../i18n";
-import { ChevronIcon, ComputerIcon, FileIcon, FolderIcon, WarningIcon } from "./icons";
+import { ChangeIcon, ChevronIcon, ComputerIcon, FileIcon, FolderIcon, WarningIcon } from "./icons";
 
 interface Props {
-  view: AccessView;
+  view: { tree: TreeNode[]; computer: Location | null };
   selectedId: string | null;
   isOpen: (id: string) => boolean;
   onToggle: (id: string) => void;
   onSelect: (id: string) => void;
 }
 
+interface TreeProps extends Props {
+  /** Shown between the heading and the tree. */
+  children?: ReactNode;
+}
+
 /** The compressed tree of all folders with access (SPEC.md, Access tree). */
-export function AccessTree({ view, selectedId, isOpen, onToggle, onSelect }: Props) {
+export function AccessTree({ view, selectedId, isOpen, onToggle, onSelect, children }: TreeProps) {
   const { t } = useI18n();
   return (
     <nav className="access-tree" aria-labelledby="tree-heading">
       <h1 id="tree-heading">{t("tree.heading")}</h1>
+      {children}
       {view.computer && (
-        <div className="row computer" data-selected={selectedId === COMPUTER_ID}>
+        <div className={rowClass("row computer", view.computer)} data-selected={selectedId === COMPUTER_ID}>
           <button
             type="button"
             className="plain row-name"
@@ -27,7 +34,7 @@ export function AccessTree({ view, selectedId, isOpen, onToggle, onSelect }: Pro
           >
             <ComputerIcon />
             <span className="name">{t("tree.computer")}</span>
-            {view.computer.attention && <Attention />}
+            <Marks locations={[view.computer]} />
           </button>
         </div>
       )}
@@ -48,10 +55,11 @@ function Branch({ nodes, ...props }: { nodes: TreeNode[] } & Omit<Props, "view">
       {nodes.map((node) => {
         const open = node.children.length > 0 && isOpen(node.id);
         const { location } = node;
-        const attention = location?.attention || (!open && hasAttention(node.children));
+        // A closed branch also stands for what is inside.
+        const marks = <Marks locations={(open ? [node] : allNodes([node])).flatMap((n) => n.location ?? [])} />;
         return (
           <li key={node.id}>
-            <div className="row" data-selected={selectedId === node.id}>
+            <div className={rowClass("row", location)} data-selected={selectedId === node.id}>
               {node.children.length > 0 && (
                 <button
                   type="button"
@@ -73,13 +81,13 @@ function Branch({ nodes, ...props }: { nodes: TreeNode[] } & Omit<Props, "view">
                 >
                   {location.isFile ? <FileIcon /> : <FolderIcon />}
                   <span className="name">{node.label}</span>
-                  {attention && <Attention />}
+                  {marks}
                 </button>
               ) : (
                 // The toggle next to it does the same and is the one for keyboard and screen reader.
                 <span className="row-name group" onClick={() => onToggle(node.id)}>
                   <span className="name">{node.label}</span>
-                  {attention && <Attention />}
+                  {marks}
                 </span>
               )}
             </div>
@@ -91,8 +99,35 @@ function Branch({ nodes, ...props }: { nodes: TreeNode[] } & Omit<Props, "view">
   );
 }
 
-const hasAttention = (nodes: TreeNode[]): boolean =>
-  nodes.some((node) => node.location?.attention || hasAttention(node.children));
+const rowClass = (base: string, location: Location | null) => (location?.gone ? `${base} gone` : base);
+
+function Marks({ locations }: { locations: Location[] }) {
+  return (
+    <>
+      <Changes more={locations.some(hasMore)} less={locations.some(hasLess)} />
+      {locations.some((location) => location.attention) && <Attention />}
+    </>
+  );
+}
+
+/** Dots for access that is new or gone since the state before. */
+export function Changes({ more, less }: { more: boolean; less: boolean }) {
+  const { t } = useI18n();
+  return (
+    <>
+      {more && (
+        <span className="change" role="img" aria-label={t("history.more")}>
+          <ChangeIcon kind="more" />
+        </span>
+      )}
+      {less && (
+        <span className="change" role="img" aria-label={t("history.less")}>
+          <ChangeIcon kind="less" />
+        </span>
+      )}
+    </>
+  );
+}
 
 function Attention() {
   const { t } = useI18n();
