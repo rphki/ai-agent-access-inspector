@@ -40,7 +40,7 @@ The MCP servers configured for these agents are included.
 
 The application shows one tree of all folders your agents have access to, and nothing else: no empty levels, no irrelevant folders. *Whole computer* at the top stands for access that is not limited to a folder, for example through shell commands without a sandbox or MCP servers.
 
-Selecting a folder shows which agents and MCP servers can **read** or **write** there, whether they ask first, and what is excepted. Warnings point out broad or sensitive grants, such as the whole home directory or credential folders. *Where does this come from?* names the configuration file, the position and the original rule behind each access.
+Selecting a folder shows which agents and MCP servers can **read** or **write** there, whether they ask first, and what is excepted. Warnings point out broad or sensitive grants, such as the whole home directory or credential folders. Clicking an agent shows in a few words why it has access, who set it and in which file. The tooltip of the file shows the position and the original rule.
 
 ![Details of a folder with the configuration sources](docs/images/results-detail.png)
 

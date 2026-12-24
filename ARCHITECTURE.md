@@ -44,7 +44,7 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | `crates/inspector-cli/src/main.rs` | the CLI |
 | `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `export.rs`) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
-| `src/` | GUI: `App.tsx`, `components/`, `access.ts` (access tree), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
+| `src/` | GUI: `App.tsx`, `components/`, `access.ts` (access tree), `sources.ts` (reasons for access), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
 | `src/demo/backend.ts` | replaces the backend for `pnpm dev:demo` (GUI in the browser with fixture data) |
 | `fixtures/<agent>/<case>/` | simulated systems with invented data and a reviewed `expected.json` |
 
@@ -186,7 +186,7 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 ### 8.3 Frontend
 
 - `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](docs/findings-model.md) by hand.
-- `src/access.ts` computes the access tree from the findings: access per folder and agent, compression, and the findings that are not in the tree. `src/report.ts` derives the states shown as banners. Both contain no UI code. Reasons for the rules: [AI-0003](change-specs/AI-0003-access-tree.md).
+- `src/access.ts` computes the access tree from the findings: access per folder and agent, compression, and the findings that are not in the tree. `src/sources.ts` turns the findings behind an access into short lines with reason, origin and file; every explanation key of the core needs a text `ui.reason.*` (checked by a test). `src/report.ts` derives the states shown as banners. They contain no UI code. Reasons for the rules: [AI-0003](change-specs/AI-0003-access-tree.md).
 - `src/components/` holds the tree (`AccessTree`), the details (`LocationDetail`), the list of checked agents with the disclaimer (`SupportedAgents`), the explanation of the permissions (`RightsDialog`), the toolbar with its menu (`Toolbar`) and the dialogs.
 - Translation (`src/i18n.tsx`): core messages are translated by key with their parameters inserted verbatim, falling back to the English text the core sent. `src/locales/en.json` is generated from `CATALOG` (test `gui_catalog_is_in_sync`); `de.json` and the GUI texts `ui.*.json` are maintained by hand. The language follows the system language and can be switched; the choice is kept in `localStorage`.
 - The content security policy in `tauri.conf.json` allows only the app's own scripts and the IPC channel; there are no remote sources.

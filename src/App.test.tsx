@@ -79,10 +79,24 @@ describe("App", () => {
 
     await user.click(within(detail).getByRole("button", { name: "~/shared: Show in file manager" }));
     expect(invokeMock).toHaveBeenCalledWith("open_path_in_file_manager", { path: "/home/alice/shared" });
-    await user.click(within(detail).getByText("Where does this come from?"));
-    expect(within(detail).getByText(/Additional working directory/)).toBeVisible();
-    await user.click(within(detail).getAllByRole("button", { name: /^Open / })[0]);
-    expect(invokeMock).toHaveBeenCalledWith("open_source_file", { path: expect.stringMatching(/^\/home\/alice\//) });
+    // The reasons open in the row of the agent, one row at a time.
+    expect(within(detail).queryByText("Additional working folder")).not.toBeInTheDocument();
+    const agent = within(detail).getByRole("button", { name: /^Claude Code/ });
+    const server = within(detail).getByRole("button", { name: /^MCP server files/ });
+    await user.click(server);
+    expect(within(detail).getByText("Folder granted at start")).toBeInTheDocument();
+    await user.click(agent);
+    expect(agent).toHaveAttribute("aria-expanded", "true");
+    expect(server).toHaveAttribute("aria-expanded", "false");
+    expect(within(detail).getByText("Additional working folder")).toBeInTheDocument();
+    expect(within(detail).getByText("Your settings for Claude Code")).toBeInTheDocument();
+    const file = within(detail).getByRole("button", { name: /^Open / });
+    expect(file).toHaveTextContent("settings.json");
+    expect(file).toHaveAttribute("title", "~/.claude/settings.json: permissions › additionalDirectories: ~/shared");
+    await user.click(file);
+    expect(invokeMock).toHaveBeenCalledWith("open_source_file", { path: "/home/alice/.claude/settings.json" });
+    await user.click(agent);
+    expect(within(detail).queryByText("Additional working folder")).not.toBeInTheDocument();
   });
 
   it("shows the access to the whole computer with its warning", async () => {
@@ -228,11 +242,12 @@ describe("App", () => {
     backend(LINUX_BASIC);
     renderApp("de");
     expect(await screen.findByRole("button", { name: /^Ganzer Computer/ })).toBeInTheDocument();
-    expect(screen.getByText(/Bekanntes Projekt:/)).toBeInTheDocument();
     const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /^Claude Code/ }));
+    expect(screen.getByText("Schon als Projekt benutzt")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mehr" }));
     await user.selectOptions(screen.getByLabelText("Sprache"), "en");
-    expect(screen.getByText(/Known project:/)).toBeInTheDocument();
+    expect(screen.getByText("Already used as a project")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
   });
 

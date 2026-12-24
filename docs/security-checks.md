@@ -13,6 +13,14 @@ Record of the security checks: one per phase, and since [AI-0001](../change-spec
 
 Open: the content of the linked pages is outside the inspector's control.
 
+## AI-0006 – Short reasons in the GUI (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Every access is explained | each agent in the tree has at least one reason; every explanation key has a short text | tests over five fixtures and the whole catalog in `sources.test.ts` |
+| Opening files | unchanged command `open_source_file` with the source path from the report | test in `App.test.tsx` |
+| Rendering untrusted values | names, paths and values are React text or attributes (escaped) | code review |
+
 ## AI-0005 – Supported agents in the GUI (2026-12-24)
 
 | Topic | Check | Result |
