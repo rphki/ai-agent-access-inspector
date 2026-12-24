@@ -7,3 +7,11 @@ The application icon in src-tauri/icons/ is excluded from that license:
 Copyright 2026 Raphael Kirchner. All rights reserved.
 See src-tauri/icons/LICENSE. Forks and redistributed builds must use their
 own icon.
+
+Third-party components
+
+Released builds contain third-party libraries under their own licenses. Their
+copyright notices and license texts are shipped with every build: in the
+application under About > Third-Party Licenses, in the command line archives
+in THIRD-PARTY-LICENSES.txt. The texts in third-party/texts/ belong to the
+components named in third-party/components.json.

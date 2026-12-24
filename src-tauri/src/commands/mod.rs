@@ -21,6 +21,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+use crate::about::{self, AppLink, Language};
 use docs::DocPage;
 use export::ExportFormat;
 use history::History;
@@ -100,6 +101,8 @@ pub struct ScannerInfo {
 #[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     pub name: &'static str,
+    /// Name shown to users, from `tauri.conf.json`.
+    pub product_name: String,
     pub version: &'static str,
     pub operating_system: OperatingSystem,
 }
@@ -154,9 +157,10 @@ pub fn get_scan_details(state: State<'_, AppState>) -> Option<StoredScan> {
 }
 
 #[tauri::command]
-pub fn get_app_info() -> AppInfo {
+pub fn get_app_info(app: AppHandle) -> AppInfo {
     AppInfo {
         name: APP_NAME,
+        product_name: app.package_info().name.clone(),
         version: VERSION,
         operating_system: OperatingSystem::current(),
     }
@@ -208,9 +212,21 @@ pub fn open_source_file(
 /// application itself loads nothing.
 #[tauri::command]
 pub fn open_documentation(page: DocPage, app: AppHandle) -> Result<(), CommandError> {
-    app.opener()
-        .open_url(page.url(), None::<&str>)
-        .map_err(|e| CommandError::new(ErrorKind::LinkFailed, format!("{}: {e}", page.url())))
+    open_url(&app, page.url())
+}
+
+/// Opens one of the pages named in the About window in the default browser.
+#[tauri::command]
+pub fn open_app_link(link: AppLink, app: AppHandle) -> Result<(), CommandError> {
+    open_url(&app, link.url())
+}
+
+/// Shows the native menu in the language chosen in the GUI.
+#[tauri::command]
+pub fn set_menu_language(language: Language, app: AppHandle) {
+    if let Err(error) = about::set_language(&app, language) {
+        eprintln!("The language of the menu could not be changed: {error}");
+    }
 }
 
 /// Exports the last scan. The file is chosen in a save dialog opened here,
@@ -274,6 +290,12 @@ fn data_directory(app: &AppHandle, error: ErrorKind) -> Result<PathBuf, CommandE
     app.path()
         .app_local_data_dir()
         .map_err(|e| CommandError::new(error, e.to_string()))
+}
+
+fn open_url(app: &AppHandle, url: &str) -> Result<(), CommandError> {
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| CommandError::new(ErrorKind::LinkFailed, format!("{url}: {e}")))
 }
 
 fn reveal(path: &std::path::Path) -> Result<(), CommandError> {

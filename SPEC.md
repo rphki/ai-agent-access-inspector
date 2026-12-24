@@ -147,7 +147,12 @@ The question *Do you need this?* appears once per entry, closed, and only below 
 - German and English. The first choice follows the system language, any other language gives English. The language can be switched and is remembered.
 - Paths, rule patterns and other technical values are never translated.
 - Usable by keyboard, with labels for screen readers.
-- The About panel on macOS shows the version, the copyright and the licenses of code and icon.
+
+### About window
+
+- Opened from the application menu on macOS and from the *Help* menu on Windows and Linux. The menu entry follows the language of the GUI.
+- Shows name, icon, version, copyright and licenses of code and icon, a link to the repository and the author's two websites. The links open in the browser. The websites are mentioned nowhere else in the application.
+- *Third-Party Licenses* lists all libraries with version, license, copyright and full license text, without a network connection.
 
 ## CLI
 

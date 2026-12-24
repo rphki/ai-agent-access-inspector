@@ -18,7 +18,7 @@ import type { History } from "./types/history";
 import type { StoredScan } from "./types/report";
 
 export default function App() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [scan, setScan] = useState<StoredScan | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -99,6 +99,11 @@ export default function App() {
       .catch(setError)
       .finally(() => setRunning(false));
   }, [show]);
+
+  useEffect(() => {
+    // The app works without a translated menu.
+    api.setMenuLanguage(language).catch(() => {});
+  }, [language]);
 
   useEffect(() => {
     // Reuse the backend's last scan after a reload; scan on first start.

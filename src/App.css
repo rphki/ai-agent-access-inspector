@@ -991,3 +991,59 @@ fieldset {
   flex-direction: column;
   gap: 12px;
 }
+
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.about h1,
+.licenses h1 {
+  font-size: 1.25rem;
+}
+
+.about-author {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.licenses {
+  padding: 0 20px 20px;
+}
+
+.licenses header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  background: var(--bg);
+}
+
+.licenses li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.licenses summary {
+  cursor: pointer;
+}
+
+.licenses details p,
+.licenses pre {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.licenses pre {
+  font-size: 0.8rem;
+}

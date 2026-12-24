@@ -28,6 +28,9 @@ test("selects checks by file", () => {
     "crates/inspector-cli/Cargo.toml": [...RUST, "cargo-deny"],
     "pnpm-lock.yaml": [...WEB, "npm-audit"],
     ".github/workflows/ci.yml": ["yaml"],
+    "deny.toml": [...RUST, "cargo-deny", "scripts"],
+    "about.toml": ["scripts"],
+    "third-party/components.json": ["scripts"],
     ".githooks/pre-push": ["scripts"],
   };
   for (const [path, expected] of Object.entries(cases)) assert.deepEqual(checksFor(path), expected, path);
@@ -85,9 +88,9 @@ test("selects by mode", options, (t) => {
 
   const zero = "0".repeat(40);
   const tip = commit("deny.toml");
-  assert.deepEqual(selected("push", `refs/heads/x ${tip} refs/heads/x ${zero}\n`), [...RUST, ...WEB, "cargo-deny"]);
+  assert.deepEqual(selected("push", `refs/heads/x ${tip} refs/heads/x ${zero}\n`), [...RUST, ...WEB, "scripts", "cargo-deny"]);
   assert.deepEqual(selected("push", `(delete) ${zero} refs/heads/x ${tip}\n`), []);
-  assert.deepEqual(selected("stop"), [...RUST, ...WEB], "no audits");
+  assert.deepEqual(selected("stop"), [...RUST, ...WEB, "scripts"], "no audits");
 
   git("update-ref", "-d", "refs/remotes/origin/main");
   assert.equal(selected("review").length, 12, "unknown base");

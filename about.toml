@@ -1,0 +1,26 @@
+# Configuration for cargo-about: https://embarkstudios.github.io/cargo-about/
+# Used by scripts/third-party-licenses.mjs, see third-party/README.md.
+
+# All systems a release is built for, so that every build has the same list.
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+]
+# Build scripts and tests are not part of the application.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+# The same licenses as in deny.toml (a test compares both). Only the maintainer
+# approves a new one.
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "Unicode-3.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "Zlib",
+    "MPL-2.0",
+]

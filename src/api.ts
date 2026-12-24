@@ -1,7 +1,8 @@
 // The only place that talks to the Tauri backend.
 import { invoke } from "@tauri-apps/api/core";
 import type { History } from "./types/history";
-import type { AppInfo, CommandError, DocPage, ExportFormat, PathPrivacy, StoredScan } from "./types/report";
+import type { Language } from "./i18n";
+import type { AppInfo, AppLink, CommandError, DocPage, ExportFormat, PathPrivacy, StoredScan } from "./types/report";
 
 export const api = {
   runScan: () => invoke<StoredScan>("run_scan"),
@@ -11,6 +12,9 @@ export const api = {
   openSourceFile: (path: string) => invoke<void>("open_source_file", { path }),
   /** Opens a documentation page in the browser. */
   openDocumentation: (page: DocPage) => invoke<void>("open_documentation", { page }),
+  /** Opens a page named in the About window in the browser. */
+  openAppLink: (link: AppLink) => invoke<void>("open_app_link", { link }),
+  setMenuLanguage: (language: Language) => invoke<void>("set_menu_language", { language }),
   /** Opens a save dialog in the backend; resolves to the written path, or null if cancelled. */
   exportScan: (format: ExportFormat, privacy: PathPrivacy, translations: Record<string, string> | null) =>
     invoke<string | null>("export_scan", { format, privacy, translations }),

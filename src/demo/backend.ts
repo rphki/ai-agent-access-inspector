@@ -41,7 +41,7 @@ function demoHistory(): History {
 
 export async function invoke<T>(command: string): Promise<T> {
   const responses: Record<string, unknown> = {
-    get_app_info: { name: "ai-agent-access-inspector", version: "demo", operatingSystem: "linux" },
+    get_app_info: { name: "ai-agent-access-inspector", productName: "AI Agent Access Inspector", version: "demo", operatingSystem: "linux" },
     get_scan_details: scan,
     run_scan: scan,
     get_history: demoHistory(),

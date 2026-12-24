@@ -23,7 +23,7 @@ function backend(scan: StoredScan | Error, overrides: Record<string, unknown> = 
     }
     switch (command) {
       case "get_app_info":
-        return { name: "ai-agent-access-inspector", version: "0.2.0", operatingSystem: "linux" };
+        return { name: "ai-agent-access-inspector", productName: "App", version: "0.2.0", operatingSystem: "linux" };
       case "get_scan_details":
         return null;
       case "run_scan":

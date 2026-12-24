@@ -58,8 +58,8 @@ Download the file for your system from the [releases page](https://github.com/rp
 | System | File |
 |---|---|
 | macOS 11 or later (Apple Silicon and Intel) | `ai-agent-access-inspector-gui-<version>-macos-universal.dmg` |
-| Windows 10/11 x64 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` (or `.msi`) |
-| Linux x64 | `ai-agent-access-inspector-gui-<version>-linux-x86_64.AppImage` or `…-linux-amd64.deb` |
+| Windows 10/11 x64 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` |
+| Debian, Ubuntu and derivatives, x64 | `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` |
 | command line only | `ai-agent-access-inspector-<version>-<platform>.tar.gz` / `.zip` |
 
 **Check the download** against `SHA256SUMS` from the same release:
@@ -75,7 +75,7 @@ On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare wi
 
 - **macOS:** open the `.dmg` and drag the app to *Applications*. On the first start macOS refuses to open it. Open *System Settings → Privacy & Security*, scroll down and click *Open Anyway* for "AI Agent Access Inspector". Alternatively, in Terminal: `xattr -dr com.apple.quarantine "/Applications/AI Agent Access Inspector.app"`.
 - **Windows:** SmartScreen shows "Windows protected your PC". Click *More info → Run anyway*.
-- **Linux:** make the AppImage executable (`chmod +x ai-agent-access-inspector-gui-*.AppImage`) and start it, or install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. The GUI needs WebKitGTK 4.1 (included in current Ubuntu, Debian and Fedora releases).
+- **Linux:** install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. The GUI needs WebKitGTK 4.1 (included in current Ubuntu and Debian releases). On other distributions, use the command line tool or build the GUI yourself.
 
 ## Usage
 
@@ -137,8 +137,17 @@ cargo test --workspace && pnpm test             # tests
 
 Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md). The threat model is in [docs/threat-model.md](docs/threat-model.md).
 
+## Author
+
+Raphael Kirchner
+
+- Built with AI agents. I teach how in workshops: [rphki.com](https://rphki.com)
+- Consulting for your own software and AI projects: [customwebcode.com](https://customwebcode.com)
+
 ## License
 
 The source code is licensed under [Apache-2.0](LICENSE).
 
 The application icon in [`src-tauri/icons/`](src-tauri/icons/) is excluded: Copyright 2026 Raphael Kirchner, all rights reserved (see [its license](src-tauri/icons/LICENSE) and [NOTICE](NOTICE)). Forks and redistributed builds must use their own icon, for example via `pnpm tauri icon path/to/your-icon.svg`.
+
+The libraries in the released builds have their own licenses. The application lists them under *Help → About* (macOS: application menu) *→ Third-Party Licenses*, the command line archives in `THIRD-PARTY-LICENSES.txt`.

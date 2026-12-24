@@ -10,9 +10,7 @@ GUI installers, built with `pnpm tauri build` in the job `gui`:
 |---|---|
 | `ai-agent-access-inspector-gui-<version>-macos-universal.dmg` | macOS 11+, Apple Silicon and Intel |
 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` | Windows x64, installer (NSIS) |
-| `ai-agent-access-inspector-gui-<version>-windows-x64.msi` | Windows x64, MSI package |
-| `ai-agent-access-inspector-gui-<version>-linux-x86_64.AppImage` | Linux x64, portable (built on Ubuntu 22.04) |
-| `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` | Debian, Ubuntu and derivatives |
+| `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` | Debian, Ubuntu and derivatives (built on Ubuntu 22.04) |
 
 CLI archives, built in the job `build`:
 
@@ -24,7 +22,7 @@ CLI archives, built in the job `build`:
 | `ai-agent-access-inspector-<version>-x86_64-pc-windows-msvc.zip` | Windows x64 |
 | `SHA256SUMS` | SHA-256 checksums of all files |
 
-Each CLI archive contains the binary, `LICENSE`, `README.md` and `CHANGELOG.md`.
+Each CLI archive contains the binary, `LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES.txt`, `README.md` and `CHANGELOG.md`. The GUI shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
 
 Builds are **not signed** yet (roadmap, section 4). The macOS app is signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper; Windows builds carry no signature. The README explains how users open them (*Open Anyway* on macOS, *Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute. Real signing (Apple Developer ID with notarisation, a Windows code signing certificate, both as GitHub secrets) is planned for `1.0.0`.
 
