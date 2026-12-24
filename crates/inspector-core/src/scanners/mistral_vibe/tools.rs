@@ -28,6 +28,24 @@ const FILE_TOOLS: &[(&str, AccessKind)] = &[
 ];
 const EDIT_TOOLS: &[&str] = &["write_file", "edit"];
 
+/// The documented shell tool on Windows is `windows_shell`; Vibe 3.2.9 calls
+/// its tools `powershell` and `git_bash`. The shell counts while one is left.
+const WINDOWS_SHELLS: &[&str] = &["windows_shell", "powershell", "git_bash", "bash"];
+
+/// The `sensitive_patterns` of the file tools without a setting of their own.
+const DEFAULT_SENSITIVE: &[&str] = &[
+    "**/.env",
+    "**/.env.*",
+    "**/.env~",
+    "**/.envrc",
+    "**/.envrc.*",
+    "**/.envrc~",
+];
+
+/// The built-in agent that `enabled_agents` can name; custom agents are not
+/// discovered.
+const DEFAULT_AGENT: &str = "default";
+
 /// How a tool may be used, from least to most.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Access {
@@ -43,6 +61,8 @@ pub(crate) struct Policy {
     name: String,
     /// Every tool call runs without asking and without any rule.
     bypass: bool,
+    /// The policy that `enabled_agents` or `disabled_agents` leaves out.
+    excluded: Option<String>,
 }
 
 impl Policy {
@@ -51,18 +71,24 @@ impl Policy {
             .map(|(_, _, name)| name)
             .filter(|name| POLICIES.contains(name))
             .unwrap_or(ACCEPT_EDITS);
-        let allowed = view.get_bool("/enable_auto_approve") != Some(false);
-        let bypass = allowed
-            && (configured == AUTO_APPROVE
-                || view.get_bool("/bypass_tool_permissions") == Some(true));
-        let name = if configured == AUTO_APPROVE && !allowed {
-            ACCEPT_EDITS
-        } else {
+        let auto = view.get_bool("/enable_auto_approve") != Some(false);
+        let available = |name: &str| (auto || name != AUTO_APPROVE) && policy_listed(view, name);
+        // Which policy replaces an unavailable one is not documented; the
+        // one that asks least is assumed, `auto-approve` only if it is alone.
+        let name = if available(configured) {
             configured
+        } else {
+            [ACCEPT_EDITS, SMART_APPROVE, ASK, AUTO_APPROVE]
+                .into_iter()
+                .find(|name| available(name))
+                .unwrap_or(ACCEPT_EDITS)
         };
+        let bypass = auto
+            && (name == AUTO_APPROVE || view.get_bool("/bypass_tool_permissions") == Some(true));
         Self {
             name: name.into(),
             bypass,
+            excluded: (!policy_listed(view, configured)).then(|| configured.into()),
         }
     }
 
@@ -128,20 +154,63 @@ fn policy_setting<'a>(view: &View<'a>) -> Option<(&'a Layer, &'static str, &'a s
     })
 }
 
+/// The entries of an array of name patterns.
+fn patterns(value: Option<&Value>) -> impl Iterator<Item = &str> {
+    value
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::trim)
+}
+
+/// Whether `enabled_agents` and `disabled_agents` leave the approval policy
+/// available. Lists of the managed configuration apply on top of the others.
+/// Where the documentation does not say how files combine, the reading that
+/// leaves more policies is used: enabled entries add up, and only the highest
+/// `disabled_agents` counts.
+fn policy_listed(view: &View, name: &str) -> bool {
+    let (managed, own): (Vec<&Layer>, Vec<&Layer>) = view
+        .layers
+        .iter()
+        .partition(|layer| layer.level == Level::Managed);
+    [(managed, true), (own, false)]
+        .into_iter()
+        .all(|(layers, managed)| {
+            let enabled: Vec<&str> = layers
+                .iter()
+                .flat_map(|layer| patterns(layer.value.get("enabled_agents")))
+                .collect();
+            if !enabled.is_empty() {
+                return admits(&enabled, name, managed);
+            }
+            let disabled = layers.iter().find_map(|l| l.value.get("disabled_agents"));
+            !patterns(disabled).any(|pattern| name_matches(pattern, name))
+        })
+}
+
+/// Whether a non-empty `enabled_agents` list admits the policy.
+fn admits(enabled: &[&str], name: &str, managed: bool) -> bool {
+    let matches = |name: &str| enabled.iter().any(|pattern| name_matches(pattern, name));
+    // Regular expressions are not evaluated, so they may admit anything.
+    if enabled.iter().any(|pattern| pattern.starts_with("re:")) {
+        return true;
+    }
+    if POLICIES.iter().any(|policy| matches(policy)) {
+        return matches(name);
+    }
+    // A list of agents only allows `ask`. One that names nothing known
+    // changes nothing, unless an administrator set it.
+    (!managed && !matches(DEFAULT_AGENT)) || name == ASK
+}
+
 fn permission<'a>(view: &View<'a>, tool: &str) -> Option<(&'a Layer, &'a str)> {
     view.get_str(&format!("/tools/{tool}/permission"))
 }
 
 /// Whether `enabled_tools` and `disabled_tools` leave the tool on.
 fn available(view: &View, tool: &str) -> bool {
-    let matches = |value: &Value| {
-        value
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .any(|pattern| name_matches(pattern.trim(), tool))
-    };
+    let matches = |value: &Value| patterns(Some(value)).any(|pattern| name_matches(pattern, tool));
     let enabled = view
         .get("/enabled_tools")
         .map(|(_, value)| value)
@@ -182,6 +251,8 @@ pub(crate) fn check(scan: &mut Scan, view: &View) {
             ("outside_workdir", "a string"),
             ("enabled_tools", "an array of strings"),
             ("disabled_tools", "an array of strings"),
+            ("enabled_agents", "an array of strings"),
+            ("disabled_agents", "an array of strings"),
             ("enable_auto_approve", "true or false"),
             ("bypass_tool_permissions", "true or false"),
             ("experimental_enable_sandbox", "true or false"),
@@ -196,7 +267,12 @@ pub(crate) fn check(scan: &mut Scan, view: &View) {
             }
         }
         expect_table(scan, layer, "/tools");
-        for key in ["enabled_tools", "disabled_tools"] {
+        for key in [
+            "enabled_tools",
+            "disabled_tools",
+            "enabled_agents",
+            "disabled_agents",
+        ] {
             let patterns = layer.value.get(key).and_then(Value::as_array);
             for (i, pattern) in patterns.into_iter().flatten().enumerate() {
                 if let Some(pattern) = pattern.as_str().filter(|p| p.trim().starts_with("re:")) {
@@ -243,6 +319,27 @@ pub(crate) fn check(scan: &mut Scan, view: &View) {
     }
 
     let policy = Policy::of(view);
+    if let Some(excluded) = &policy.excluded {
+        let lists = view.layers.iter().find_map(|layer| {
+            ["/enabled_agents", "/disabled_agents"]
+                .into_iter()
+                .find(|pointer| layer.value.pointer(pointer).is_some())
+                .map(|pointer| (*layer, pointer))
+        });
+        if let Some((layer, pointer)) = lists {
+            scan.diagnostic(
+                Diagnostic::new(
+                    DiagnosticLevel::Warning,
+                    DiagnosticCode::IgnoredSetting,
+                    Message::new("diagnostic.mistralVibe.policyExcluded")
+                        .arg("policy", excluded)
+                        .arg("assumed", policy.label()),
+                )
+                .file(layer.path.to_path_buf())
+                .pointer(pointer),
+            );
+        }
+    }
     for tool in EDIT_TOOLS {
         if let Some((layer, value @ ("ask" | "never"))) = permission(view, tool)
             && available(view, tool)
@@ -331,7 +428,8 @@ pub(crate) fn path_rules(scan: &mut Scan, view: &View, policy: &Policy) {
         }
         let denied = deny_rules(scan, view, tool);
         if in_project {
-            report_replaced_denylist(scan, view, tool);
+            report_replaced_list(scan, view, tool, "denylist");
+            report_replaced_list(scan, view, tool, "sensitive_patterns");
         }
         // Another tool that writes as well makes a deny rule pointless.
         let other = EDIT_TOOLS
@@ -364,12 +462,54 @@ pub(crate) fn path_rules(scan: &mut Scan, view: &View, policy: &Policy) {
                 _ => path_rule(scan, tool, *access, &rule, RuleEffect::Deny, policy),
             }
         }
+        // A prompt of one write tool protects nothing while the other one
+        // changes the files without asking.
+        let unasked = other.filter(|other| policy.level(view, other) == Access::Allow);
+        let other_asks: Option<(&str, Vec<String>)> = unasked.map(|other| {
+            let raws = sensitive_rules(scan, view, other)
+                .into_iter()
+                .map(|r| r.raw);
+            (*other, raws.collect())
+        });
+        for rule in sensitive_rules(scan, view, tool) {
+            if in_project && rule.layer.project.is_none() {
+                continue;
+            }
+            match &other_asks {
+                Some((other, raws)) if !policy.bypass && !raws.contains(&rule.raw) => {
+                    scan.diagnostic(
+                        Diagnostic::new(
+                            DiagnosticLevel::Warning,
+                            DiagnosticCode::IneffectiveRule,
+                            Message::new("diagnostic.mistralVibe.partialAsk")
+                                .arg("rule", &rule.raw)
+                                .arg("tool", tool)
+                                .arg("other", other),
+                        )
+                        .file(rule.layer.path.to_path_buf())
+                        .pointer(&rule.pointer),
+                    );
+                }
+                _ => path_rule(scan, tool, *access, &rule, RuleEffect::Ask, policy),
+            }
+        }
     }
 }
 
-/// A project's `denylist` replaces the user's instead of adding to it.
-fn report_replaced_denylist(scan: &mut Scan, view: &View, tool: &str) {
-    let pointer = format!("/tools/{tool}/denylist");
+/// The tool's own `sensitive_patterns`, without the built-in ones.
+fn sensitive_rules<'a>(scan: &mut Scan, view: &View<'a>, tool: &str) -> Vec<Rule<'a>> {
+    let pointer = format!("/tools/{tool}/sensitive_patterns");
+    let Some((layer, _)) = view.get(&pointer) else {
+        return Vec::new();
+    };
+    let mut rules = rules_in(scan, layer, tool, "sensitive_patterns");
+    rules.retain(|rule| !DEFAULT_SENSITIVE.contains(&rule.raw.as_str()));
+    rules
+}
+
+/// A project's list replaces the user's instead of adding to it.
+fn report_replaced_list(scan: &mut Scan, view: &View, tool: &str, key: &str) {
+    let pointer = format!("/tools/{tool}/{key}");
     let mut lists = view
         .layers
         .iter()
@@ -383,7 +523,7 @@ fn report_replaced_denylist(scan: &mut Scan, view: &View, tool: &str) {
                 DiagnosticLevel::Warning,
                 DiagnosticCode::IgnoredSetting,
                 Message::new("diagnostic.mistralVibe.denylistReplaced")
-                    .arg("key", format!("tools.{tool}.denylist"))
+                    .arg("key", format!("tools.{tool}.{key}"))
                     .arg("path", &replaced.path),
             )
             .file(top.path.to_path_buf())
@@ -412,10 +552,12 @@ fn path_rule(
     } else {
         "write"
     };
-    let explanation = format!(
-        "finding.mistralVibe.rule.{kind}.{}",
-        if deny { "deny" } else { "allow" }
-    );
+    let suffix = match effect {
+        RuleEffect::Deny => "deny",
+        RuleEffect::Ask => "ask",
+        _ => "allow",
+    };
+    let explanation = format!("finding.mistralVibe.rule.{kind}.{suffix}");
     let source = scan
         .layer_source(rule.layer, &rule.pointer)
         .raw_value(&rule.raw);
@@ -440,6 +582,14 @@ fn path_rule(
             },
             Severity::High,
             Message::new("warning.mistralVibe.denyIgnored"),
+        ));
+    } else if effect == RuleEffect::Ask && policy.bypass {
+        builder = builder.warning(Warning::new(
+            WarningKind::NotEffective {
+                reason: IneffectiveReason::OverriddenByHigherScope,
+            },
+            Severity::Medium,
+            Message::new("warning.mistralVibe.askIgnored"),
         ));
     }
     scan.finding(builder.build());
@@ -572,7 +722,7 @@ fn auto_approve(scan: &mut Scan, view: &View) {
 
 fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
     let tools: &[&str] = if scan.os() == OperatingSystem::Windows {
-        &["powershell", "git_bash", "bash"]
+        WINDOWS_SHELLS
     } else {
         &["bash"]
     };
@@ -585,6 +735,9 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
     else {
         return;
     };
+    if scan.os() == OperatingSystem::Windows {
+        windows_shell_names(scan, view, policy);
+    }
     let sandboxed = sandbox_enabled(view);
     // The sandbox is undocumented: what it runs without asking is added, but
     // what it blocks does not make the shell look safer.
@@ -638,6 +791,40 @@ fn shell(scan: &mut Scan, view: &View, policy: &Policy) {
         ));
     }
     scan.finding(builder.build());
+}
+
+/// Turning off the shell under only one of its names may not turn it off.
+fn windows_shell_names(scan: &mut Scan, view: &View, policy: &Policy) {
+    let off = |tool: &str| policy.level(view, tool) == Access::None;
+    let documented = off("windows_shell");
+    if documented == (off("powershell") && off("git_bash")) {
+        return;
+    }
+    // Points at the file that names the tool.
+    let found = ["windows_shell", "powershell", "git_bash"]
+        .into_iter()
+        .find_map(|name| {
+            view.layers.iter().find_map(|layer| {
+                ["/disabled_tools", "/tools"]
+                    .into_iter()
+                    .find(|pointer| {
+                        let value = layer.value.pointer(pointer);
+                        value.is_some_and(|value| value.to_string().contains(name))
+                    })
+                    .map(|pointer| (*layer, pointer))
+            })
+        });
+    if let Some((layer, pointer)) = found {
+        scan.diagnostic(
+            Diagnostic::new(
+                DiagnosticLevel::Warning,
+                DiagnosticCode::IgnoredSetting,
+                Message::new("diagnostic.mistralVibe.windowsShellNames"),
+            )
+            .file(layer.path.to_path_buf())
+            .pointer(pointer),
+        );
+    }
 }
 
 /// The file tools outside the working folder, unless `outside_workdir` is `deny`.

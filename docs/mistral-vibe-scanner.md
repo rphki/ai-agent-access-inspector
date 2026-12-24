@@ -1,6 +1,6 @@
 # Specification: Mistral Vibe scanner
 
-This document defines which files the Mistral Vibe scanner reads, which keys it evaluates and how it translates them into findings. Change: [AI-0004](../change-specs/AI-0004-mistral-vibe-scanner.md).
+This document defines which files the Mistral Vibe scanner reads, which keys it evaluates and how it translates them into findings. Changes: [AI-0004](../change-specs/AI-0004-mistral-vibe-scanner.md), [AI-0014](../change-specs/AI-0014-mistral-vibe-restrictions.md).
 
 ## 1. Status and scope
 
@@ -62,9 +62,11 @@ Never read: `.env`, `oidc_tokens*.json`, `mcp_oauth_tokens.json`, `auth_mechanis
 | `bypass_tool_permissions` | same as `auto-approve` |
 | `enable_auto_approve` | `false` turns off `auto-approve` (becomes `accept-edits`) and the bypass |
 | `outside_workdir`, `tools.<tool>.outside_workdir` | access outside the working folder |
+| `enabled_agents`, `disabled_agents` | approval policies that are not available (section 5) |
 | `enabled_tools`, `disabled_tools` | tools that are off; `*` and `?` are evaluated, `re:` patterns become a diagnostic |
-| `tools.<tool>.permission` | permission of `read_file`, `write_file`, `edit` and the shell tools (`bash`; on Windows also `powershell`, `git_bash`) |
+| `tools.<tool>.permission` | permission of `read_file`, `write_file`, `edit` and the shell tools (`bash`; on Windows also `windows_shell`, and `powershell`, `git_bash`, section 5) |
 | `tools.<file tool>.allowlist`, `.allowlist_extra`, `.denylist` | path rules |
+| `tools.<file tool>.sensitive_patterns` | rules with effect `Ask`; the built-in `.env` patterns are left out |
 | `experimental_enable_sandbox` | must be `true` for the sandbox; ignored in a project (heuristic) |
 | `sandbox.enabled`, `.auto_allow`, `sandbox.filesystem.default`, `.rules` | access the sandbox gives without a prompt; what it blocks is not counted (heuristic, section 7) |
 | `enable_mcp` | `false`: no MCP servers |
@@ -80,6 +82,8 @@ Managed, then project, then `config.toml`, then `config.d/`. The highest value w
 - `allowlist_extra` adds to the lists below it; `allowlist` replaces them.
 - `denylist` is replaced, so a project's list removes the user's rules for that project (diagnostic).
 - `mcp_servers` are joined by name; the higher entry replaces the lower one completely.
+- **Agent lists.** A policy is unavailable if a non-empty `enabled_agents` leaves it out, or else `disabled_agents` matches it; the lists of the managed configuration apply on top. A list of agents without a policy allows only `ask`; one that names neither a policy nor the `default` agent changes nothing unless it is managed. Which policy replaces an unavailable one is not documented: the first available of `accept-edits`, `smart-approve`, `ask`, `auto-approve` is assumed, with a diagnostic. Also not documented: how lists of several files combine (enabled entries are added up, only the highest `disabled_agents` counts). Custom agents are not discovered, and a `re:` entry in `enabled_agents` admits every policy.
+- **Windows shell.** The documentation names the tool `windows_shell`, Vibe 3.2.9 `powershell` and `git_bash`. The shell counts while any of these or `bash` is left, so that neither name makes it look safer; turning off only one side is a diagnostic.
 - For folders, the decision for the closest folder in `trusted_folders.toml` counts.
 
 ## 6. Path rules
@@ -94,6 +98,8 @@ Vibe compares a rule with the full path of the file. Deny rules win over allow r
 | `vibe-path:directory_recursive:/data`, `vibe-path:exact:/data/x` and the same with `vibe-path-read:` (written by Vibe for "always allow") | everything below, or this file | never matches |
 | `~/data/*`, `data/*`, `/data` (a folder) | never matches | never matches |
 
+`sensitive_patterns` follow the same table as allow rules, with effect `Ask`; a list replaces the lower ones. Vibe asks even for a tool set to `always`, but `allowlist` wins and `auto-approve` asks for nothing ("not effective"). A pattern of only one of `write_file` and `edit` becomes a diagnostic if the other one changes files without asking.
+
 A rule that never matches gets the warning "not effective" (`ruleNeverMatches`), as do deny rules under `auto-approve` (`overriddenByHigherScope`). A deny rule that covers only one of `write_file` and `edit` does not protect the files and becomes a diagnostic instead of a finding.
 
 ## 7. Working folders and findings
@@ -105,6 +111,7 @@ Working folders are the entries of `trusted_folders.toml`, the projects in `loca
 | trusted folder | agent | effective permission of `read_file` for reading, the higher of `write_file` and `edit` for writing; two findings if they differ | `Configured` | High |
 | untrusted folder, project of the app, current directory | agent | same | `Observed` | Medium |
 | path rule | agent | `Read` or `Write`, `Allow` or `Deny` | `Configured` | High |
+| sensitive pattern | agent | `Read` or `Write`, `Ask` | `Configured` | High |
 | `auto-approve` | agent | everything, `ReadWrite`, `Allow`, warning "dangerous mode" | `Configured` | High |
 | shell | agent | everything, `ReadWrite`, `Ask` or `Allow`, warning that there is no sandbox, or that the experimental one is not counted | `Potential` | High |
 | file tools outside the working folder | agent | everything, `Ask` or `Allow` (`smart-approve`) | `Potential` | High |
@@ -127,7 +134,7 @@ Vibe counts as **configured** if its home folder or the managed configuration ex
 
 ## 9. Diagnostics
 
-Ignored configuration of an untrusted folder, cached cloud settings, unknown policy, custom agent, `re:` patterns, a permission overridden by the policy, a replaced deny list, a deny rule for only one write tool, disabled and shadowed MCP servers, wrong types, invalid TOML.
+Ignored configuration of an untrusted folder, cached cloud settings, unknown policy, excluded policy, Windows shell names, custom agent, `re:` patterns, a permission overridden by the policy, a replaced deny list, a deny rule or sensitive pattern for only one write tool, disabled and shadowed MCP servers, wrong types, invalid TOML.
 
 ## 10. Verified checks
 
@@ -138,7 +145,7 @@ The results of the fixtures `linux-basic`, `project-levels` and `auto-approve` w
 - **Session-only settings** are invisible: command-line options, `VIBE_*` environment variables except `VIBE_HOME`, folders added or trusted for one session, a policy changed in a running session.
 - **Cloud settings** of an organisation and features switched on remotely are not visible; cached settings are only detected.
 - **Custom agents**, plugins and hooks are not evaluated.
-- **Files that always ask:** Vibe asks before it uses `.env` and `.envrc` files, also inside the working folder. This is not shown per folder.
+- **Files that always ask:** Vibe asks before it uses `.env` and `.envrc` files, also inside the working folder. This is not shown per folder. Own `sensitive_patterns` are shown as rules; that a list without the built-in entries removes this protection is not.
 - **Folders that may not be read** are shown in the tree as "no access", although a deny rule for `read_file` alone does not stop writing. The rule itself is listed under the sources.
 - **Rules for shell commands** (`tools.bash.allowlist`, `.denylist`) are not shown.
 - **Several levels of rules:** a user rule replaced by a project is still shown at that project; the diagnostic names it.
@@ -161,4 +168,5 @@ In `fixtures/mistral-vibe/` (test `mistral_vibe_fixtures`):
 | `mcp` | filesystem server, command line with a token, remote and disabled server, project server, secrets in files that are never read |
 | `vibe-home` | `VIBE_HOME`, `enabled_tools`, agent `plan`, current directory |
 | `malformed` | invalid TOML, wrong types, unknown policy, `re:` pattern |
+| `restrictions` | excluded `auto-approve`, sensitive patterns |
 | `not-detected` | no Vibe files |

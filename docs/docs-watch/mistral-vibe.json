@@ -40,8 +40,7 @@
       "lines": "c0d995e2"
     },
     "disabled_tools": {
-      "status": "open",
-      "issue": 36,
+      "status": "evaluated",
       "default": null,
       "lines": "e3393321"
     },
@@ -106,20 +105,17 @@
       "lines": "f4dc6b33"
     },
     "enabled_agents": {
-      "status": "open",
-      "issue": 36,
+      "status": "evaluated",
       "default": null,
       "lines": "c4343fb0"
     },
     "disabled_agents": {
-      "status": "open",
-      "issue": 36,
+      "status": "evaluated",
       "default": null,
       "lines": "8f5d68d1"
     },
     "tools.<tool_name>.sensitive_patterns": {
-      "status": "open",
-      "issue": 36,
+      "status": "evaluated",
       "default": "[\"**/.env\", \"**/.env.*\", \"**/.env~\", \"**/.envrc\", \"**/.envrc.*\", \"**/.envrc~\"]",
       "lines": "8ffb09f3"
     }

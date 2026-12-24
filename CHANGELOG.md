@@ -9,7 +9,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - GUI: a history of the access. A new state is saved locally whenever a scan differs from the last one; dots mark what was added or removed, earlier states can be browsed, and the menu deletes them. Until now the GUI kept nothing between starts
 - GUI: below warnings about wide access, *Do you need this?* offers a prompt with which you can ask the agent how to limit it, and a link to its documentation
 - GUI: a disclaimer (*An overview, not a guarantee*) and *How reliable are the permissions?*, which explains rules, sandbox and containers for each agent and how to isolate an agent with Docker Sandboxes. Links open the official documentation in the browser
-- Scanner for Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, shell access, the experimental sandbox and MCP servers. Rules that Mistral Vibe ignores or that never match are marked
+- Scanner for Mistral Vibe: configuration levels, approval policy (also as restricted by `enabled_agents` and `disabled_agents`), sensitive file patterns, path rules, trusted folders and projects, shell access, the experimental sandbox and MCP servers. Rules that Mistral Vibe ignores or that never match are marked
 
 ### Changed
 
