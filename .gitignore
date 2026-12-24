@@ -4,6 +4,8 @@
 # Frontend (from phase 5)
 node_modules/
 /dist/
+# Built by scripts/third-party-licenses.mjs
+/src/generated/
 
 # Tauri (from phase 5)
 /src-tauri/target/

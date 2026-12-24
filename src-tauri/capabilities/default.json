@@ -16,6 +16,7 @@
     "allow-export-scan",
     "allow-get-history",
     "allow-save-history",
-    "allow-clear-history"
+    "allow-clear-history",
+    "allow-set-menu-language"
   ]
 }

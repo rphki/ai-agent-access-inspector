@@ -1,0 +1,42 @@
+{
+  "missingTexts": {
+    "objc2.txt": ["block2", "dispatch2", "objc2", "objc2-*"],
+    "alloc-no-stdlib.txt": ["alloc-stdlib"],
+    "dlopen2.txt": ["dlopen2", "dlopen2_derive"],
+    "webview2-rs.txt": ["webview2-com", "webview2-com-*"]
+  },
+  "components": [
+    {
+      "name": "Microsoft Edge WebView2 Loader (part of webview2-com-sys)",
+      "programs": ["gui"],
+      "versionOfCrate": "webview2-com-sys",
+      "license": "BSD-3-Clause",
+      "text": "webview2-loader.txt",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2"
+    },
+    {
+      "name": "NSIS (Windows installer)",
+      "programs": ["gui"],
+      "version": "3.13",
+      "license": "Zlib",
+      "text": "nsis.txt",
+      "source": "https://nsis.sourceforge.io"
+    },
+    {
+      "name": "nsis-tauri-utils (Windows installer)",
+      "programs": ["gui"],
+      "version": "0.5.3",
+      "license": "MIT OR Apache-2.0",
+      "text": "nsis-tauri-utils.txt",
+      "source": "https://github.com/tauri-apps/nsis-tauri-utils"
+    },
+    {
+      "name": "musl libc (Linux command line tool)",
+      "programs": ["cli"],
+      "version": "1.2.5",
+      "license": "MIT",
+      "text": "musl.txt",
+      "source": "https://musl.libc.org"
+    }
+  ]
+}

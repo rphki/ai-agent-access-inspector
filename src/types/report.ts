@@ -143,6 +143,7 @@ export interface StoredScan {
 
 export interface AppInfo {
   name: string;
+  productName: string;
   version: string;
   operatingSystem: OperatingSystem;
 }
@@ -170,6 +171,9 @@ export type DocPage =
   | "vibeConfiguration"
   | "dockerInstall"
   | "dockerVibe";
+
+/** Pages of the About window, see `src-tauri/src/about.rs`. */
+export type AppLink = "repository" | "workshops" | "consulting";
 
 export type ExportFormat = "json" | "markdown";
 export type PathPrivacy = "full" | "home" | "anonymized";

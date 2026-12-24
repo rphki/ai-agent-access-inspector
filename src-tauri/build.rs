@@ -13,6 +13,8 @@ const COMMANDS: &[&str] = &[
     "get_history",
     "save_history",
     "clear_history",
+    "set_menu_language",
+    "open_app_link",
 ];
 
 fn main() {

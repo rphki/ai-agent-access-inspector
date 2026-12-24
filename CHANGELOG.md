@@ -11,6 +11,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - GUI: a disclaimer (*An overview, not a guarantee*) and *How reliable are the permissions?*, which explains rules, sandbox and containers for each agent and how to isolate an agent with Docker Sandboxes. Links open the official documentation in the browser
 - Scanner for Mistral Vibe: configuration levels, approval policy (also as restricted by `enabled_agents` and `disabled_agents`), sensitive file patterns, path rules, trusted folders and projects, shell access, the experimental sandbox and MCP servers. Rules that Mistral Vibe ignores or that never match are marked
 
+- GUI: an About window on all systems, in the application menu on macOS and in a new *Help* menu on Windows and Linux, with links to the repository and the author
+- Every release contains the licenses of all third-party libraries: in the About window and as `THIRD-PARTY-LICENSES.txt` in the CLI archives. The build stops if a license is not approved
+
 ### Changed
 
 - New GUI: one compressed tree of all folders with access for all agents, details only for the selected folder, access that is not limited to a folder under "Whole computer". Diagnostics, agent summaries, the export and findings without a folder are in a menu
@@ -39,6 +42,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Removed
 
+- AppImage and MSI are no longer offered, because they contain parts under the LGPL and the MS-RL. The `.deb` and the Windows installer remain
 - GUI: results table with its filters, and copying a path or finding. The JSON export still contains all fields
 
 ## [0.6.0] - 2026-11-03

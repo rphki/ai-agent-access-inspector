@@ -2,6 +2,17 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0015 – About window and licenses (2026-12-24)
+
+| Topic | Check | Result |
+|---|---|---|
+| Links | `open_app_link` takes a name from a fixed list of three pages, never an address | unit test in `about.rs` |
+| New window | loads only the application's own page; its capability allows two commands and no access to scans, history or export | `capabilities/about.json` |
+| License texts | shown as plain text, embedded at build time, nothing is loaded | code review; content security policy unchanged |
+| Dependencies | none new in the application; `cargo-about` runs only during the release build, version pinned, without a token | `Cargo.lock`, `pnpm-lock.yaml` unchanged; review of `release.yml` |
+
+Open: not tried on macOS and Windows.
+
 ## Scanner updates after the first docs check (2026-12-24)
 
 | Topic | Check | Result |

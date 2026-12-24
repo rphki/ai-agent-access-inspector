@@ -26,7 +26,7 @@ const CHECKS = {
   "web-lint": { lane: "web", fast: true, run: ["pnpm", "lint"] },
   "web-test": { lane: "web", run: ["pnpm", "test"] },
   "web-build": { lane: "web", run: ["pnpm", "build"] },
-  scripts: { lane: "other", run: ["node", "--test", "scripts/local-checks.test.mjs", "scripts/docs-watch.test.mjs"] },
+  scripts: { lane: "other", run: ["node", "--test", "scripts/local-checks.test.mjs", "scripts/docs-watch.test.mjs", "scripts/third-party-licenses.test.mjs"] },
   yaml: { lane: "other", needs: ["ruby", "--version"], run: ["ruby", "-e", RUBY_YAML] },
   "cargo-deny": { lane: "other", network: true, needs: ["cargo", "deny", "--version"], run: ["cargo", "deny", "check"] },
   "npm-audit": { lane: "other", network: true, run: ["pnpm", "audit"] },
@@ -44,8 +44,11 @@ export function checksFor(path) {
   if (["LICENSE", "NOTICE", ".gitignore"].includes(name)) return [];
   if (/^\.claude\/[^/]+\.json$/.test(path)) return [];
   if (/^\.github\/.+\.ya?ml$/.test(path)) return ["yaml"];
+  if (path === "about.toml" || path.startsWith("third-party/")) return ["scripts"];
   if (/^(scripts|\.githooks)\//.test(path)) return ["scripts"];
-  if (["Cargo.toml", "Cargo.lock"].includes(name) || path === "deny.toml") return [...RUST, "cargo-deny"];
+  if (["Cargo.toml", "Cargo.lock"].includes(name) || path === "deny.toml") {
+    return [...RUST, "cargo-deny", ...(path === "deny.toml" ? ["scripts"] : [])];
+  };
   if (/^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig.*\.json|[^/]+\.config\.[jt]s)$/.test(path)) {
     return [...WEB, "npm-audit"];
   }

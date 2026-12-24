@@ -63,13 +63,20 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - name: Build
         run: cargo build --release --locked -p inspector-cli --target ${{ matrix.target }}
+      # The list is the same for every platform. An unknown or unapproved
+      # license stops the release here.
+      # Builds the list of third-party licenses (third-party/README.md).
+      - name: Install cargo-about
+        run: cargo install --locked cargo-about --version 0.9.3 --features cli
+      - name: List third-party licenses
+        run: node scripts/third-party-licenses.mjs cli target/THIRD-PARTY-LICENSES.txt
       - name: Package
         shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name="${BINARY}-${version}-${{ matrix.target }}"
           mkdir -p "dist/${name}"
-          cp LICENSE README.md CHANGELOG.md "dist/${name}/"
+          cp LICENSE NOTICE README.md CHANGELOG.md target/THIRD-PARTY-LICENSES.txt "dist/${name}/"
           if [[ "${{ matrix.target }}" == *windows* ]]; then
             cp "target/${{ matrix.target }}/release/${BINARY}.exe" "dist/${name}/"
             (cd dist && 7z a -tzip "${name}.zip" "${name}" > /dev/null)
@@ -100,13 +107,14 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             rust-targets: x86_64-pc-windows-msvc
-            bundles: nsis,msi
-          # The oldest supported runner, so that the AppImage and the .deb
-          # run on older distributions (glibc).
+            bundles: nsis
+          # The oldest supported runner, so that the .deb runs on older
+          # distributions (glibc). No AppImage and no MSI, see
+          # third-party/README.md.
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             rust-targets: x86_64-unknown-linux-gnu
-            bundles: appimage,deb
+            bundles: deb
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,6 +134,9 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
+      # Builds the list of third-party licenses (third-party/README.md).
+      - name: Install cargo-about
+        run: cargo install --locked cargo-about --version 0.9.3 --features cli
       # Unsigned: macOS is signed ad hoc (tauri.conf.json), Windows not at
       # all. See docs/release-process.md.
       - name: Build
@@ -141,8 +152,6 @@ jobs:
           shopt -s nullglob
           for file in "$bundle"/dmg/*.dmg; do cp "$file" "${prefix}-macos-universal.dmg"; done
           for file in "$bundle"/nsis/*-setup.exe; do cp "$file" "${prefix}-windows-x64-setup.exe"; done
-          for file in "$bundle"/msi/*.msi; do cp "$file" "${prefix}-windows-x64.msi"; done
-          for file in "$bundle"/appimage/*.AppImage; do cp "$file" "${prefix}-linux-x86_64.AppImage"; done
           for file in "$bundle"/deb/*.deb; do cp "$file" "${prefix}-linux-amd64.deb"; done
           ls -l installers
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

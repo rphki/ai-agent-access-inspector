@@ -42,9 +42,10 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
 | `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` |
 | `crates/inspector-cli/src/main.rs` | the CLI |
-| `src-tauri/src/` | `lib.rs` (setup, macOS menu); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `history.rs`, `export.rs`) |
+| `src-tauri/src/` | `lib.rs` (setup); `about.rs` (menu, About window); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `history.rs`, `export.rs`) |
+| `third-party/`, `about.toml`, `scripts/third-party-licenses.mjs` | list of third-party licenses, see [third-party/README.md](third-party/README.md) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
-| `src/` | GUI: `App.tsx`, `components/`, `access.ts` (access tree), `sources.ts` (reasons for access), `history.ts` (saved states and their differences), `question.ts` (review question), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
+| `src/` | GUI: `App.tsx`, `About.tsx` (About window), `components/`, `access.ts` (access tree), `sources.ts` (reasons for access), `history.ts` (saved states and their differences), `question.ts` (review question), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
 | `src/demo/backend.ts` | replaces the backend for `pnpm dev:demo` (GUI in the browser with fixture data) |
 | `fixtures/<agent>/<case>/` | simulated systems with invented data and a reviewed `expected.json` |
 
@@ -168,6 +169,8 @@ The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and
 | `open_path_in_file_manager` | shows a path in the file manager |
 | `open_source_file` | opens a configuration file with its default application |
 | `open_documentation` | opens a page of official documentation in the default browser |
+| `open_app_link` | opens one of the three pages named in the About window |
+| `set_menu_language` | shows the native menu in the language of the GUI |
 | `export_scan` | renders the stored report as JSON or Markdown with the chosen path privacy, asks for the target file in a save dialog and writes it |
 | `get_history`, `save_history`, `clear_history` | read, replace and delete the file with the access states |
 
@@ -184,7 +187,9 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 - `open_path_in_file_manager`: any location of the report (detection evidence, target base paths, symlink targets, source files). It only reveals; nothing is opened or run.
 - `open_source_file`: only source files of findings and diagnostics. After resolving symlinks the target must be a regular file ending in `.json` or `.md`; anything else is only revealed. A source therefore cannot make the GUI start a program.
 
-`open_documentation` takes a name from the list in `commands/docs.rs`, which holds the addresses. The frontend cannot pass an address.
+`open_documentation` takes a name from the list in `commands/docs.rs`, which holds the addresses. The frontend cannot pass an address. `open_app_link` does the same with the list in `about.rs`.
+
+The About window loads the same page as the main window with `#about` and has its own capability (`capabilities/about.json`): it may only read name and version and open its links.
 
 ### 8.3 Frontend
 

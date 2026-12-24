@@ -7,7 +7,7 @@ The AI Agent Access Inspector works locally and only reads. This page describes 
 - No network access, no telemetry, no automatic error reports, no updater.
 - No change to any agent configuration; files are only opened for reading.
 - No program is executed: neither the agent nor configured MCP servers or helper programs.
-- Links to documentation open in your browser, only when you click them. The address is fixed and contains nothing about you or your configuration.
+- Links to documentation and those in the About window open in your browser, only when you click them. The address is fixed and contains nothing about you or your configuration.
 - Exports are only written on an explicit action, to the file you choose.
 - The GUI remembers earlier access states in one file on your computer (section 7). You can delete it in the menu.
 

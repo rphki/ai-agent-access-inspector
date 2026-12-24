@@ -122,6 +122,8 @@ The GUI frontend (`src/`) is React with TypeScript, built by Vite into `dist/`, 
 
 The GUI translates core messages by key. `src/locales/en.json` is generated from the core catalog (`model/message.rs`); the test `gui_catalog_is_in_sync` fails when they differ. After adding a catalog entry, run `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to `src/locales/de.json` (a frontend test checks that German covers every key). GUI-only texts live in `src/locales/ui.en.json` and `ui.de.json`.
 
+`pnpm tauri build` also builds the list of third-party licenses and needs `cargo-about` for it, see [third-party/README.md](../third-party/README.md). `pnpm tauri dev` works without the list.
+
 ## 4. Tests
 
 ```bash

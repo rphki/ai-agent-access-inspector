@@ -6,15 +6,20 @@ import { errorText } from "./errors";
 
 /** Opens a page of official documentation in the browser. */
 export function DocLink({ page, children }: { page: DocPage; children: string }) {
+  return <WebLink open={() => api.openDocumentation(page)}>{children}</WebLink>;
+}
+
+/** A link that the backend opens in the browser. */
+export function WebLink({ open, children }: { open: () => Promise<void>; children: string }) {
   const { t } = useI18n();
   const [error, setError] = useState<unknown>(null);
-  const open = () => {
+  const onClick = () => {
     setError(null);
-    api.openDocumentation(page).catch(setError);
+    open().catch(setError);
   };
   return (
     <>
-      <button type="button" role="link" className="plain link" title={t("rights.opensBrowser")} onClick={open}>
+      <button type="button" role="link" className="plain link" title={t("rights.opensBrowser")} onClick={onClick}>
         {children}
       </button>
       {error !== null && <span role="alert"> {errorText(error, t)}</span>}

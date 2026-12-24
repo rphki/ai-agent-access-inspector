@@ -17,6 +17,7 @@ AI Agent Access Inspector: a local, cross-platform tool that shows which folders
 | [docs/docs-watch/](docs/docs-watch/README.md) | which state of the vendors' documentation the scanners were compared with | you work on an issue from the docs check, or change what a scanner evaluates |
 | [docs/findings-model.md](docs/findings-model.md) | data model and JSON format | you touch the model, the export or `src/types/report.ts` |
 | [docs/privacy.md](docs/privacy.md), [docs/threat-model.md](docs/threat-model.md), [docs/security-checks.md](docs/security-checks.md) | what is read, redaction, threats, record of the security checks | you change what is read, shown, opened or exported |
+| [third-party/README.md](third-party/README.md) | license list of the releases, approved licenses | you add or update a dependency, or bundle anything new |
 | [docs/onboarding.md](docs/onboarding.md) | build setup, tests, CI | you need setup, or change the build or CI |
 | [docs/release-process.md](docs/release-process.md) | how a release is made | a release is requested |
 
@@ -66,10 +67,10 @@ The selection, defined in `scripts/local-checks.mjs` (keep both in step):
 | `crates/`, `src-tauri/` | `cargo fmt --all --check`, Clippy, `cargo test --workspace --locked` |
 | `fixtures/` | the Rust and the `src/` checks (frontend tests import `expected.json` files) |
 | Core message catalog (`model/message.rs`) | the Rust and the `src/` checks |
-| `Cargo.toml`, `Cargo.lock`, `deny.toml` | the Rust checks and `cargo deny check` |
+| `Cargo.toml`, `Cargo.lock`, `deny.toml` | the Rust checks and `cargo deny check`; for `deny.toml` also the script tests |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, frontend tool configuration | the `src/` checks and `pnpm audit` |
 | `.github/` | YAML syntax; report that the workflow itself has not run |
-| `scripts/`, `.githooks/`, `docs/docs-watch/*.json` | `node --test scripts/local-checks.test.mjs scripts/docs-watch.test.mjs` |
+| `scripts/`, `.githooks/`, `docs/docs-watch/*.json`, `about.toml`, `third-party/` | `node --test scripts/local-checks.test.mjs scripts/docs-watch.test.mjs scripts/third-party-licenses.test.mjs` |
 | `LICENSE`, `NOTICE`, `.gitignore`, `.claude/*.json` | none |
 | `rust-toolchain.toml`, anything not listed | everything |
 
