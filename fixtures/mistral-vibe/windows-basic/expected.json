@@ -3,7 +3,7 @@
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
     "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -38,7 +38,7 @@
         "pointer": "/tools/read_file/allowlist/0",
         "rawValue": "D:\\data\\*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -82,7 +82,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "C:\\Users\\alice\\source\\app\\secrets\\*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -135,7 +135,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -189,7 +189,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -231,7 +231,7 @@
         "pointer": "/trusted/0",
         "rawValue": "C:\\Users\\alice\\source\\app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -280,7 +280,7 @@
         "pointer": "/trusted/0",
         "rawValue": "C:\\Users\\alice\\source\\app",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -306,7 +306,19 @@
       ]
     }
   ],
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "level": "warning",
+      "code": "ignoredSetting",
+      "message": {
+        "key": "diagnostic.mistralVibe.windowsShellNames",
+        "args": {},
+        "text": "The documentation calls the Windows shell tool windows_shell, Mistral Vibe 3.2.9 calls it powershell and git_bash. Turning off only one of these may leave the shell on, so it is still shown."
+      },
+      "file": "C:\\Users\\alice\\.vibe\\config.toml",
+      "pointer": "/disabled_tools"
+    }
+  ],
   "summary": [
     {
       "key": "approvalPolicy",

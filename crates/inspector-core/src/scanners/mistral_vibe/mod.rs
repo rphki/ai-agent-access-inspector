@@ -25,7 +25,7 @@ use crate::scanner::AgentScanner;
 use crate::scanners::claude_code::{pointer_key, unexpected_type};
 
 pub const ID: &str = "mistral-vibe";
-const PARSER_VERSION: &str = "1";
+const PARSER_VERSION: &str = "2";
 
 pub struct MistralVibeScanner;
 

@@ -3,7 +3,7 @@
     "id": "mistral-vibe",
     "name": "Mistral Vibe",
     "description": "Approval policy, tool rules, trusted folders, sandbox and MCP servers of Mistral Vibe",
-    "parserVersion": "1"
+    "parserVersion": "2"
   },
   "detection": {
     "status": "configured",
@@ -37,7 +37,7 @@
         "pointer": "/tools/read_file/allowlist/0",
         "rawValue": "/srv/data/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -81,7 +81,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/srv/private/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -125,7 +125,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -179,7 +179,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -221,7 +221,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/work",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -302,7 +302,7 @@
         "pointer": "/trusted/0",
         "rawValue": "/home/alice/work",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -383,7 +383,7 @@
         "pointer": "/untrusted/0",
         "rawValue": "/home/alice/work/vendor",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -436,7 +436,7 @@
         "pointer": "/untrusted/0",
         "rawValue": "/home/alice/work/vendor",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -489,7 +489,7 @@
         "pointer": "/untrusted/1",
         "rawValue": "/home/alice/work/nested/copy",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -542,7 +542,7 @@
         "pointer": "/tools/read_file/allowlist_extra/0",
         "rawValue": "/srv/extra/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -586,7 +586,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/home/alice/work/nested/keys/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -639,7 +639,7 @@
         "pointer": "/projects/0/root_paths/0",
         "rawValue": "/home/alice/work/fast",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -696,7 +696,7 @@
         "pointer": "/tools/read_file/denylist/0",
         "rawValue": "/home/alice/work/fast/keys/*",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -766,7 +766,7 @@
         "pointer": "/default_approval_policy",
         "rawValue": "auto-approve",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -820,7 +820,7 @@
         "pointer": "/projects/1/root_paths/0",
         "rawValue": "/home/alice/work/nested/deep",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -873,7 +873,7 @@
         "pointer": "/projects/2/root_paths/0",
         "rawValue": "/home/alice/work/smart",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -926,7 +926,7 @@
         "pointer": "/projects/2/root_paths/0",
         "rawValue": "/home/alice/work/smart",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -979,7 +979,7 @@
         "pointer": "/default_approval_policy",
         "rawValue": "shell: smart-approve",
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],
@@ -1044,7 +1044,7 @@
         "pointer": null,
         "rawValue": null,
         "anchor": null,
-        "parserVersion": "1",
+        "parserVersion": "2",
         "excerpt": null
       },
       "additionalSources": [],

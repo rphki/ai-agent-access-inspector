@@ -1,0 +1,8 @@
+default_approval_policy = "auto-approve"
+disabled_agents = ["auto-approve"]
+
+[tools.read_file]
+sensitive_patterns = ["**/.env", "/home/alice/secrets/*", "**/*.pem"]
+
+[tools.write_file]
+sensitive_patterns = ["/home/alice/secrets/*"]
