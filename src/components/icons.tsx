@@ -48,6 +48,14 @@ export const ChevronIcon = () => (
   </Icon>
 );
 
+/** Marks access that is new (`more`) or gone (`less`). */
+export const ChangeIcon = ({ kind }: { kind: "more" | "less" }) => (
+  <Icon className="icon-change" size={18}>
+    <circle cx="10" cy="10" r="9" fill="currentColor" stroke="none" />
+    <path stroke="#1c1c1e" strokeWidth="2.2" d={kind === "more" ? "M6 10h8M10 6v8" : "M6 10h8"} />
+  </Icon>
+);
+
 export const WarningIcon = () => (
   <Icon className="icon-warning" size={18}>
     <path d="M10 3 18 16.8H2ZM10 8.2v3.8M10 14.4v.1" />

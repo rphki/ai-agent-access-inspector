@@ -9,6 +9,9 @@ const COMMANDS: &[&str] = &[
     "open_path_in_file_manager",
     "open_source_file",
     "export_scan",
+    "get_history",
+    "save_history",
+    "clear_history",
 ];
 
 fn main() {

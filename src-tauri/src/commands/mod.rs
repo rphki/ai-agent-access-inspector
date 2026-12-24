@@ -1,6 +1,7 @@
 //! Tauri commands, the only interface between frontend and core.
 
 mod export;
+mod history;
 mod open;
 
 use std::collections::HashMap;
@@ -15,11 +16,12 @@ use inspector_core::platform::OperatingSystem;
 use inspector_core::scanner;
 use inspector_core::{APP_NAME, VERSION};
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 use export::ExportFormat;
+use history::History;
 use open::OpenAction;
 
 /// The result of the last scan. Paths may only be opened if this report
@@ -66,6 +68,10 @@ pub enum ErrorKind {
     OpenFailed,
     /// The export file could not be written.
     ExportFailed,
+    /// The saved history cannot be read or has an unknown format.
+    HistoryUnreadable,
+    /// The history could not be saved or deleted.
+    HistoryNotWritten,
 }
 
 impl CommandError {
@@ -227,6 +233,34 @@ pub async fn export_scan(
         CommandError::new(ErrorKind::ExportFailed, format!("{}: {e}", path.display()))
     })?;
     Ok(Some(path.display().to_string()))
+}
+
+/// The saved access states, `None` if there are none yet.
+#[tauri::command]
+pub fn get_history(app: AppHandle) -> Result<Option<History>, CommandError> {
+    history::load(&data_directory(&app, ErrorKind::HistoryUnreadable)?)
+}
+
+/// Replaces the saved access states. The file is always the same one in the
+/// application's data directory.
+#[tauri::command]
+pub fn save_history(history: History, app: AppHandle) -> Result<(), CommandError> {
+    history::save(
+        &data_directory(&app, ErrorKind::HistoryNotWritten)?,
+        history,
+    )
+}
+
+/// Deletes the saved access states.
+#[tauri::command]
+pub fn clear_history(app: AppHandle) -> Result<(), CommandError> {
+    history::clear(&data_directory(&app, ErrorKind::HistoryNotWritten)?)
+}
+
+fn data_directory(app: &AppHandle, error: ErrorKind) -> Result<PathBuf, CommandError> {
+    app.path()
+        .app_local_data_dir()
+        .map_err(|e| CommandError::new(error, e.to_string()))
 }
 
 fn reveal(path: &std::path::Path) -> Result<(), CommandError> {

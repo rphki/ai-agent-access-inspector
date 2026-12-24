@@ -153,7 +153,9 @@ export type CommandErrorKind =
   | "noScan"
   | "pathNotInReport"
   | "openFailed"
-  | "exportFailed";
+  | "exportFailed"
+  | "historyUnreadable"
+  | "historyNotWritten";
 
 export type ExportFormat = "json" | "markdown";
 export type PathPrivacy = "full" | "home" | "anonymized";
