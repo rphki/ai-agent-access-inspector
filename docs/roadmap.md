@@ -48,6 +48,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | `0.5.0` | GUI polish (icon, colour scheme, compact overview) |
 | `0.6.0` | ChatGPT/Codex scanner |
 | `0.7.0` | compressed access tree, history of the access, Mistral Vibe scanner, About window and third-party licenses |
+| `0.7.1` | new About window, collapsible list of checked agents |
 | later | Claude Desktop scanner |
 | `1.0.0` | stable data structure, signed releases, documented extension interface |
 
