@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { accessView } from "./access";
 import App from "./App";
 import { EMPTY_HISTORY, record } from "./history";
@@ -11,6 +12,7 @@ import type { History } from "./types/history";
 import type { StoredScan } from "./types/report";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(async () => () => {}) }));
 const invokeMock = vi.mocked(invoke);
 
 /** Mocks the backend: `scan` is returned by `run_scan`; no stored scan exists. */
@@ -259,6 +261,17 @@ describe("App", () => {
     expect(within(dialog).getByText(/Cursor, VS Code and WebStorm/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(button).toHaveFocus();
+  });
+
+  it("shows the About window when it is chosen in the menu", async () => {
+    backend(LINUX_BASIC);
+    renderApp();
+    await screen.findByRole("navigation");
+    const [event, handler] = vi.mocked(listen).mock.lastCall!;
+    expect(event).toBe("about");
+    act(() => handler({ event, id: 1, payload: null }));
+    const dialog = screen.getByRole("dialog", { name: "About" });
+    expect(await within(dialog).findByText("Version 0.2.0")).toBeInTheDocument();
   });
 
   it("says that it gives no guarantee and leads to the isolation guide", async () => {

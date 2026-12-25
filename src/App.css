@@ -992,40 +992,77 @@ fieldset {
   gap: 12px;
 }
 
+/* About window */
+
 .about {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 24px;
-  text-align: center;
+  width: min(520px, calc(100vw - 48px));
+  padding: 26px 28px 28px;
 }
 
-.about h1,
-.licenses h1 {
-  font-size: 1.25rem;
+.about[open] {
+  gap: 12px;
 }
 
-.about-author {
+.about-licenses {
+  width: min(820px, calc(100vw - 48px));
+}
+
+/* No focus ring in this window. Reached by keyboard, a link gets a thicker line instead. */
+.about,
+.about :focus-visible {
+  outline: none;
+}
+
+.about .link:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+.about .secondary:focus-visible,
+.about summary:focus-visible {
+  background: var(--hover);
+}
+
+.about header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.about h1 {
+  padding: 0;
+  font-size: 1.45rem;
+  font-weight: 650;
+}
+
+/* The file has a transparent edge: what is seen is 84px wide, like the photo. */
+.about-icon {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  margin: -9px -10px -32px 0;
+}
+
+.about section {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 14px;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 18px 94px 0 0;
   border-top: 1px solid var(--border);
 }
 
-.licenses {
-  padding: 0 20px 20px;
+.about-photo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
 }
 
-.licenses header {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
-  background: var(--bg);
+.licenses {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .licenses li {

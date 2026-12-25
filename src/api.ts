@@ -1,5 +1,6 @@
 // The only place that talks to the Tauri backend.
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { History } from "./types/history";
 import type { Language } from "./i18n";
 import type { AppInfo, AppLink, CommandError, DocPage, ExportFormat, PathPrivacy, StoredScan } from "./types/report";
@@ -14,6 +15,8 @@ export const api = {
   openDocumentation: (page: DocPage) => invoke<void>("open_documentation", { page }),
   /** Opens a page named in the About window in the browser. */
   openAppLink: (link: AppLink) => invoke<void>("open_app_link", { link }),
+  /** Calls `show` when About is chosen in the menu; resolves to a function that stops it. */
+  onAbout: (show: () => void) => listen("about", show),
   setMenuLanguage: (language: Language) => invoke<void>("set_menu_language", { language }),
   /** Opens a save dialog in the backend; resolves to the written path, or null if cancelled. */
   exportScan: (format: ExportFormat, privacy: PathPrivacy, translations: Record<string, string> | null) =>

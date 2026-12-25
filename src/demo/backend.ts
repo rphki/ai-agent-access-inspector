@@ -1,4 +1,4 @@
-// Mock of `@tauri-apps/api/core` for `pnpm dev:demo` (see vite.config.ts):
+// Mock of `@tauri-apps/api/core` and `/event` for `pnpm dev:demo` (see vite.config.ts):
 // runs the GUI in a browser with a fixture report, e.g. for screenshots.
 // Not part of the application build.
 import claude from "../../fixtures/claude-code/linux-basic/expected.json";
@@ -48,4 +48,12 @@ export async function invoke<T>(command: string): Promise<T> {
     export_scan: "/home/alice/ai-agent-access-report-2026-11-01.md",
   };
   return responses[command] as T;
+}
+
+/** There is no menu in the browser: the address with `#about` opens the About window. */
+export async function listen(event: string, handler: () => void): Promise<() => void> {
+  if (window.location.hash === `#${event}`) {
+    handler();
+  }
+  return () => {};
 }

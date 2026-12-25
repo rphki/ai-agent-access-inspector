@@ -13,7 +13,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | Topic | Decision |
 |---|---|
 | Repository | public GitHub repository [`rphki/ai-agent-access-inspector`](https://github.com/rphki/ai-agent-access-inspector) |
-| License | Apache-2.0; application icon all rights reserved (`src-tauri/icons/LICENSE`) |
+| License | Apache-2.0; application icon all rights reserved (`src-tauri/icons/LICENSE`), also the photo in the About window (`src/photo/LICENSE`) |
 | Technology | Rust core and CLI, Tauri 2, React with TypeScript, Vite, pnpm; end-to-end tests are not planned yet |
 | Project structure | Cargo workspace with separate crates for core, CLI and Tauri |
 | Supported formats | only the currently documented configuration format of an agent; older formats are not specifically evaluated but never cause an abort |

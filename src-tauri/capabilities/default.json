@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window may only call the inspector's own commands. None of them changes agent configuration.",
+  "description": "The main window may only call the inspector's own commands and listen to events (the menu entry About). None of them changes agent configuration.",
   "windows": [
     "main"
   ],
@@ -17,6 +17,9 @@
     "allow-get-history",
     "allow-save-history",
     "allow-clear-history",
-    "allow-set-menu-language"
+    "allow-set-menu-language",
+    "allow-open-app-link",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

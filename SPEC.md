@@ -151,8 +151,9 @@ The question *Do you need this?* appears once per entry, closed, and only below 
 ### About window
 
 - Opened from the application menu on macOS and from the *Help* menu on Windows and Linux. The menu entry follows the language of the GUI.
-- Shows name, icon, version, copyright and licenses of code and icon, a link to the repository and the author's two websites. The links open in the browser. The websites are mentioned nowhere else in the application.
-- *Third-Party Licenses* lists all libraries with version, license, copyright and full license text, without a network connection.
+- A dialog in the main window without a close button: Esc or a click beside it closes it.
+- Shows name, icon, version, copyright and licenses of code, icon and photo, a link to the repository, the author's photo and two websites. The links open in the browser. The websites are mentioned nowhere else in the application.
+- *open source software* lists all libraries with version, license, copyright and full license text, without a network connection.
 
 ## CLI
 

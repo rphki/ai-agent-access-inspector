@@ -4,7 +4,7 @@ Every release contains a list of all third-party libraries with version, copyrig
 
 | Where | How it gets there |
 |---|---|
-| GUI, *About → Third-Party Licenses* | `pnpm tauri build` runs `pnpm build:release`, which writes `src/generated/third-party-licenses.json` (not in Git) into the frontend |
+| GUI, *About → open source software* | `pnpm tauri build` runs `pnpm build:release`, which writes `src/generated/third-party-licenses.json` (not in Git) into the frontend |
 | CLI archives, `THIRD-PARTY-LICENSES.txt` | `release.yml` runs `node scripts/third-party-licenses.mjs cli <file>` |
 
 Sources of the list:

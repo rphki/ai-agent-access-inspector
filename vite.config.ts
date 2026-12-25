@@ -17,6 +17,10 @@ export default defineConfig(({ mode }) => ({
               find: "@tauri-apps/api/core",
               replacement: "/src/demo/backend.ts",
             },
+            {
+              find: "@tauri-apps/api/event",
+              replacement: "/src/demo/backend.ts",
+            },
           ]
         : [],
   },
