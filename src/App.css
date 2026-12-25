@@ -414,23 +414,39 @@ button.history-current,
 .checked-agents {
   flex: none;
   margin: 0 14px;
-  padding: 14px 10px;
+  padding: 8px 10px;
   border-top: 1px solid var(--border);
 }
 
 .checked-agents h2 {
-  margin-bottom: 4px;
   font-size: 1rem;
+}
+
+.checked-agents h2 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  font-weight: inherit;
+}
+
+.checked-agents h2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The area closes downwards and opens upwards. */
+.checked-agents h2 [aria-expanded="false"] > .chevron {
+  transform: rotate(-90deg);
 }
 
 .explanations {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-
-.explanations > p {
-  margin-top: 8px;
 }
 
 .explanations > .link {

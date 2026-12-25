@@ -102,13 +102,13 @@ What the file contains: [docs/privacy.md](docs/privacy.md#7-history). The CLI ha
 
 ### Checked agents
 
-Below the tree, always visible, the GUI lists every supported agent as *found* or *not found*. *What is checked?* opens a dialog that says what is covered for each agent and what is [out of scope](#out-of-scope).
+Below the tree, the GUI lists every supported agent as *found* or *not found*. The area can be collapsed to one line, *AIAA Inspector Info*; the choice is remembered. *What is checked?* opens a dialog that says what is covered for each agent and what is [out of scope](#out-of-scope).
 
 If there is no entry to select, this list takes the place of tree and details. If no agent was found, it names the usual configuration folder of each.
 
 ### Limits and explanations
 
-Below the list, *An overview, not a guarantee* is always visible. Two dialogs explain it:
+Below the list, two dialogs explain that the result is an overview, not a guarantee, and a link opens the [About window](#about-window):
 
 - *What is checked?* starts with the disclaimer: the app shows what the configuration allows as far as it is known from the official documentation, which is checked regularly for changes, promises neither completeness nor being up to date, and does not make anything secure.
 - *How reliable are the permissions?* explains the difference between rules, sandbox and container, then for each agent its rules, sandbox, advantage, drawback, files and documentation, and finally how to run an agent in Docker Sandboxes and what stays open there.
@@ -150,7 +150,7 @@ The question *Do you need this?* appears once per entry, closed, and only below 
 
 ### About window
 
-- Opened from the application menu on macOS and from the *Help* menu on Windows and Linux. The menu entry follows the language of the GUI.
+- Opened from the application menu on macOS, from the *Help* menu on Windows and Linux, and from the link below the checked agents. The menu entry follows the language of the GUI.
 - A dialog in the main window without a close button: Esc or a click beside it closes it.
 - Shows name, icon, version, copyright and licenses of code, icon and photo, a link to the repository, the author's photo and two websites. The links open in the browser. The websites are mentioned nowhere else in the application.
 - *open source software* lists all libraries with version, license, copyright and full license text, without a network connection.

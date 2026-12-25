@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import type { ScanResult } from "../types/report";
 import { Dialog } from "./Dialog";
-import { FoundIcon, NotFoundIcon } from "./icons";
+import { ChevronIcon, FoundIcon, NotFoundIcon } from "./icons";
 import { RightsDialog } from "./RightsDialog";
 
 /** The usual configuration folder, shown if no agent was found. */
@@ -14,24 +14,58 @@ const FOLDERS: Record<string, string> = {
 
 const isFound = (result: ScanResult) => result.detection.status !== "notDetected";
 
+const COLLAPSED_KEY = "agentsCollapsed";
+
+function storedCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+interface Props {
+  results: ScanResult[];
+  /** Shows the About window; gets the button that asked for it. */
+  onAbout: (opener: HTMLElement) => void;
+}
+
 /** Every agent the scan looked for, found or not, below the tree (SPEC.md, Checked agents). */
-export function CheckedAgents({ results }: { results: ScanResult[] }) {
+export function CheckedAgents({ results, onAbout }: Props) {
   const { t } = useI18n();
+  const [collapsed, setCollapsed] = useState(storedCollapsed);
+  const toggle = () => {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, String(!collapsed));
+    } catch {
+      // Not remembered; the choice still applies until the app is closed.
+    }
+  };
   return (
     <section className="checked-agents" aria-labelledby="checked-heading">
-      <h2 id="checked-heading">{t("scope.agents")}</h2>
-      <ul>
-        {results.map((result) => (
-          <AgentRow key={result.scanner.id} result={result} />
-        ))}
-      </ul>
-      <Explanations results={results} />
+      <h2 id="checked-heading">
+        <button type="button" className="plain" aria-expanded={!collapsed} onClick={toggle}>
+          <span>{t(collapsed ? "scope.collapsed" : "scope.agents")}</span>
+          <ChevronIcon />
+        </button>
+      </h2>
+      {!collapsed && (
+        <>
+          <ul>
+            {results.map((result) => (
+              <AgentRow key={result.scanner.id} result={result} />
+            ))}
+          </ul>
+          <Explanations results={results} onAbout={onAbout} />
+        </>
+      )}
     </section>
   );
 }
 
 /** Takes the place of tree and details if there is no entry to select. */
-export function EmptyState({ results }: { results: ScanResult[] }) {
+export function EmptyState({ results, onAbout }: Props) {
   const { t } = useI18n();
   const noAgent = !results.some(isFound);
   return (
@@ -47,7 +81,7 @@ export function EmptyState({ results }: { results: ScanResult[] }) {
           />
         ))}
       </ul>
-      <Explanations results={results} />
+      <Explanations results={results} onAbout={onAbout} />
     </section>
   );
 }
@@ -71,8 +105,8 @@ function AgentRow({ result, covers, folder }: { result: ScanResult; covers?: str
   );
 }
 
-/** Says that the app gives no guarantee, and opens the explanations behind it. */
-function Explanations({ results }: { results: ScanResult[] }) {
+/** Opens the explanations and the About window. */
+function Explanations({ results, onAbout }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState<"scope" | "basics" | "isolate" | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -94,9 +128,11 @@ function Explanations({ results }: { results: ScanResult[] }) {
   );
   return (
     <div className="explanations">
-      <p className="muted small">{t("scope.noGuarantee")}</p>
       {link("scope", "scope.heading")}
       {link("basics", "rights.heading")}
+      <button type="button" className="plain link" onClick={(event) => onAbout(event.currentTarget)}>
+        {t("about.open")}
+      </button>
       {open === "scope" && <ScopeDialog results={results} onIsolate={() => setOpen("isolate")} onClose={close} />}
       {(open === "basics" || open === "isolate") && <RightsDialog start={open} onClose={close} />}
     </div>

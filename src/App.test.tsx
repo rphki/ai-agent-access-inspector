@@ -46,6 +46,7 @@ function renderApp(language: Language = "en") {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   invokeMock.mockReset();
 });
 
@@ -272,6 +273,26 @@ describe("App", () => {
     act(() => handler({ event, id: 1, payload: null }));
     const dialog = screen.getByRole("dialog", { name: "About" });
     expect(await within(dialog).findByText("Version 0.2.0")).toBeInTheDocument();
+  });
+
+  it("remembers that the checked agents are collapsed", async () => {
+    backend(ALL_AGENTS);
+    const user = userEvent.setup();
+    const first = renderApp();
+    await user.click(await screen.findByRole("button", { name: "Checked agents", expanded: true }));
+    first.unmount();
+    renderApp();
+    const header = await screen.findByRole("button", { name: "AIAA Inspector Info", expanded: false });
+    expect(screen.queryByRole("button", { name: "What is checked?" })).not.toBeInTheDocument();
+    await user.click(header);
+    expect(screen.getByRole("button", { name: "What is checked?" })).toBeInTheDocument();
+  });
+
+  it("opens the About window below the checked agents", async () => {
+    backend(ALL_AGENTS);
+    renderApp();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "About AIAA Inspector" }));
+    expect(screen.getByRole("dialog", { name: "About" })).toBeInTheDocument();
   });
 
   it("says that it gives no guarantee and leads to the isolation guide", async () => {
