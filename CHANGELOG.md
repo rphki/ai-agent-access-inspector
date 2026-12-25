@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- GUI: the About window uses slightly smaller, softer text and orange links
+
 ## [0.7.1] - 2026-12-25
 
 ### Changed
