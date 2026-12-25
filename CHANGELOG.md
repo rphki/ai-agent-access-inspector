@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-25
+
 ### Changed
 
 - GUI: the About window is a dialog in the main window, with a new layout, new texts and a photo of the author. Esc or a click beside it closes it
@@ -124,7 +126,8 @@ First release: a command line tool that shows which folders Claude Code can acce
 - Release workflow for CLI archives (macOS, Linux, Windows) with checksums
 - Documentation: roadmap, architecture, data model, Claude Code scanner specification, onboarding, release process, security checks, `SECURITY.md`
 
-[Unreleased]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/rphki/ai-agent-access-inspector/compare/v0.4.0...v0.5.0
