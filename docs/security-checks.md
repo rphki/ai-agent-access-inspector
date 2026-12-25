@@ -2,6 +2,14 @@
 
 Record of the security checks: one per phase, and since [AI-0001](../change-specs/AI-0001-docs-foundation.md) one per change to what is read, shown, opened or exported (see [roadmap](roadmap.md), section 3). Each entry lists what was checked, how, and what remains open.
 
+## AI-0016 – About window as a dialog (2026-12-25)
+
+| Topic | Check | Result |
+|---|---|---|
+| Permissions | the main window may additionally call `open_app_link` (fixed list of three pages) and listen to events; it still may not send events. The separate window and its capability are gone | `capabilities/default.json` |
+| Events | the backend sends only `about`, without data | code review of `about.rs` |
+| Photo | bundled file, nothing is loaded; content security policy unchanged | code review |
+
 ## AI-0015 – About window and licenses (2026-12-24)
 
 | Topic | Check | Result |

@@ -42,7 +42,7 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
 | `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` |
 | `crates/inspector-cli/src/main.rs` | the CLI |
-| `src-tauri/src/` | `lib.rs` (setup); `about.rs` (menu, About window); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `history.rs`, `export.rs`) |
+| `src-tauri/src/` | `lib.rs` (setup); `about.rs` (menu, links of the About window); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `history.rs`, `export.rs`) |
 | `third-party/`, `about.toml`, `scripts/third-party-licenses.mjs` | list of third-party licenses, see [third-party/README.md](third-party/README.md) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
 | `src/` | GUI: `App.tsx`, `About.tsx` (About window), `components/`, `access.ts` (access tree), `sources.ts` (reasons for access), `history.ts` (saved states and their differences), `question.ts` (review question), `api.ts`, `report.ts`, `i18n.tsx`, `locales/`, `types/report.ts` |
@@ -158,7 +158,7 @@ The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and
 
 ### 8.1 Commands
 
-`src-tauri/src/commands/` holds the only interface between frontend and core. `build.rs` declares the commands, so Tauri generates one permission per command; `capabilities/default.json` grants exactly these to the main window and nothing else (no core or plugin permissions).
+`src-tauri/src/commands/` holds the only interface between frontend and core. `build.rs` declares the commands, so Tauri generates one permission per command; `capabilities/default.json` grants these to the main window, plus listening to events for the menu entry *About*, and nothing else (no other core permissions, no plugin permissions).
 
 | Command | Does |
 |---|---|
@@ -189,7 +189,7 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 
 `open_documentation` takes a name from the list in `commands/docs.rs`, which holds the addresses. The frontend cannot pass an address. `open_app_link` does the same with the list in `about.rs`.
 
-The About window loads the same page as the main window with `#about` and has its own capability (`capabilities/about.json`): it may only read name and version and open its links.
+The About window is a dialog in the main window (`src/About.tsx`). The menu entry sends the event `about`, on which `App.tsx` shows it.
 
 ### 8.3 Frontend
 

@@ -1,5 +1,6 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { About } from "./About";
 import { accessView, allNodes, COMPUTER_ID, initiallyOpen } from "./access";
 import { api } from "./api";
 import { AccessTree } from "./components/AccessTree";
@@ -36,6 +37,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Branches the user opened or closed; the others follow `initiallyOpen`. */
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
+
+  const [showAbout, setShowAbout] = useState(false);
 
   const write = useCallback((action: () => Promise<void>) => {
     const done = writing.current.then(action);
@@ -104,6 +107,12 @@ export default function App() {
     // The app works without a translated menu.
     api.setMenuLanguage(language).catch(() => {});
   }, [language]);
+
+  useEffect(() => {
+    // The app works without the menu entry.
+    const listening = api.onAbout(() => setShowAbout(true)).catch(() => () => {});
+    return () => void listening.then((stop) => stop());
+  }, []);
 
   useEffect(() => {
     // Reuse the backend's last scan after a reload; scan on first start.
@@ -202,6 +211,7 @@ export default function App() {
           />
         )}
       </main>
+      {showAbout && <About onClose={() => setShowAbout(false)} />}
     </div>
   );
 }

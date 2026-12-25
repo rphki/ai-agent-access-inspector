@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
 import { About } from "./About";
@@ -11,10 +11,10 @@ vi.mock("./licenses", () => ({ loadLicenses: vi.fn() }));
 
 const invokeMock = vi.mocked(invoke);
 
-function renderAbout(language: Language) {
+function renderAbout(language: Language, onClose = () => {}) {
   return render(
     <I18nProvider language={language}>
-      <About />
+      <About onClose={onClose} />
     </I18nProvider>,
   );
 }
@@ -30,35 +30,48 @@ describe("About", () => {
   it.each([
     [
       "en",
-      "Version 1.2.3",
-      "Third-Party Licenses",
-      "Built with AI agents. I teach how in workshops: rphki.com",
-      "Consulting for your own software and AI projects: customwebcode.com",
+      "Built with AI agents. I show how<br>in my workshops: rphki.com",
+      "Consulting for software and AI projects:<br>customwebcode.com",
     ],
     [
       "de",
-      "Version 1.2.3",
-      "Lizenzen von Drittanbietern",
-      "Mit KI-Agenten gebaut. Wie das geht, zeige ich in Workshops: rphki.com",
-      "Beratung für eigene Software- und KI-Projekte: customwebcode.com",
+      "Mit KI-Agenten gebaut. Wie das geht, zeige ich<br>in meinen Workshops: rphki.com",
+      "Beratung für Software- und KI-Projekte:<br>customwebcode.com",
     ],
-  ] as const)("shows the agreed texts (%s)", async (language, version, licenses, workshops, consulting) => {
+  ] as const)("shows the agreed texts (%s)", async (language, workshops, consulting) => {
     const { container } = renderAbout(language);
     expect(await screen.findByRole("heading", { name: "AI Agent Access Inspector" })).toBeInTheDocument();
-    expect(screen.getByText(version)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: licenses })).toBeInTheDocument();
-    const paragraphs = [...container.querySelectorAll("p")];
-    expect(paragraphs.map((p) => p.textContent)).toEqual(expect.arrayContaining([workshops, consulting]));
-    expect(paragraphs.map((p) => p.innerHTML)).toContain(
-      "Copyright 2026 Raphael Kirchner<br>Code: Apache-2.0, icon: all rights reserved",
+    expect(screen.getByText("Version 1.2.3")).toBeInTheDocument();
+    const paragraphs = [...container.querySelectorAll("p")].map((p) => p.innerHTML.replace(/<\/?button[^>]*>/g, ""));
+    expect(paragraphs).toEqual(
+      expect.arrayContaining([
+        "Copyright 2026 Raphael Kirchner<br>Licence: Apache-2.0 • Icon &amp; photo: all rights reserved<br>" +
+          "Powered by open source software",
+        "github.com/rphki/ai-agent-access-inspector",
+        workshops,
+        consulting,
+      ]),
     );
+  });
+
+  it("has no close button and closes with a click beside it", () => {
+    const onClose = vi.fn();
+    renderAbout("en", onClose);
+    const dialog = screen.getByRole("dialog", { name: "About" });
+    expect(dialog).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 200, 200);
+    fireEvent(dialog, new MouseEvent("pointerdown", { bubbles: true, clientX: 150, clientY: 150 }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent(dialog, new MouseEvent("pointerdown", { bubbles: true, clientX: 50, clientY: 150 }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("opens the links through the backend", async () => {
     const user = userEvent.setup();
     renderAbout("en");
     for (const [name, link] of [
-      ["GitHub", "repository"],
+      ["github.com/rphki/ai-agent-access-inspector", "repository"],
       ["rphki.com", "workshops"],
       ["customwebcode.com", "consulting"],
     ]) {
@@ -76,7 +89,8 @@ describe("About", () => {
     });
     const user = userEvent.setup();
     renderAbout("en");
-    await user.click(screen.getByRole("button", { name: "Third-Party Licenses" }));
+    await user.click(screen.getByRole("button", { name: "open source software" }));
+    expect(screen.getByRole("dialog")).toHaveFocus();
     const summary = await screen.findByText("alpha");
     expect(screen.queryByText("text of alpha")).not.toBeInTheDocument();
     const details = summary.closest("details")!;
@@ -85,6 +99,6 @@ describe("About", () => {
     expect(await screen.findByText("text of alpha")).toBeInTheDocument();
     expect(screen.getByText("Copyright A")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("link", { name: "GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "rphki.com" })).toBeInTheDocument();
   });
 });

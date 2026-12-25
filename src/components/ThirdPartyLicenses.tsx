@@ -13,17 +13,12 @@ export function ThirdPartyLicenses({ onBack }: { onBack: () => void }) {
     loadLicenses().then(setList, setError);
   }, []);
   return (
-    <main className="licenses">
-      <header>
-        <button type="button" className="secondary" onClick={onBack}>
-          {t("about.back")}
-        </button>
-        <h1>{t("about.licenses")}</h1>
-      </header>
+    <>
+      <h1>{t("about.licenses")}</h1>
       {error !== null && <p role="alert">{errorText(error, t)}</p>}
       {list && list.libraries.length === 0 && <p>{t("about.licensesMissing")}</p>}
       {list && (
-        <ul>
+        <ul className="licenses">
           {list.libraries.map((library) => (
             <li key={`${library.name} ${library.version}`}>
               <Entry library={library} texts={list.texts} />
@@ -31,7 +26,12 @@ export function ThirdPartyLicenses({ onBack }: { onBack: () => void }) {
           ))}
         </ul>
       )}
-    </main>
+      <div className="actions">
+        <button type="button" className="secondary" onClick={onBack}>
+          {t("about.back")}
+        </button>
+      </div>
+    </>
   );
 }
 

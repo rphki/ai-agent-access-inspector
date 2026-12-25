@@ -7,11 +7,11 @@ use serde::Deserialize;
 #[cfg(not(target_os = "macos"))]
 use tauri::menu::Submenu;
 use tauri::menu::{Menu, MenuEvent, MenuItem};
-use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 const MENU_ID: &str = "about";
-/// Label of the window, also used in `capabilities/about.json`.
-const WINDOW_LABEL: &str = "about";
+/// Event for the frontend, see `onAbout` in `src/api.ts`.
+const ABOUT_EVENT: &str = "about";
 
 /// Languages of the GUI, see `src/i18n.tsx`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -98,48 +98,26 @@ pub fn set_language<R: Runtime>(app: &AppHandle<R>, language: Language) -> tauri
         return Ok(());
     }
     app.set_menu(build_menu(app, language)?)?;
-    // The new menu is set for every window, but belongs to the main window.
-    #[cfg(not(target_os = "macos"))]
-    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
-        window.remove_menu()?;
-    }
     Ok(())
 }
 
+/// Tells the frontend to show the About window, which is a dialog in the main
+/// window (`src/About.tsx`).
 pub fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     if event.id() != MENU_ID {
         return;
     }
-    let app = app.clone();
-    // Creating a window inside an event handler can block on Windows.
-    tauri::async_runtime::spawn(async move {
-        if let Err(error) = show_window(&app) {
-            eprintln!("The About window could not be opened: {error}");
-        }
-    });
+    if let Err(error) = show(app) {
+        eprintln!("The About window could not be opened: {error}");
+    }
 }
 
-fn show_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
+fn show<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window("main") {
         window.unminimize()?;
-        return window.set_focus();
+        window.set_focus()?;
     }
-    let language = *lock(&app.state::<MenuLanguage>().0);
-    let window = WebviewWindowBuilder::new(
-        app,
-        WINDOW_LABEL,
-        WebviewUrl::App("index.html#about".into()),
-    )
-    .title(language.about(&app.package_info().name))
-    .inner_size(520.0, 440.0)
-    .center()
-    .min_inner_size(400.0, 400.0)
-    .maximizable(false)
-    .build()?;
-    // Windows and Linux would show the menu in this window as well.
-    #[cfg(not(target_os = "macos"))]
-    window.remove_menu()?;
-    window.set_focus()
+    app.emit(ABOUT_EVENT, ())
 }
 
 /// The language is still valid if a holder of the lock panicked.
@@ -170,7 +148,7 @@ mod tests {
     }
 
     #[test]
-    fn names_the_window_in_both_languages() {
+    fn names_the_menu_entry_in_both_languages() {
         assert_eq!(Language::En.about("App"), "About App");
         assert_eq!(Language::De.about("App"), "Über App");
     }
