@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - GUI: the About window is a dialog in the main window, with a new layout, new texts and a photo of the author. Esc or a click beside it closes it
+- GUI: the area *Checked agents* can be collapsed to one line, which is remembered. It links to the About window; the line *An overview, not a guarantee* is now only in *What is checked?*
 - The photo (`src/photo/`) is excluded from the Apache-2.0 license: Copyright Johanna Soll, all rights reserved; forks must remove it
 
 ## [0.7.0] - 2026-12-24

@@ -39,6 +39,8 @@ export default function App() {
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
   const [showAbout, setShowAbout] = useState(false);
+  /** Gets the focus back when the About window closes; `null` if the menu opened it. */
+  const aboutOpener = useRef<HTMLElement | null>(null);
 
   const write = useCallback((action: () => Promise<void>) => {
     const done = writing.current.then(action);
@@ -91,6 +93,16 @@ export default function App() {
     setHistoryError(null);
     setIsNews(false);
     setChosen(null);
+  };
+
+  const openAbout = (opener: HTMLElement) => {
+    aboutOpener.current = opener;
+    setShowAbout(true);
+  };
+  const closeAbout = () => {
+    setShowAbout(false);
+    aboutOpener.current?.focus();
+    aboutOpener.current = null;
   };
 
   const runScan = useCallback(() => {
@@ -163,7 +175,7 @@ export default function App() {
           >
             {states.length > 0 && <HistoryBar states={states} index={index} onSelect={setChosen} />}
           </AccessTree>
-          <CheckedAgents results={scan.report.results} />
+          <CheckedAgents results={scan.report.results} onAbout={openAbout} />
         </div>
       )}
       <main>
@@ -201,7 +213,7 @@ export default function App() {
             unreadable={isPast ? [] : recorded.unreadable}
           />
         )}
-        {scan && !selected && <EmptyState results={scan.report.results} />}
+        {scan && !selected && <EmptyState results={scan.report.results} onAbout={openAbout} />}
         {view && selected && (
           <LocationDetail
             key={selected.id}
@@ -211,7 +223,7 @@ export default function App() {
           />
         )}
       </main>
-      {showAbout && <About onClose={() => setShowAbout(false)} />}
+      {showAbout && <About onClose={closeAbout} />}
     </div>
   );
 }
