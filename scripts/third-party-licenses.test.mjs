@@ -53,4 +53,5 @@ test("replacement texts are matched by name or prefix", () => {
 
 test("HTML becomes plain text", () => {
   assert.equal(htmlText("<head><title>T</title></head><p>A &#60;b&#62; &amp; c</p>"), "A <b> & c");
+  assert.equal(htmlText("<p>A</p><<b>script>B <c"), "Ascript>B c");
 });

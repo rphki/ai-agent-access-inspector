@@ -186,7 +186,10 @@ export function htmlText(html) {
   return normalized(
     html
       .replace(/<head>[\s\S]*?<\/head>/i, "")
-      .replace(/<[^>]*>/g, "")
+      // Without a regular expression, so that no "<" can be left over from broken markup.
+      .split("<")
+      .map((part, index) => (index ? part.slice(part.indexOf(">") + 1) : part))
+      .join("")
       .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (match, decimal, hex, name) =>
         decimal ? String.fromCodePoint(decimal) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (entities[name] ?? match),
       ),
@@ -218,7 +221,7 @@ export function assemble(entries, accepted) {
       const copyright = copyrightLines(entry.texts);
       return {
         ...entry,
-        copyright: copyright.length ? copyright : authors.map((author) => author.replace(/ *<[^>]*>/, "")),
+        copyright: copyright.length ? copyright : authors.map((author) => author.split("<")[0].trim()),
         texts: entry.texts.map((text) => {
           if (!texts.includes(text)) texts.push(text);
           return texts.indexOf(text);
