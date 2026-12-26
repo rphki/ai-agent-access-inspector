@@ -7,7 +7,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   clearScreen: false,
-  server: { port: 1420, strictPort: true },
+  server: { port: 1440, strictPort: true },
   build: { target: "es2022", outDir: "dist" },
   resolve: {
     alias:

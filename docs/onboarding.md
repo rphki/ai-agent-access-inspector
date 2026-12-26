@@ -115,7 +115,7 @@ The GUI frontend (`src/`) is React with TypeScript, built by Vite into `dist/`, 
 
 | Command | Does |
 |---|---|
-| `pnpm dev` | Vite dev server on port 1420 (used by `pnpm tauri dev`) |
+| `pnpm dev` | Vite dev server on port 1440 (used by `pnpm tauri dev`) |
 | `pnpm build` | type check and production build into `dist/` |
 | `pnpm typecheck`, `pnpm lint`, `pnpm test` | TypeScript, ESLint, Vitest |
 | `pnpm tauri dev` | GUI with hot reload of the frontend; Rust changes rebuild the app |
