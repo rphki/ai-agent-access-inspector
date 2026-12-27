@@ -265,7 +265,7 @@ Releases are built by a separate workflow, [`release.yml`](../.github/workflows/
 
 Runners for public repositories are free of charge.
 
-**Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml)) is not part of CI but a GitHub service: once a week it checks Cargo and npm dependencies and GitHub Actions for new versions and opens one grouped pull request per ecosystem. These pull requests are checked on Ubuntu (see 6.1).
+**Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml)) is not part of CI but a GitHub service: once a week it checks Cargo and npm dependencies and GitHub Actions for new versions and opens one grouped pull request per ecosystem. New versions wait seven days, security updates do not. These pull requests are checked on Ubuntu (see 6.1).
 
 ### 6.3 Why three operating systems
 
