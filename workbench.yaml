@@ -1,0 +1,12 @@
+# How the maintainer's project dashboard shows this repository: IDE, start command, port, version.
+# The app does not use this file. Nothing secret belongs here.
+
+ide: rustrover
+projects:
+  - name: AI Agent Access Inspector
+    page: desktop-apps
+    command: pnpm tauri dev
+    port: 1440
+    version:
+      file: package.json
+      key: version
