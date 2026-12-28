@@ -17,24 +17,30 @@ A change to the application starts as a change spec in this folder: first the sp
 
 ## Status
 
-`Proposed` → `Accepted` → `Implemented` (or `Rejected` / `Superseded by AI-nnnn`)
+`proposed` → `accepted` → `implemented` (or `rejected` / `superseded`)
+
+The status is the `status` field in the front matter at the top of the spec, before the heading. The maintainer's project dashboard lists every spec with `proposed` or `accepted` there, so change the field when the status changes. Optional fields: `priority` (`high` or `medium`, shown first; leave it out for normal) and `updated` (last status change, `YYYY-MM-DD`). Specs from before 2026-12-28 have a `- **Status:**` line in the text instead. They stay as they are; add front matter when you reopen one.
 
 | Status | Meaning |
 |---|---|
-| `Proposed` | ready for review and discussion |
-| `Accepted` | approved; an explicit request to implement counts as approval |
-| `Implemented` | implemented and locally checked |
-| `Rejected` | declined |
-| `Superseded by AI-nnnn` | replaced by the referenced spec |
+| `proposed` | ready for review and discussion |
+| `accepted` | approved; an explicit request to implement counts as approval |
+| `implemented` | implemented and locally checked |
+| `rejected` | declined |
+| `superseded` | replaced by another spec; name it in the text |
 
 ## Template
 
 Leave out sections that do not apply. A spec for a bug fix can be short: symptom, cause, fix, how it is tested.
 
 ```markdown
+---
+status: proposed
+updated: YYYY-MM-DD
+---
+
 # AI-nnnn: Title
 
-- **Status:** Proposed
 - **Type:** Feature | Change | Fix
 
 ## Summary
