@@ -51,6 +51,10 @@ Rules without an effect, folders that no longer exist and diagnostics are in the
 
 The full data model is described in [docs/findings-model.md](docs/findings-model.md); how the agents' configuration is evaluated in [docs/claude-code-scanner.md](docs/claude-code-scanner.md), [docs/codex-scanner.md](docs/codex-scanner.md) and [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md).
 
+## Weekly documentation check
+
+Once a week, a coding agent compares the vendors' documentation with the state the scanners were built for, and writes down what would have to change. The process and every result are in [change-scans/](change-scans/README.md).
+
 ## Installation
 
 Download the file for your system from the [releases page](https://github.com/rphki/ai-agent-access-inspector/releases):
