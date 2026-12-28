@@ -1,6 +1,6 @@
 # Docs watch
 
-The scanners support documented behaviour only, and the documentation changes often. The files in this folder record which state of the documentation each scanner was compared with. The skill [docs-watch](../../.claude/skills/docs-watch/SKILL.md) compares it with today's documentation and writes an issue about what must be implemented.
+The scanners support documented behaviour only, and the documentation changes often. The files in this folder record which state of the documentation each scanner was compared with. The skill [docs-watch](../../.claude/skills/docs-watch/SKILL.md) compares it with today's documentation, writes an issue about what must be implemented and keeps a report of each run in [change-scans/](../../change-scans/).
 
 ```bash
 node scripts/docs-watch.mjs check                 # all agents, or name some
