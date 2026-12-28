@@ -5,7 +5,7 @@ description: Compares the documentation of Claude Code, Codex and Mistral Vibe w
 
 # Docs watch
 
-Find out what changed in the vendors' documentation and write it down as an issue. Do not change code, specifications or the recorded state: that happens when the maintainer commissions the issue. How the recorded state works: [docs/docs-watch/README.md](../../../docs/docs-watch/README.md).
+Find out what changed in the vendors' documentation, write it down as an issue and keep a report of the run. Apart from that report, do not change files. In particular, do not change code, specifications or the recorded state: that happens when the maintainer commissions the issue. How the recorded state works: [docs/docs-watch/README.md](../../../docs/docs-watch/README.md).
 
 ## Rules
 
@@ -76,3 +76,7 @@ High: the report shows less access than there is, or a wrong mode for many users
 ## 4. Report
 
 Say for each agent: checked or not, issue created, extended or none, and the number of differences that were not relevant.
+
+Write the same result to `change-scans/check-YYYY-MM-DD.md` (date of the run), also when nothing changed or an agent could not be checked: a table with one row per agent, then a few lines on what changed. English, short, links to issues and documentation pages, nothing local or personal. A second run on the same day adds to the file.
+
+Commit only that file on a branch from the latest `main` and open a pull request against `main`; if an earlier report's pull request is still open, add to it. Do not merge it.
