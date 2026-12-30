@@ -137,10 +137,22 @@ jobs:
       # Builds the list of third-party licenses (third-party/README.md).
       - name: Install cargo-about
         run: cargo install --locked cargo-about --version 0.9.3 --features cli
-      # Unsigned: macOS is signed ad hoc (tauri.conf.json), Windows not at
-      # all. See docs/release-process.md.
+      # Windows is not signed. See docs/release-process.md.
       - name: Build
+        if: runner.os != 'macOS'
         run: pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      # Only this step sees the Apple credentials.
+      - name: Build, sign and notarize for macOS
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+        run: >-
+          scripts/sign-macos.sh target/${{ matrix.target }}/release/bundle/dmg
+          pnpm tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - name: Collect installers
         shell: bash
         run: |
