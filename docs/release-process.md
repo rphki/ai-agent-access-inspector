@@ -26,7 +26,7 @@ CLI archives, built in the job `build`:
 
 Each CLI archive contains the binary, `LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES.txt`, `README.md` and `CHANGELOG.md`. The GUI shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
 
-**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is signed in the same way with Microsoft Artifact Signing, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh); without its secrets it carries no signature. The CLI is not signed. The README explains how users open unsigned builds (*Open Anyway* on macOS, *Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute.
+**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is signed in the same way with Microsoft Artifact Signing, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh); without its secrets it carries no signature. The CLI is not signed. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute.
 
 Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All others, including `0.x`, are normal releases, because GitHub leaves pre-releases out of `releases/latest`.
 
@@ -68,7 +68,7 @@ sha256sum -c SHA256SUMS --ignore-missing        # Linux
 
 On Windows: `Get-FileHash <file> -Algorithm SHA256` and compare with `SHA256SUMS`.
 
-The checksums prove that a download matches what the workflow built, not who built it; that is what signing will add.
+The checksums prove that a download matches what the workflow built, not who built it; that is what the signature of the macOS app adds.
 
 ## 4. Permissions
 

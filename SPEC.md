@@ -193,7 +193,7 @@ Details and limits: [docs/privacy.md](docs/privacy.md).
 
 ## Distribution
 
-Each release contains GUI installers and CLI archives for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). Builds are not signed; `0.x` versions are pre-releases, and the JSON format and the scanner interface may still change incompatibly.
+Each release contains GUI installers and CLI archives for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). The macOS app is signed and notarized, the other files are not signed. In `0.x` versions, the JSON format and the scanner interface may still change incompatibly.
 
 ## Known limitations
 

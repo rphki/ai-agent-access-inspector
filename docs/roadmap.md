@@ -49,14 +49,15 @@ A local, cross-platform application shows which folders local AI agents are gran
 | `0.6.0` | ChatGPT/Codex scanner |
 | `0.7.0` | compressed access tree, history of the access, Mistral Vibe scanner, About window and third-party licenses |
 | `0.7.1` | new About window, collapsible list of checked agents |
+| `0.7.2` | signed and notarized macOS app |
 | later | Claude Desktop scanner |
-| `1.0.0` | stable data structure, signed releases, documented extension interface |
+| `1.0.0` | stable data structure, signed Windows installer, documented extension interface |
 
 Until `1.0.0` the scanner interface and export format may change incompatibly.
 
 ### Before `1.0.0`
 
-- **Signing:** macOS code signing and notarisation, a Windows code signing certificate. Certificates only as GitHub secrets, never private keys in the repository.
+- **Signing:** a Windows code signing certificate. The macOS app is already signed and notarized. Certificates only as GitHub secrets, never private keys in the repository.
 - **Manual platform tests:** macOS on Apple Silicon, Windows 11, Ubuntu LTS; paths with spaces, umlauts and Unicode, very long paths, network drives or mounted volumes.
 
 ### Ideas

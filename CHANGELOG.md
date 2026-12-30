@@ -4,15 +4,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-30
+
 ### Added
 
 - The weekly check of the vendors' documentation is visible in the repository: [change-scans/](change-scans/README.md) explains it and holds a report of each run
 - Every release also contains the installers under names without the version, so that links to the latest version stay valid
-- The release workflow can sign and notarize the macOS app and sign the Windows installer, as soon as the credentials are stored as secrets
+- The macOS app is signed and notarized by Apple, so it starts without a detour through the system settings. The Windows installer is not signed yet
 
 ### Changed
 
 - GUI: the About window uses slightly smaller, softer text and orange links
+
+### Security
+
+- Updated `zbus` and `zvariant`, which the Linux app uses for D-Bus, because of known denial-of-service vulnerabilities (RUSTSEC-2026-0724, RUSTSEC-2026-0740, RUSTSEC-2026-0741)
 
 ## [0.7.1] - 2026-12-25
 
