@@ -66,6 +66,8 @@ Download the file for your system from the [releases page](https://github.com/rp
 | Debian, Ubuntu and derivatives, x64 | `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` |
 | command line only | `ai-agent-access-inspector-<version>-<platform>.tar.gz` / `.zip` |
 
+Each release also contains the installers under fixed names, so these links always download the latest version: [Mac](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-mac.dmg), [Windows](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-windows-setup.exe), [Linux](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-linux.deb).
+
 **Check the download** against `SHA256SUMS` from the same release:
 
 ```bash

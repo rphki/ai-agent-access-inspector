@@ -12,6 +12,8 @@ GUI installers, built with `pnpm tauri build` in the job `gui`:
 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` | Windows x64, installer (NSIS) |
 | `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` | Debian, Ubuntu and derivatives (built on Ubuntu 22.04) |
 
+The same three installers are also there under fixed names: `ai-agent-access-inspector-mac.dmg`, `ai-agent-access-inspector-windows-setup.exe` and `ai-agent-access-inspector-linux.deb`. Websites link to them with `https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/<name>`, which always leads to the latest version. Do not change these names.
+
 CLI archives, built in the job `build`:
 
 | Archive | Platform |
@@ -26,7 +28,7 @@ Each CLI archive contains the binary, `LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES
 
 Builds are **not signed** yet (roadmap, section 4). The macOS app is signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper; Windows builds carry no signature. The README explains how users open them (*Open Anyway* on macOS, *Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute. Real signing (Apple Developer ID with notarisation, a Windows code signing certificate, both as GitHub secrets) is planned for `1.0.0`.
 
-Versions `0.x` are published as pre-releases.
+Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All others, including `0.x`, are normal releases, because GitHub leaves pre-releases out of `releases/latest`.
 
 ## 2. Making a release
 
@@ -54,7 +56,7 @@ The workflow then
 1. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
 2. builds the CLI and the GUI on all three systems and packages the archives and installers,
 3. checks that the tag matches the version in `Cargo.toml` and `package.json` and that `CHANGELOG.md` has a section for it (otherwise it fails before publishing),
-4. creates `SHA256SUMS`,
+4. copies the installers to their fixed names and creates `SHA256SUMS`,
 5. creates the GitHub release with all files, the checksums and the changelog section as notes.
 
 ## 3. Verifying a download
