@@ -46,22 +46,22 @@ Finding ids are computed from the redacted values, so they do not carry a trace 
 
 ## 5. Exports and path privacy
 
-Reports can be exported as JSON (machine-readable, English texts with message keys) or Markdown (readable; from the GUI in its language, from the CLI in English). Before exporting you choose how paths are shown:
+Reports can be exported as JSON (machine-readable, English texts with message keys) or Markdown (readable, in the language of the GUI). Before exporting you choose how paths are shown:
 
-| Option | GUI | CLI | Effect |
-|---|---|---|---|
-| Full paths | "Full paths" | `--paths full` (default) | paths as they are |
-| Home as `~` | "Home directory as ~" | `--paths home` | the own home directory becomes `~`, e.g. `/Users/alice/app` → `~/app` |
-| Anonymised | "… and anonymised user names" | `--paths anonymized` | additionally, names in user directories (`/Users/<name>`, `/home/<name>`, `C:\Users\<name>`, also in Claude Code's encoded project directories such as `-home-alice-app`) become `user`; other users become `user2`, `user3`, … |
+| Option | In the GUI | Effect |
+|---|---|---|
+| Full paths | "Full paths" (default) | paths as they are |
+| Home as `~` | "Home directory as ~" | the own home directory becomes `~`, e.g. `/Users/alice/app` → `~/app` |
+| Anonymised | "… and anonymised user names" | additionally, names in user directories (`/Users/<name>`, `/home/<name>`, `C:\Users\<name>`, also in Claude Code's encoded project directories such as `-home-alice-app`) become `user`; other users become `user2`, `user3`, … |
 
-With `home` and `anonymized`, finding ids are renumbered (`finding-1`, …), because regular ids are derived from paths and could be used to confirm a guessed path.
+Except for full paths, finding ids are renumbered (`finding-1`, …), because regular ids are derived from paths and could be used to confirm a guessed path.
 
 Limits: anonymisation replaces the home directory and names in user directories. Other personal names in paths (e.g. `/Volumes/Alice's Disk`, project folders named after people) and host names are kept. In the anonymised mode, a word in a dash-separated name that follows `-home-` or `-Users-` (e.g. `my-home-made-tool`) is replaced too; that hides more than necessary but never less.
 
 ## 6. Where data stays
 
 - The GUI keeps the last scan report in memory only; it is gone when the application is closed. The chosen language is remembered in the web view's local storage.
-- Nothing is written anywhere except the history of the GUI and export files you save yourself. The CLI writes nothing.
+- Nothing is written anywhere except the history of the GUI and export files you save yourself.
 
 ## 7. History
 

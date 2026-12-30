@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use inspector_core::export::anonymize::{PathPrivacy, anonymize};
-use inspector_core::export::markdown::{self, MarkdownOptions};
+use inspector_core::export::markdown;
 use serde::Deserialize;
 
 use super::StoredScan;
@@ -40,13 +40,7 @@ pub fn render(
     let report = anonymize(&stored.report, &stored.home, privacy);
     match format {
         ExportFormat::Json => inspector_core::export::json(&report),
-        ExportFormat::Markdown => markdown::render(
-            &report,
-            MarkdownOptions {
-                verbose: true,
-                translations,
-            },
-        ),
+        ExportFormat::Markdown => markdown::render(&report, translations),
     }
 }
 

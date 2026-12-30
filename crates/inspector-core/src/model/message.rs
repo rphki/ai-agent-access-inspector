@@ -2,7 +2,7 @@
 //!
 //! The core never produces finished sentences for the GUI. A [`Message`]
 //! carries a stable key, named parameters and the English text rendered from
-//! [`CATALOG`]. The CLI and JSON output use the English text; the GUI
+//! [`CATALOG`]. JSON output uses the English text; the GUI
 //! translates by key and fills in the parameters.
 
 use std::collections::BTreeMap;
@@ -545,14 +545,6 @@ pub const CATALOG: &[(&str, &str)] = &[
     ("report.column.warnings", "Warnings"),
     ("report.count.finding.one", "1 finding"),
     ("report.count.finding.other", "{count} findings"),
-    (
-        "report.count.hiddenDiagnostic.one",
-        "1 informational diagnostic",
-    ),
-    (
-        "report.count.hiddenDiagnostic.other",
-        "{count} informational diagnostics",
-    ),
     ("report.count.warning.one", "1 warning"),
     ("report.count.warning.other", "{count} warnings"),
     ("report.detected", "Detected."),
@@ -570,10 +562,6 @@ pub const CATALOG: &[(&str, &str)] = &[
     ("report.heading.findings", "Findings"),
     ("report.heading.observed", "Observed paths ({count})"),
     ("report.heading.summary", "Summary"),
-    (
-        "report.hiddenDiagnostics",
-        "{diagnostics} hidden; use `--verbose` to show them.",
-    ),
     ("report.level.error", "error"),
     ("report.level.info", "info"),
     ("report.level.warning", "warning"),

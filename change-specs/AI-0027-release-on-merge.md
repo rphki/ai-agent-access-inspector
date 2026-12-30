@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 updated: 2026-12-30
 ---
 
@@ -26,4 +26,4 @@ A release needed a pushed tag, which cloud sessions cannot push, and was publish
 
 - [x] The version check starts a release for a new version only.
 - [x] `AGENTS.md` tells agents which links to give the maintainer.
-- [ ] The next version is released this way.
+- [x] The next version is released this way.

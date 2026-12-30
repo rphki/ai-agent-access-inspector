@@ -4,7 +4,7 @@ What the application does today. This file describes the current behaviour, not 
 
 ## Purpose
 
-A local tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why. It consists of a desktop application (GUI) and a command line tool (CLI) for macOS, Windows and Linux.
+A local tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why. It is a desktop application (GUI) for macOS, Windows and Linux.
 
 Properties that always hold:
 
@@ -23,7 +23,6 @@ The application covers standalone agents that run locally and keep their permiss
 | `claude-code` | Claude Code (CLI, IDE extensions, desktop app): settings of all levels, permission rules, additional directories, permission modes, sandbox, MCP servers, known projects | [docs/claude-code-scanner.md](docs/claude-code-scanner.md) |
 | `codex` | ChatGPT desktop app and Codex CLI, which share `~/.codex`: configuration levels, `requirements.toml`, sandbox mode, permission profiles, projects, MCP servers, hints for plugins | [docs/codex-scanner.md](docs/codex-scanner.md) |
 | `mistral-vibe` | Mistral Vibe: configuration levels, approval policy, path rules, trusted folders and projects, experimental sandbox, MCP servers | [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) |
-| `demo` | fixed example findings for testing, only on request in the CLI | – |
 
 An agent counts as detected if its configuration exists; the program itself is not searched for. Only the currently documented configuration format is supported. Undocumented sources are marked as heuristic and get at most medium confidence. They may add access to the report but never make it look smaller.
 
@@ -98,7 +97,7 @@ The GUI remembers who had access to what and shows what has changed. After every
 - Compared is the resulting access, not the configuration: a rule that is moved or repeats another one is no change. Folders that Codex protects by itself, such as `.git`, are not compared.
 - The last 100 states are kept, in one file on this computer. *Delete history …* in the menu removes them. A history file that cannot be read is reported and never overwritten.
 
-What the file contains: [docs/privacy.md](docs/privacy.md#7-history). The CLI has no history, and an export never contains it.
+What the file contains: [docs/privacy.md](docs/privacy.md#7-history). An export never contains it.
 
 ### Checked agents
 
@@ -155,32 +154,11 @@ The question *Do you need this?* appears once per entry, closed, and only below 
 - Shows name, icon, version, copyright and licenses of code, icon and photo, a link to the repository, the author's photo and two websites. The links open in the browser. The websites are mentioned nowhere else in the application.
 - *open source software* lists all libraries with version, license, copyright and full license text, without a network connection.
 
-## CLI
-
-The CLI is English only.
-
-```text
-ai-agent-access-inspector scan [--agent ID]... [--format json|markdown] [--paths full|home|anonymized] [--verbose] [--home DIR] [--cwd DIR] [--fixture DIR]
-ai-agent-access-inspector list-scanners
-```
-
-| Option | Default | Effect |
-|---|---|---|
-| `--agent` | all real agents | scanner to run, repeatable |
-| `--format` | `json` | output format |
-| `--paths` | `full` | path privacy, see [Export](#export) |
-| `--verbose` | off | Markdown: also informational diagnostics. JSON always contains all |
-| `--home` | real home directory | other home directory, not with `--fixture` |
-| `--cwd` | none | directory to treat as the current project |
-| `--fixture` | none | scan a simulated system from a directory with `fixture.json` |
-
-Exit codes: `0` success (also with diagnostics), `1` error (e.g. unknown scanner, invalid fixture), `2` invalid arguments.
-
 ## Export
 
-- Formats: Markdown (readable; GUI in its language, CLI in English) and JSON (message keys, parameters and English texts).
+- Formats: Markdown (readable, in the language of the GUI) and JSON (message keys, parameters and English texts).
 - Path privacy: full paths (default), home directory as `~`, or additionally anonymised user names. Except for full paths, finding ids are renumbered.
-- The GUI asks for the file in a save dialog and suggests `ai-agent-access-report-<date>` with the date of the scan. The CLI prints to standard output.
+- The GUI asks for the file in a save dialog and suggests `ai-agent-access-report-<date>` with the date of the scan.
 - Exports happen only on an explicit action.
 
 ## Privacy and redaction
@@ -193,7 +171,7 @@ Details and limits: [docs/privacy.md](docs/privacy.md).
 
 ## Distribution
 
-Each release contains GUI installers and CLI archives for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). The macOS app is signed and notarized, the other files are not signed. In `0.x` versions, the JSON format and the scanner interface may still change incompatibly.
+Each release contains installers for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). The macOS app is signed and notarized, the other files are not signed. In `0.x` versions, the JSON format and the scanner interface may still change incompatibly.
 
 ## Known limitations
 

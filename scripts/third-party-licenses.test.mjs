@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { acceptedLicenses, assemble, asText, copyrightLines, htmlText, isAccepted, missingText } from "./third-party-licenses.mjs";
+import { acceptedLicenses, assemble, copyrightLines, htmlText, isAccepted, missingText } from "./third-party-licenses.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const entry = (values) => ({ name: "a", version: "1", license: "MIT", authors: [], source: "", texts: ["text"], ...values });
@@ -30,7 +30,6 @@ test("an unapproved license or a missing text stops the build and names the libr
 test("equal license texts are stored once, authors replace a missing copyright", () => {
   const list = assemble([entry({ name: "b", authors: ["Jo <jo@example.com>"] }), entry({})], ["MIT"]);
   assert.deepEqual(list.libraries.map((l) => [l.name, l.texts, l.copyright]), [["a", [0], []], ["b", [0], ["Jo"]]]);
-  assert.match(asText(list), /b 1\nLicense: MIT\nJo\n/);
 });
 
 test("copyright lines are found, templates and license wording are not", () => {

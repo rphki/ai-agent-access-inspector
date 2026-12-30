@@ -14,13 +14,13 @@ A local, cross-platform application shows which folders local AI agents are gran
 |---|---|
 | Repository | public GitHub repository [`rphki/ai-agent-access-inspector`](https://github.com/rphki/ai-agent-access-inspector) |
 | License | Apache-2.0; application icon all rights reserved (`src-tauri/icons/LICENSE`), also the photo in the About window (`src/photo/LICENSE`) |
-| Technology | Rust core and CLI, Tauri 2, React with TypeScript, Vite, pnpm; end-to-end tests are not planned yet |
-| Project structure | Cargo workspace with separate crates for core, CLI and Tauri |
+| Technology | Rust core, Tauri 2, React with TypeScript, Vite, pnpm; end-to-end tests are not planned yet |
+| Project structure | Cargo workspace with separate crates for core and Tauri; the command line tool was removed because nobody used it (decided 2026-12-30, [AI-0028](../change-specs/AI-0028-remove-cli.md)) |
 | Supported formats | only the currently documented configuration format of an agent; older formats are not specifically evaluated but never cause an abort |
 | Agents in scope | standalone local agents whose permissions are in readable configuration files; editors with built-in agents, such as Cursor, are out of scope (decided 2026-12-24), because it is not documented where they store settings such as running without prompts |
 | Instruction files of agents | files such as `CLAUDE.md` are not treated as folder grants |
 | Language | English for documentation, code and commits |
-| Internationalisation | only the GUI is translated (German and English); the CLI is English only. The core emits user-facing texts as message keys with parameters plus an English default text |
+| Internationalisation | the GUI is translated (German and English). The core emits user-facing texts as message keys with parameters plus an English default text |
 | Security | see section 3 |
 | ChatGPT/Codex | one scanner `codex` (display name "ChatGPT / Codex") for the ChatGPT desktop app (bundle ID `com.openai.codex`) and the Codex CLI, because both share `~/.codex`; the chat side of ChatGPT (connectors, uploads) is configured server-side and out of scope |
 | Codex plugins | enabled plugins (e.g. computer use, browser) are only detected and reported as a heuristic hint; their permissions are not evaluated |

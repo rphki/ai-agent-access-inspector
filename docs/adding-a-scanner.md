@@ -124,7 +124,7 @@ impl AgentScanner for ExampleAgentScanner {
 }
 ```
 
-- `id` is stable and used on the command line (`--agent example-agent`) and in finding ids. `name` is shown to users.
+- `id` is stable and used in finding ids. `name` is shown to users.
 - Increase `PARSER_VERSION` when the parsing logic changes; it is recorded in every finding's source.
 - `CONFIG_KIND` names the kind of file, `<agent-id>/<kind>`, e.g. `claude-code/settings`.
 - Detection only looks for configuration (`Configured`), not for the installed program. `evidence` lists the paths that led to the detection; set `version` if the configuration reveals it.
@@ -236,7 +236,7 @@ pub(crate) const REAL: &[&dyn AgentScanner] = &[
 ];
 ```
 
-The CLI (`list-scanners`, `scan --agent`) and the GUI pick it up from there. The unit test `scanner_ids_are_unique` checks that the id is not taken.
+The GUI picks it up from there. The unit test `scanner_ids_are_unique` checks that the id is not taken.
 
 ## 5. Fixtures
 
@@ -276,11 +276,7 @@ Steps:
    git diff fixtures/
    ```
 
-4. Run the test without `UPDATE_EXPECT` to confirm it passes. A fixture can also be scanned from the CLI:
-
-   ```bash
-   cargo run -p inspector-cli -- scan --agent example-agent --fixture fixtures/example-agent/linux-basic --format markdown
-   ```
+4. Run the test without `UPDATE_EXPECT` to confirm it passes.
 
 Add unit tests next to the code for parsing details that a fixture would make hard to see.
 

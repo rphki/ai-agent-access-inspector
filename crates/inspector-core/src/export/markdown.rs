@@ -1,23 +1,13 @@
-//! Markdown report of a scan. English by default (the CLI's language); the
-//! GUI passes the translation table of its chosen language.
+//! Markdown report of a scan. English by default; the GUI
+//! passes the translation table of its chosen language.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
 use crate::model::{
-    CATALOG, DetectionStatus, DiagnosticLevel, Existence, Finding, FindingStatus, FindingSubject,
-    Message, ScanReport, ScanResult, fill,
+    CATALOG, DetectionStatus, Existence, Finding, FindingStatus, FindingSubject, Message,
+    ScanReport, ScanResult, fill,
 };
-
-/// Options for the Markdown report.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct MarkdownOptions<'a> {
-    /// Include informational diagnostics; errors and warnings are always shown.
-    pub verbose: bool,
-    /// Texts by message key in the report's language; keys that are missing
-    /// fall back to the English catalog.
-    pub translations: Option<&'a HashMap<String, String>>,
-}
 
 /// Looks up report texts and messages: translation table, then the
 /// English catalog, then the message's own text.
@@ -74,10 +64,8 @@ impl Texts<'_> {
     }
 }
 
-pub fn render(report: &ScanReport, options: MarkdownOptions) -> String {
-    let t = Texts {
-        translations: options.translations,
-    };
+pub fn render(report: &ScanReport, translations: Option<&HashMap<String, String>>) -> String {
+    let t = Texts { translations };
     let mut out = String::new();
     let _ = writeln!(out, "# {}\n", t.get("report.title", &[]));
     let _ = writeln!(
@@ -97,7 +85,7 @@ pub fn render(report: &ScanReport, options: MarkdownOptions) -> String {
         let _ = writeln!(out, "{}", t.get("report.noScanner", &[]));
     }
     for result in &report.results {
-        render_result(&mut out, result, options, t);
+        render_result(&mut out, result, t);
     }
     out
 }
@@ -110,11 +98,11 @@ fn os_name(report: &ScanReport) -> &'static str {
     }
 }
 
-fn render_result(out: &mut String, result: &ScanResult, options: MarkdownOptions, t: Texts) {
+fn render_result(out: &mut String, result: &ScanResult, t: Texts) {
     let _ = writeln!(out, "## {}\n", result.scanner.name);
     if result.detection.status == DetectionStatus::NotDetected {
         let _ = writeln!(out, "{}\n", t.get("report.notDetected", &[]));
-        render_diagnostics(out, result, options, t);
+        render_diagnostics(out, result, t);
         return;
     }
     let detected = match &result.detection.version {
@@ -183,7 +171,7 @@ fn render_result(out: &mut String, result: &ScanResult, options: MarkdownOptions
         out.push('\n');
     }
     render_observed(out, &observed, t);
-    render_diagnostics(out, result, options, t);
+    render_diagnostics(out, result, t);
 }
 
 /// Most severe warning first; findings without warnings keep their order
@@ -273,18 +261,12 @@ fn render_finding(out: &mut String, finding: &Finding, t: Texts) {
     );
 }
 
-fn render_diagnostics(out: &mut String, result: &ScanResult, options: MarkdownOptions, t: Texts) {
-    let shown: Vec<_> = result
-        .diagnostics
-        .iter()
-        .filter(|d| options.verbose || d.level != DiagnosticLevel::Info)
-        .collect();
-    let hidden = result.diagnostics.len() - shown.len();
-    if shown.is_empty() && hidden == 0 {
+fn render_diagnostics(out: &mut String, result: &ScanResult, t: Texts) {
+    if result.diagnostics.is_empty() {
         return;
     }
     let _ = writeln!(out, "### {}\n", t.get("report.heading.diagnostics", &[]));
-    for diagnostic in shown {
+    for diagnostic in &result.diagnostics {
         let location = match (&diagnostic.file, &diagnostic.pointer) {
             (Some(file), Some(pointer)) => format!(" (`{}`, `{pointer}`)", file.display()),
             (Some(file), None) => format!(" (`{}`)", file.display()),
@@ -295,16 +277,6 @@ fn render_diagnostics(out: &mut String, result: &ScanResult, options: MarkdownOp
             "- **{}:** {}{location}",
             t.label("level", &diagnostic.level),
             text(&t.message(&diagnostic.message))
-        );
-    }
-    if hidden > 0 {
-        let _ = writeln!(
-            out,
-            "- {}",
-            t.get(
-                "report.hiddenDiagnostics",
-                &[("diagnostics", &t.count(hidden, "hiddenDiagnostic"))]
-            )
         );
     }
     out.push('\n');
@@ -369,7 +341,7 @@ mod tests {
 
     #[test]
     fn renders_sections_and_findings() {
-        let markdown = render(&demo_report(), MarkdownOptions::default());
+        let markdown = render(&demo_report(), None);
         assert!(markdown.starts_with("# AI Agent Access Inspector report"));
         assert!(markdown.contains("on Linux"));
         assert!(markdown.contains("## Demo"));
@@ -379,22 +351,7 @@ mod tests {
         assert!(markdown.contains("| MCP server files |"));
         assert!(markdown.contains("| allow | read write | configured | user |"));
         assert!(markdown.contains("high: No sandbox is configured"));
-    }
-
-    #[test]
-    fn info_diagnostics_only_in_verbose_mode() {
-        let report = demo_report();
-        let normal = render(&report, MarkdownOptions::default());
-        assert!(!normal.contains("Demo scanner: all values are examples."));
-        assert!(normal.contains("1 informational diagnostic hidden"));
-        let verbose = render(
-            &report,
-            MarkdownOptions {
-                verbose: true,
-                ..Default::default()
-            },
-        );
-        assert!(verbose.contains("- **info:** Demo scanner: all values are examples."));
+        assert!(markdown.contains("- **info:** Demo scanner: all values are examples."));
     }
 
     fn finding(raw: &str, status: FindingStatus, warnings: &[Severity]) -> Finding {
@@ -470,13 +427,7 @@ mod tests {
         .into_iter()
         .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect();
-        let markdown = render(
-            &demo_report(),
-            MarkdownOptions {
-                verbose: true,
-                translations: Some(&german),
-            },
-        );
+        let markdown = render(&demo_report(), Some(&german));
         assert!(markdown.contains("### Befunde\n"));
         assert!(markdown.contains(" Befunde, "));
         assert!(markdown.contains("| MCP-Server files |"));

@@ -2,8 +2,7 @@
 // application (third-party/README.md). Fails if a license is unknown or not
 // approved, or if a license text is missing.
 //
-//   node scripts/third-party-licenses.mjs gui          for the About window
-//   node scripts/third-party-licenses.mjs cli <file>   text file for the CLI archives
+//   node scripts/third-party-licenses.mjs
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,8 +11,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const GUI_OUTPUT = join(ROOT, "src", "generated", "third-party-licenses.json");
-const MANIFESTS = { gui: "src-tauri/Cargo.toml", cli: "crates/inspector-cli/Cargo.toml" };
+const OUTPUT = join(ROOT, "src", "generated", "third-party-licenses.json");
+const MANIFEST = join(ROOT, "src-tauri", "Cargo.toml");
 // Development tools that put code of their own into the built frontend.
 const BUNDLER_PACKAGES = ["vite", "rolldown"];
 const LICENSE_FILE = /^(licen[sc]e|copying|copyright|notice|unlicense)/i;
@@ -106,11 +105,11 @@ export function missingText(name, missingTexts) {
   return Object.entries(missingTexts).find(([, crates]) => crates.some(matches))?.[0] ?? null;
 }
 
-function crates(program, missingTexts) {
+function crates(missingTexts) {
   const folder = mkdtempSync(join(tmpdir(), "third-party-"));
   try {
     const output = join(folder, "about.json");
-    const config = ["--locked", "--fail", "-c", join(ROOT, "about.toml"), "-m", join(ROOT, MANIFESTS[program])];
+    const config = ["--locked", "--fail", "-c", join(ROOT, "about.toml"), "-m", MANIFEST];
     run("cargo", ["about", "generate", ...config, "--format", "json", "-o", output]);
     const about = JSON.parse(readFileSync(output, "utf8"));
     return about.crates
@@ -196,17 +195,15 @@ export function htmlText(html) {
   ).replace(/\n{3,}/g, "\n\n");
 }
 
-function otherComponents(program, components, libraries) {
-  return components
-    .filter((component) => component.programs.includes(program))
-    .map(({ name, version, versionOfCrate, license, text, source }) => ({
-      name,
-      version: versionOfCrate ? libraries.find((l) => l.name === versionOfCrate).version : version,
-      license,
-      authors: [],
-      source,
-      texts: [textFile(text)],
-    }));
+function otherComponents(components, libraries) {
+  return components.map(({ name, version, versionOfCrate, license, text, source }) => ({
+    name,
+    version: versionOfCrate ? libraries.find((l) => l.name === versionOfCrate).version : version,
+    license,
+    authors: [],
+    source,
+    texts: [textFile(text)],
+  }));
 }
 
 /** Checks all entries and stores each license text only once. */
@@ -235,41 +232,20 @@ export function assemble(entries, accepted) {
   return { libraries, texts };
 }
 
-/** The list as plain text, for the archives of the command line tool. */
-export function asText({ libraries, texts }) {
-  const parts = libraries.map((l) =>
-    [
-      "=".repeat(80),
-      `${l.name} ${l.version}`.trim(),
-      `License: ${l.license}`,
-      ...l.copyright,
-      `Source: ${l.source}`,
-      "",
-      l.texts.map((index) => texts[index]).join(`\n\n${"-".repeat(80)}\n\n`),
-    ].join("\n"),
-  );
-  return `Third-party software in the AI Agent Access Inspector\n\n${parts.join("\n\n")}\n`;
-}
-
-function main([program, output]) {
-  if (!(program in MANIFESTS) || (program === "cli") !== Boolean(output)) {
-    throw new Error("Usage: third-party-licenses.mjs gui | cli <file>");
-  }
+function main() {
   const accepted = acceptedLicenses(readFileSync(join(ROOT, "about.toml"), "utf8"), "accepted");
   const manual = JSON.parse(readFileSync(join(ROOT, "third-party", "components.json"), "utf8"));
-  const libraries = crates(program, manual.missingTexts);
-  if (program === "gui") libraries.push(...npmPackages());
-  libraries.push(rustStandardLibrary(), ...otherComponents(program, manual.components, libraries));
+  const libraries = [...crates(manual.missingTexts), ...npmPackages(), rustStandardLibrary()];
+  libraries.push(...otherComponents(manual.components, libraries));
   const list = assemble(libraries, accepted);
-  const file = output ? resolve(output) : GUI_OUTPUT;
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, output ? asText(list) : JSON.stringify(list));
-  console.log(`${list.libraries.length} third-party entries written to ${file}`);
+  mkdirSync(dirname(OUTPUT), { recursive: true });
+  writeFileSync(OUTPUT, JSON.stringify(list));
+  console.log(`${list.libraries.length} third-party entries written to ${OUTPUT}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    main(process.argv.slice(2));
+    main();
   } catch (error) {
     console.error(error.message);
     process.exit(1);

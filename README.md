@@ -1,6 +1,6 @@
 # AI Agent Access Inspector
 
-A local desktop application and command line tool that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why.
+A local desktop application that shows which folders local AI agents can access according to their configuration: what is granted, what is denied, what is only potentially reachable, and why.
 
 It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **Mistral Vibe**, see [Scope](#scope).
 
@@ -64,7 +64,6 @@ Download the file for your system from the [releases page](https://github.com/rp
 | macOS 11 or later (Apple Silicon and Intel) | `ai-agent-access-inspector-gui-<version>-macos-universal.dmg` |
 | Windows 10/11 x64 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` |
 | Debian, Ubuntu and derivatives, x64 | `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` |
-| command line only | `ai-agent-access-inspector-<version>-<platform>.tar.gz` / `.zip` |
 
 Each release also contains the installers under fixed names, so these links always download the latest version: [Mac](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-mac.dmg), [Windows](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-windows-setup.exe), [Linux](https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/ai-agent-access-inspector-linux.deb).
 
@@ -79,9 +78,9 @@ On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare wi
 
 **The first start:**
 
-- **macOS:** open the `.dmg` and drag the app to *Applications*. It is signed and notarized by Apple; on the first start macOS only asks whether you want to open an app from the internet. The command line tool is not signed: remove the quarantine flag with `xattr -d com.apple.quarantine ai-agent-access-inspector`.
+- **macOS:** open the `.dmg` and drag the app to *Applications*. It is signed and notarized by Apple; on the first start macOS only asks whether you want to open an app from the internet.
 - **Windows:** the installer is not signed yet, so SmartScreen shows "Windows protected your PC". Click *More info → Run anyway*.
-- **Linux:** install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. The GUI needs WebKitGTK 4.1 (included in current Ubuntu and Debian releases). On other distributions, use the command line tool or build the GUI yourself.
+- **Linux:** install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. It needs WebKitGTK 4.1 (included in current Ubuntu and Debian releases). On other distributions, build it yourself.
 
 ## Usage
 
@@ -95,15 +94,6 @@ Start the application. It scans immediately; *Scan again* repeats the scan after
 
 ![Export dialog](docs/images/export.png)
 
-**Command line:** the same scan without a GUI, e.g. for scripts:
-
-```bash
-ai-agent-access-inspector scan                                   # JSON report of this system
-ai-agent-access-inspector scan --format markdown                 # readable report (English)
-ai-agent-access-inspector scan --format markdown --paths anonymized
-ai-agent-access-inspector list-scanners
-```
-
 ## Known limitations
 
 - Only the configuration is evaluated, not what an agent actually did or does at runtime. Without a sandbox, shell commands can reach everything your user can; the tool reports this as one *Potential* finding instead of listing every folder.
@@ -111,7 +101,7 @@ ai-agent-access-inspector list-scanners
 - ChatGPT / Codex: command-line flags (`--sandbox`, `--add-dir`, `--profile`), cloud-managed requirements and a mode changed for a single chat are not visible; plugins such as computer use are only hinted at; the app's state file is undocumented and read heuristically. Only the local agent is covered, not ChatGPT's connectors or uploads. Details: [ChatGPT/Codex scanner, known limitations](docs/codex-scanner.md#11-known-limitations).
 - Mistral Vibe: command-line options, environment variables, cloud settings of an organisation and custom agents are not evaluated. Details: [Mistral Vibe scanner, known limitations](docs/mistral-vibe-scanner.md#11-known-limitations).
 - Redaction of secrets is a heuristic, and anonymisation covers the home directory and user directories only; read an export before you share it ([privacy](docs/privacy.md)).
-- The Windows installer and the command line tool are not signed (see above). The GUI has been tested mainly on macOS.
+- The Windows installer is not signed (see above). The application has been tested mainly on macOS.
 
 ## Development
 
@@ -121,14 +111,12 @@ Requirements: [Rust](https://rustup.rs/) (the version is pinned in `rust-toolcha
 pnpm install
 pnpm tauri dev                                  # GUI with hot reload
 pnpm dev:demo                                   # GUI in the browser with example data
-cargo run -p inspector-cli -- scan --agent demo # CLI with example data
 cargo test --workspace && pnpm test             # tests
 ```
 
 | Path | Content |
 |---|---|
 | `crates/inspector-core` | data model, path analysis, scanners, export (without Tauri) |
-| `crates/inspector-cli` | command line program `ai-agent-access-inspector` |
 | `src-tauri/`, `src/` | desktop GUI (Tauri, React) |
 | `fixtures/` | simulated systems with invented data for tests |
 | `docs/` | documentation |
@@ -158,4 +146,4 @@ The application icon in [`src-tauri/icons/`](src-tauri/icons/) is excluded: Copy
 
 The photo in [`src/photo/`](src/photo/) is excluded as well: Copyright 2026 Johanna Soll, all rights reserved (see [its license](src/photo/LICENSE)). Forks and redistributed builds must remove it.
 
-The libraries in the released builds have their own licenses. The application lists them under *Help → About* (macOS: application menu) *→ open source software*, the command line archives in `THIRD-PARTY-LICENSES.txt`.
+The libraries in the released builds have their own licenses. The application lists them under *Help → About* (macOS: application menu) *→ open source software*.

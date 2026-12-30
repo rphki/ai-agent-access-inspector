@@ -25,7 +25,7 @@ test("selects checks by file", () => {
     "crates/inspector-core/src/model/message.rs": [...RUST, ...WEB],
     "fixtures/codex/mcp/expected.json": [...RUST, ...WEB],
     "fixtures/claude-code/x/system/CLAUDE.md": [...RUST, ...WEB],
-    "crates/inspector-cli/Cargo.toml": [...RUST, "cargo-deny"],
+    "crates/inspector-core/Cargo.toml": [...RUST, "cargo-deny"],
     "pnpm-lock.yaml": [...WEB, "npm-audit"],
     ".github/workflows/ci.yml": ["yaml"],
     "deny.toml": [...RUST, "cargo-deny", "scripts"],

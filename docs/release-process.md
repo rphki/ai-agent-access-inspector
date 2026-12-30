@@ -1,32 +1,23 @@
 # Release process
 
-Releases are built and published by [`.github/workflows/release.yml`](../.github/workflows/release.yml). A release contains the desktop application (GUI) and the command line tool (CLI) for macOS, Windows and Linux.
+Releases are built and published by [`.github/workflows/release.yml`](../.github/workflows/release.yml). A release contains the desktop application for macOS, Windows and Linux.
 
 ## 1. What a release contains
 
-GUI installers, built with `pnpm tauri build` in the job `gui`:
+Built with `pnpm tauri build` in the job `gui`:
 
 | File | Platform |
 |---|---|
 | `ai-agent-access-inspector-gui-<version>-macos-universal.dmg` | macOS 11+, Apple Silicon and Intel |
 | `ai-agent-access-inspector-gui-<version>-windows-x64-setup.exe` | Windows x64, installer (NSIS) |
 | `ai-agent-access-inspector-gui-<version>-linux-amd64.deb` | Debian, Ubuntu and derivatives (built on Ubuntu 22.04) |
+| `SHA256SUMS` | SHA-256 checksums of all files |
 
 The same three installers are also there under fixed names: `ai-agent-access-inspector-mac.dmg`, `ai-agent-access-inspector-windows-setup.exe` and `ai-agent-access-inspector-linux.deb`. Websites link to them with `https://github.com/rphki/ai-agent-access-inspector/releases/latest/download/<name>`, which always leads to the latest version. Do not change these names.
 
-CLI archives, built in the job `build`:
+The application shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
 
-| Archive | Platform |
-|---|---|
-| `ai-agent-access-inspector-<version>-aarch64-apple-darwin.tar.gz` | macOS, Apple Silicon |
-| `ai-agent-access-inspector-<version>-x86_64-apple-darwin.tar.gz` | macOS, Intel |
-| `ai-agent-access-inspector-<version>-x86_64-unknown-linux-musl.tar.gz` | Linux x86_64, statically linked (no glibc requirement) |
-| `ai-agent-access-inspector-<version>-x86_64-pc-windows-msvc.zip` | Windows x64 |
-| `SHA256SUMS` | SHA-256 checksums of all files |
-
-Each CLI archive contains the binary, `LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES.txt`, `README.md` and `CHANGELOG.md`. The GUI shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
-
-**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is signed in the same way with Microsoft Artifact Signing, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh); without its secrets it carries no signature. The CLI is not signed. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen); for the CLI on macOS, `xattr -d com.apple.quarantine ai-agent-access-inspector` removes the quarantine attribute.
+**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is signed in the same way with Microsoft Artifact Signing, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh); without its secrets it carries no signature. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen).
 
 Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All others, including `0.x`, are normal releases, because GitHub leaves pre-releases out of `releases/latest`.
 
@@ -50,7 +41,7 @@ The workflow
 
 1. checks that `package.json` has the same version, that it is not released yet and that `CHANGELOG.md` has a section for it,
 2. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
-3. builds the CLI and the GUI on all three systems and packages the archives and installers,
+3. builds the installers on all three systems,
 4. copies the installers to their fixed names and creates `SHA256SUMS`,
 5. creates the draft release with all files, the checksums and the changelog section as notes. The run summary links to it.
 
