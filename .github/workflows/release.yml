@@ -196,6 +196,14 @@ jobs:
             exit 1
           fi
           ls -l dist
+      # The websites link to releases/latest/download/<name>, which needs names
+      # that stay the same in every release.
+      - name: Copy the installers to fixed names
+        run: |
+          prefix="dist/${BINARY}-gui-${GITHUB_REF_NAME#v}"
+          cp "${prefix}-macos-universal.dmg" "dist/${BINARY}-mac.dmg"
+          cp "${prefix}-windows-x64-setup.exe" "dist/${BINARY}-windows-setup.exe"
+          cp "${prefix}-linux-amd64.deb" "dist/${BINARY}-linux.deb"
       - name: Create checksums
         run: cd dist && sha256sum * > SHA256SUMS
       - name: Extract release notes from the changelog
@@ -214,8 +222,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # GitHub leaves pre-releases out of releases/latest.
           prerelease=""
-          if [[ "${GITHUB_REF_NAME}" == v0.* ]]; then prerelease="--prerelease"; fi
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then prerelease="--prerelease"; fi
           gh release create "${GITHUB_REF_NAME}" dist/* \
             --verify-tag \
             --title "${GITHUB_REF_NAME}" \
