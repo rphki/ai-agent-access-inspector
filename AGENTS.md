@@ -61,7 +61,7 @@ A repository can have a `STATUS.md` in its root. The maintainer's project dashbo
 ## Checks and security
 
 - **Local checks are the default.** Before a commit, run the checks that match the change (see *Local checks by change*) and report what ran and what did not.
-- **Pull requests, pushes and merges start no CI checks and no CodeQL scan.** This includes dependency changes made by hand: run the audits locally.
+- **Pull requests, pushes and merges start no CI checks and no CodeQL scan,** except the merge of a new version, which starts the release. This includes dependency changes made by hand: run the audits locally.
 - **Dependabot pull requests** are the exception, because nobody has tested them locally: audits, format, Clippy, tests and frontend run automatically, on Ubuntu only.
 - **Weekly:** `cargo deny`, the npm audit and the CodeQL security scan run on `main`; Dependabot proposes updates. Fix failed audits and CodeQL findings soon, they do not go away by themselves.
 - **Windows, macOS and Linux on request.** Suggest a manual run when a change contains platform-specific code, but start it only when the maintainer agrees.
