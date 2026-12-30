@@ -138,7 +138,7 @@ pub fn check_no_secrets(dir: &Path, scanner: &str, secrets: &[&str]) {
 /// `home` the home directory is gone, with `anonymized` the user name too.
 pub fn check_exports(dir: &Path, scanner: &str) {
     use inspector_core::export::anonymize::{PathPrivacy, anonymize};
-    use inspector_core::export::markdown::{self, MarkdownOptions};
+    use inspector_core::export::markdown;
     use inspector_core::redact::{REDACTED, looks_like_secret};
 
     for fixture in fixtures(dir) {
@@ -155,13 +155,9 @@ pub fn check_exports(dir: &Path, scanner: &str) {
             PathPrivacy::Anonymized,
         ] {
             let exported = anonymize(&report, &home, privacy);
-            let markdown_options = MarkdownOptions {
-                verbose: true,
-                translations: None,
-            };
             for output in [
                 inspector_core::export::json(&exported),
-                markdown::render(&exported, markdown_options),
+                markdown::render(&exported, None),
             ] {
                 let secrets: Vec<&str> = output
                     // Words as `redact_text` sees them; paths stay one word.

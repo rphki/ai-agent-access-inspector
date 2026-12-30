@@ -157,13 +157,13 @@ Every user-facing text (finding explanations, warning and diagnostic messages, s
 | `args` | named parameters (paths, rule patterns, names, counts); never translated |
 | `text` | English text, rendered from the catalog in the core |
 
-The English catalog is `CATALOG` in `crates/inspector-core/src/model/message.rs`. The CLI and JSON consumers can use `text` directly; the GUI translates by `key`, fills in `args` and falls back to `text` for unknown keys. The key `value.raw` with the parameter `value` marks a technical value that is shown as is (e.g. a permission mode name).
+The English catalog is `CATALOG` in `crates/inspector-core/src/model/message.rs`. JSON consumers can use `text` directly; the GUI translates by `key`, fills in `args` and falls back to `text` for unknown keys. The key `value.raw` with the parameter `value` marks a technical value that is shown as is (e.g. a permission mode name).
 
 Keys may be added at any time. Changing the meaning of an existing key or removing it is a format change.
 
 ## 6. Example
 
-Output of `ai-agent-access-inspector scan --agent demo --home /home/alice` (shortened):
+JSON export with the result of the demo scanner for the home directory `/home/alice` (shortened):
 
 ```json
 {

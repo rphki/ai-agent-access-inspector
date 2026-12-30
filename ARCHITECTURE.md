@@ -5,11 +5,9 @@ High-level map of the code, so you can find the right file without scanning the 
 ## 1. Overview
 
 ```text
-┌──────────────────┐   ┌──────────────────┐
-│  inspector-cli   │   │  src-tauri (GUI) │   inspector-gui + src/ (React)
-└────────┬─────────┘   └────────┬─────────┘
-         │                      │
-         └──────────┬───────────┘
+          ┌───────────────────┐
+          │  src-tauri (GUI)  │   inspector-gui + src/ (React)
+          └─────────┬─────────┘
                     ▼
           ┌───────────────────┐
           │  inspector-core   │   no Tauri dependency
@@ -26,7 +24,7 @@ High-level map of the code, so you can find the right file without scanning the 
           └───────────────────┘
 ```
 
-All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `ScanContext`, select scanners, call `run_scan` and present the `ScanReport`.
+All logic lives in `inspector-core`. The GUI is a thin layer: it builds a `ScanContext`, selects scanners, calls `run_scan` and presents the `ScanReport`.
 
 ### Where to find what
 
@@ -41,7 +39,6 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 | ├ `read.rs`, `redact.rs` | safe reading, redaction of secrets |
 | └ `export/` | JSON and `markdown.rs`; `anonymize.rs` for path privacy |
 | `crates/inspector-core/tests/` | fixture tests `claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` |
-| `crates/inspector-cli/src/main.rs` | the CLI |
 | `src-tauri/src/` | `lib.rs` (setup); `about.rs` (menu, links of the About window); `commands/` (`mod.rs`, `open.rs`, `docs.rs`, `history.rs`, `export.rs`) |
 | `third-party/`, `about.toml`, `scripts/third-party-licenses.mjs` | list of third-party licenses, see [third-party/README.md](third-party/README.md) |
 | `src-tauri/capabilities/`, `tauri.conf.json` | permissions, content security policy, bundling |
@@ -51,12 +48,12 @@ All logic lives in `inspector-core`. CLI and GUI are thin layers: they build a `
 
 ## 2. Scan flow
 
-1. **Build the context.** `ScanContext::from_system()` or `ScanContext::from_fixture(dir)`. The caller applies optional overrides (home directory, current project).
-2. **Select scanners.** `default_scanners()` returns all scanners for real agents, `find_scanner(id)` a specific one, including the demo scanner.
+1. **Build the context.** `ScanContext::from_system()` or `ScanContext::from_fixture(dir)`.
+2. **Select scanners.** `default_scanners()` returns all scanners for real agents, `find_scanner(id)` a specific one, including the demo scanner that tests use.
 3. **Scan.** `run_scan` calls `detect` for each scanner and `scan` only for detected agents. A crashing scanner is caught and reported as diagnostic `internal`.
 4. **Analysis.** `analysis::analyze` runs over each scanner's findings: normalisation, disk checks, warnings, deduplication and relations (see section 5).
 5. **Redaction.** `redact::redact_result` replaces secret-looking words in all free text of the result: rule patterns, values from configuration files, message parameters and summary values. It runs last in `run_one`, so no scanner can bypass it. Paths and ids are not changed; finding ids are computed from the redacted rule.
-6. **Output.** The `ScanReport` is serialised (`export::json`, `export::markdown`) or handed to the GUI. Exports can first pass through `export::anonymize` (section 9).
+6. **Output.** The `ScanReport` is serialised (`export::json`, `export::markdown`) or handed to the GUI. Exports can first pass through `export::anonymize` (section 8).
 
 ## 3. Scanners
 
@@ -143,20 +140,16 @@ The core emits every user-facing text as a `Message`: a stable key, named parame
 
 - `Message::new(key)` looks the key up in the catalog; unknown keys fail a `debug_assert`, so tests catch them. `.arg(name, value)` fills `{name}` in the template.
 - The catalog is sorted by key; tests check sorting, uniqueness and placeholder syntax.
-- Only the GUI is translated (German and English). It uses the keys and treats the English catalog as the source for its translation files. The CLI is English only and prints `text`.
-- Errors that only ever reach the CLI, such as an invalid fixture or an unknown scanner name, are plain English strings.
+- The GUI is translated (German and English). It uses the keys and treats the English catalog as the source for its translation files.
+- Errors that only ever reach tests, such as an invalid fixture or an unknown scanner name, are plain English strings.
 
-To add a text: add a `(key, template)` pair to `CATALOG` at its sorted position and use `Message::new(key)` with the matching `.arg(...)` calls. Then regenerate the GUI's English file (`UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog`) and add the German text to `src/locales/de.json` (section 8.3).
+To add a text: add a `(key, template)` pair to `CATALOG` at its sorted position and use `Message::new(key)` with the matching `.arg(...)` calls. Then regenerate the GUI's English file (`UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog`) and add the German text to `src/locales/de.json` (section 7.3).
 
-## 7. CLI
+## 7. GUI
 
-`crates/inspector-cli/src/main.rs` parses the arguments with `clap`, builds the `ScanContext` (system or fixture, with optional overrides), runs the scanners, applies the path privacy of section 9 and prints the report. Options and exit codes: [SPEC.md](SPEC.md#cli).
+The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and a React/TypeScript frontend (`src/`). It only ever scans the real system with the default scanners; fixtures are for tests.
 
-## 8. GUI
-
-The desktop application consists of the crate `inspector-gui` (`src-tauri/`) and a React/TypeScript frontend (`src/`). It only ever scans the real system with the default scanners; fixtures and overrides remain CLI features.
-
-### 8.1 Commands
+### 7.1 Commands
 
 `src-tauri/src/commands/` holds the only interface between frontend and core. `build.rs` declares the commands, so Tauri generates one permission per command; `capabilities/default.json` grants these to the main window, plus listening to events for the menu entry *About*, and nothing else (no other core permissions, no plugin permissions).
 
@@ -180,7 +173,7 @@ The history is one JSON file (`history.json`, `formatVersion` 1) in the app's lo
 
 Errors reach the frontend as `{ kind, detail }`; the frontend translates `kind`, `detail` is a technical value (path, OS message).
 
-### 8.2 Opening paths
+### 7.2 Opening paths
 
 The frontend is treated as untrusted. `commands/open.rs` only accepts paths that the stored report contains, compared exactly, without normalisation:
 
@@ -191,7 +184,7 @@ The frontend is treated as untrusted. `commands/open.rs` only accepts paths that
 
 The About window is a dialog in the main window (`src/About.tsx`). The menu entry sends the event `about`, on which `App.tsx` shows it.
 
-### 8.3 Frontend
+### 7.3 Frontend
 
 - `src/api.ts` wraps `invoke`; `src/types/report.ts` mirrors the JSON format of [findings-model.md](docs/findings-model.md) by hand.
 - `src/access.ts` computes the access tree from the findings: access per folder and agent, compression, and the findings that are not in the tree. `src/sources.ts` turns the findings behind an access into short lines with reason, origin and file; every explanation key of the core needs a text `ui.reason.*` (checked by a test). `src/report.ts` derives the states shown as banners. They contain no UI code. Reasons for the rules: [AI-0003](change-specs/AI-0003-access-tree.md).
@@ -201,25 +194,24 @@ The About window is a dialog in the main window (`src/About.tsx`). The menu entr
 - Translation (`src/i18n.tsx`): core messages are translated by key with their parameters inserted verbatim, falling back to the English text the core sent. `src/locales/en.json` is generated from `CATALOG` (test `gui_catalog_is_in_sync`); `de.json` and the GUI texts `ui.*.json` are maintained by hand. The language follows the system language and can be switched; the choice is kept in `localStorage`.
 - The content security policy in `tauri.conf.json` allows only the app's own scripts and the IPC channel; there are no remote sources.
 
-## 9. Export and path privacy
+## 8. Export and path privacy
 
-- `export::json` and `export::markdown::render` produce the two formats. Markdown texts are catalog keys `report.*`; `MarkdownOptions::translations` takes a table of texts by key (the GUI passes its language), otherwise English. JSON always carries keys, parameters and English texts.
+- `export::json` and `export::markdown::render` produce the two formats. Markdown texts are catalog keys `report.*`; `render` takes a table of texts by key (the GUI passes its language), otherwise English. JSON always carries keys, parameters and English texts.
 - `export::anonymize::anonymize(report, home, privacy)` returns a copy with `PathPrivacy::Full` (unchanged), `Home` (the home directory becomes `~` where it is a whole path prefix) or `Anonymized` (additionally the name after `/Users/`, `/home/` and `\Users\` becomes `user`, other users `user2`, …). It rewrites every string of the serialised report, including message texts and JSON pointers (key by key). On Windows it ignores ASCII case and accepts both separators.
 - Except for `Full`, finding ids are renumbered (`finding-1`, …) and `related` is updated, because the regular ids are hashes over paths.
 
-## 10. Dependencies
+## 9. Dependencies
 
 | Crate | Dependencies |
 |---|---|
 | `inspector-core` | `serde`, `serde_json`, `toml` (without default features) |
-| `inspector-cli` | `inspector-core`, `clap`, `serde_json` |
 | `inspector-gui` | `inspector-core`, `tauri`, `tauri-plugin-dialog`, `tauri-plugin-opener`, `serde`, `serde_json` |
 
 The frontend uses React, `@tauri-apps/api` and, for development only, Vite, TypeScript, ESLint, Vitest and React Testing Library (exact versions in `package.json`).
 
-New dependencies in the core are added sparingly, because the core is embedded in both CLI and GUI and works locally with user data.
+New dependencies in the core are added sparingly, because the core works locally with user data.
 
-## 11. Build, checks and agent setup
+## 10. Build, checks and agent setup
 
 - Toolchain, workspace, tests and CI: [onboarding.md](docs/onboarding.md). Releases: [release-process.md](docs/release-process.md).
 - `.github/workflows/ci.yml` holds the checks, `codeql.yml` the security scan, `release.yml` calls both and builds the installers. When they run is defined in [AGENTS.md](AGENTS.md#checks-and-security).

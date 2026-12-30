@@ -1,8 +1,8 @@
 //! A scanner that returns fixed example findings.
 //!
 //! It reads nothing from disk. It exists to exercise the whole pipeline
-//! (CLI, export, later the GUI) independently of any real agent, and only
-//! runs when selected explicitly with the id `demo`.
+//! (scan, export) in tests, independently of any real agent. The application
+//! never runs it.
 
 use crate::context::ScanContext;
 use crate::model::{

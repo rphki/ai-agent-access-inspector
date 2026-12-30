@@ -2,7 +2,7 @@
 //!
 //! Contains the agent-independent data model, the path analysis and the
 //! scanners for individual agents. This crate has no dependency on Tauri so
-//! that it can be used and tested from the CLI and on every platform.
+//! that it can be used and tested without the GUI and on every platform.
 
 pub mod analysis;
 pub mod context;

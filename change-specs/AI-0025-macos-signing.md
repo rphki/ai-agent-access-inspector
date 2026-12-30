@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 updated: 2026-12-30
 ---
 
@@ -31,13 +31,8 @@ The macOS app only. The command line tool stays unsigned for now. Windows needs 
 
 ## Acceptance criteria
 
-- [ ] The workflow without secrets still builds all installers.
-- [ ] The workflow with secrets produces a DMG whose app passes `spctl --assess`.
-
-## Open
-
-- The maintainer creates the certificate and the API key and stores them as secrets.
-- With the first signed release: update the notes about unsigned builds in `README.md`, `SECURITY.md`, `SPEC.md`, `docs/threat-model.md` and `docs/roadmap.md`.
+- [x] The workflow without secrets still builds all installers.
+- [x] The workflow with secrets produces a DMG whose app passes `spctl --assess`.
 
 ## Doc updates
 

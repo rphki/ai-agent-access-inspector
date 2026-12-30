@@ -5,8 +5,8 @@ This document describes what the AI Agent Access Inspector protects, against who
 ## 1. System overview
 
 ```text
- configuration files ──read──▶ inspector-core ──report──▶ CLI (stdout)
- (untrusted input)             scanners, analysis,  └───▶ GUI backend (Tauri commands)
+ configuration files ──read──▶ inspector-core ──report──▶ GUI backend (Tauri commands)
+ (untrusted input)             scanners, analysis,           │
                                redaction, export              │ IPC (JSON)
                                                               ▼
                                                      GUI frontend (web view)
@@ -50,7 +50,7 @@ Out of scope: an attacker with administrator rights on the user's machine, side 
 | Changing configuration | no write, rename or delete calls in `inspector-core` outside tests | code review |
 | Symlinks pointing elsewhere | followed for reading but reported (`symlinkTarget`, warning `symlinkElsewhere`) | analysis tests |
 
-### 4.2 Core → output (CLI, GUI, exports)
+### 4.2 Core → output (GUI, exports)
 
 | Threat | Mitigation | Evidence |
 |---|---|---|
@@ -83,7 +83,7 @@ Out of scope: an attacker with administrator rights on the user's machine, side 
 
 ## 5. Open points and accepted risks
 
-- **Unsigned Windows installer and command line tool:** users must bypass SmartScreen, or Gatekeeper for the command line tool. Mitigated by checksums and documentation; signing the Windows installer is planned (roadmap, section 4).
+- **Unsigned Windows installer:** users must bypass SmartScreen. Mitigated by checksums and documentation; signing the Windows installer is planned (roadmap, section 4).
 - **Time-of-check/time-of-use in `read.rs`:** a file can be replaced by a named pipe between the regular-file check and opening it, which would block that scan. This needs write access to the user's configuration directories (an attacker who already has the user's rights) and causes no disclosure; accepted.
 - **Heuristic redaction** (see 4.2) and **anonymisation limited to user directories** ([privacy.md](privacy.md), section 5).
 - **Opening configuration files** hands them to the system's default application for `.json`/`.md`; what that application does is outside the tool's control.

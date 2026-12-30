@@ -162,7 +162,7 @@ Open points, carried forward:
 
 | Topic | Check | Result |
 |---|---|---|
-| IPC commands | six read-only commands (architecture, section 8.1); none writes, deletes or changes configuration; `run_scan` takes no arguments and always scans the real system with the default scanners | code review of `src-tauri/src/commands/` |
+| IPC commands | six read-only commands (architecture, section 7.1); none writes, deletes or changes configuration; `run_scan` takes no arguments and always scans the real system with the default scanners | code review of `src-tauri/src/commands/` |
 | Capabilities | commands declared in `build.rs`, so each needs a permission; `capabilities/default.json` grants only these six to the window `main`, no `core:*` and no plugin permissions; the opener plugin is only called from Rust | review of `capabilities/default.json` and generated permissions |
 | Opening paths | only paths of the stored report, exact comparison; revealing never runs anything; opening only for regular `.json`/`.md` files after resolving symlinks, otherwise reveal | unit tests in `commands/open.rs`: unreported path, `..` path, script, directory, missing file, symlink `*.json` → script |
 | Content security policy | `default-src 'self'`, scripts only from the app, `connect-src` only IPC, `object-src`, `base-uri`, `form-action`, `frame-ancestors` `'none'`; `freezePrototype`; no remote URLs, no `withGlobalTauri` | review of `tauri.conf.json` |

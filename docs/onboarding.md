@@ -24,12 +24,11 @@ git clone https://github.com/rphki/ai-agent-access-inspector.git
 cd ai-agent-access-inspector
 cargo build
 cargo test
-cargo run -p inspector-cli -- scan --agent demo
 pnpm install
 pnpm tauri dev
 ```
 
-`cargo run` prints a JSON report with example findings from the demo scanner. `pnpm tauri dev` starts the Vite dev server and opens the GUI, which scans your real configuration (read-only). If all commands succeed, your setup is complete.
+`pnpm tauri dev` starts the Vite dev server and opens the GUI, which scans your real configuration (read-only). If all commands succeed, your setup is complete.
 
 ## 3. How the build is set up
 
@@ -52,7 +51,6 @@ The repository is a Cargo **workspace**: one root `Cargo.toml` that ties several
 | Crate | Path | Kind | Produces |
 |---|---|---|---|
 | `inspector-core` | `crates/inspector-core` | library | data model, scan context, scanners, path analysis |
-| `inspector-cli` | `crates/inspector-cli` | binary | the program `ai-agent-access-inspector` |
 | `inspector-gui` | `src-tauri` | binary and library | the desktop application (Tauri); its frontend lives in `src/` |
 
 The root `Cargo.toml` defines for all crates:
@@ -61,7 +59,7 @@ The root `Cargo.toml` defines for all crates:
 - **`[workspace.dependencies]`**: the internal dependency on `inspector-core`.
 - **`[workspace.lints]`**: compiler and Clippy rules (see 3.5).
 
-`inspector-cli` and `inspector-gui` depend on `inspector-core`; the core has no dependency on either of them or on Tauri.
+`inspector-gui` depends on `inspector-core`; the core has no dependency on it or on Tauri.
 
 ### 3.3 Dependencies: `Cargo.lock`
 
@@ -71,7 +69,7 @@ The root `Cargo.toml` defines for all crates:
 - `cargo update` moves to newer compatible versions; commit the changed `Cargo.lock`.
 - `--locked` (used in CI) makes Cargo fail instead of silently updating `Cargo.lock` if it does not match `Cargo.toml`. If CI fails with a message about the lock file, run `cargo build` locally and commit the updated `Cargo.lock`.
 
-Current external dependencies: `serde` and `serde_json` (core), `clap` and `serde_json` (CLI), `tauri`, `tauri-plugin-dialog`, `tauri-plugin-opener`, `serde` and `serde_json` (GUI). New dependencies in the core are added sparingly.
+Current external dependencies: `serde` and `serde_json` (core), `tauri`, `tauri-plugin-dialog`, `tauri-plugin-opener`, `serde` and `serde_json` (GUI). New dependencies in the core are added sparingly.
 
 ### 3.4 Dependency audit: `deny.toml`
 
@@ -103,9 +101,8 @@ Everything Cargo produces goes to `target/` (ignored by Git):
 
 | Command | Output |
 |---|---|
-| `cargo build` | `target/debug/ai-agent-access-inspector` (unoptimised, with debug info) |
-| `cargo build --release` | `target/release/ai-agent-access-inspector` (optimised) |
-| `cargo run -p inspector-cli -- <args>` | builds and runs the debug binary; arguments go after `--` |
+| `cargo build` | `target/debug/inspector-gui` (unoptimised, with debug info) |
+| `cargo build --release` | `target/release/inspector-gui` (optimised) |
 
 On Windows the binary has the suffix `.exe`.
 
@@ -130,7 +127,6 @@ The GUI translates core messages by key. `src/locales/en.json` is generated from
 cargo test --workspace                       # everything
 cargo test -p inspector-core                 # only the core
 cargo test -p inspector-core analysis::      # only tests whose name contains "analysis::"
-cargo test -p inspector-cli --test cli       # only the CLI integration tests
 cargo test -p inspector-gui                  # GUI commands (path validation)
 pnpm test                                    # frontend tests (Vitest)
 ```
@@ -138,7 +134,6 @@ pnpm test                                    # frontend tests (Vitest)
 | Kind | Where | What it does |
 |---|---|---|
 | Unit tests | `#[cfg(test)] mod tests` at the end of a source file, or a `tests.rs` next to it (e.g. `analysis/tests.rs`) | test functions of one module, with access to private items |
-| Integration tests | `crates/inspector-cli/tests/cli.rs` | start the built binary as a separate process and check its output and exit code |
 | Fixture tests | `crates/inspector-core/tests/claude_code_fixtures.rs`, `codex_fixtures.rs`, `mistral_vibe_fixtures.rs` (helpers in `tests/common/mod.rs`) | scan every fixture in `fixtures/claude-code/`, `fixtures/codex/` or `fixtures/mistral-vibe/` and compare the result with its `expected.json` |
 | Frontend tests | `src/**/*.test.ts(x)` | render the GUI with React Testing Library against a mocked backend; the reports come from the fixtures' `expected.json` |
 
@@ -272,7 +267,7 @@ Runners for public repositories are free of charge.
 The same source code compiles and behaves differently per platform:
 
 - `#[cfg(unix)]`/`#[cfg(windows)]` code exists only on some platforms. Example: a field read only by a Unix-only test is "never read" on Windows, which Clippy turns into an error there but not on macOS.
-- At runtime, path separators, drive letters, letter case and symlink permissions differ. The CLI integration tests, for example, use `C:\Users\alice` as home directory on Windows.
+- At runtime, path separators, drive letters, letter case and symlink permissions differ.
 
 ### 6.4 Reading the results
 

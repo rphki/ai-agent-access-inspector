@@ -53,7 +53,7 @@ Why this is worth doing.
 What is in, and what is explicitly out.
 
 ## Behaviour
-What the user sees and does: GUI, CLI, output, defaults.
+What the user sees and does: GUI, output, defaults.
 
 ## Technical approach
 How it fits the architecture: modules, commands, data flow.

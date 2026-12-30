@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:release": "node scripts/third-party-licenses.mjs gui && pnpm build",
+    "build:release": "node scripts/third-party-licenses.mjs && pnpm build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

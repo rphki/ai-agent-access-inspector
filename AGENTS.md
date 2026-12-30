@@ -9,7 +9,7 @@ AI Agent Access Inspector: a local, cross-platform tool that shows which folders
 | File | What it contains | Read it when |
 |---|---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | code map, scan flow, scan context, path analysis, commands, export | always |
-| [SPEC.md](SPEC.md) | what the application does today: terms, GUI, CLI, export, limitations | you change or add behaviour, or need to know how something should work |
+| [SPEC.md](SPEC.md) | what the application does today: terms, GUI, export, limitations | you change or add behaviour, or need to know how something should work |
 | [change-specs/](change-specs/README.md) | one spec per change or fix, naming rules, template | you start or implement a change |
 | [docs/roadmap.md](docs/roadmap.md) | goals, decisions, versions, open items, status | you plan, or finish a feature |
 | [docs/claude-code-scanner.md](docs/claude-code-scanner.md), [docs/codex-scanner.md](docs/codex-scanner.md), [docs/mistral-vibe-scanner.md](docs/mistral-vibe-scanner.md) | files and keys each scanner reads and how they become findings | you work on that scanner |
@@ -97,7 +97,6 @@ Platform-specific code (`#[cfg(...)]`) additionally needs Clippy for the other t
 cargo fmt --all
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo run -p inspector-cli -- scan --agent demo     # CLI with example data
 pnpm typecheck && pnpm lint && pnpm test
 pnpm check:changes                                  # checks that match the change
 pnpm tauri dev                                      # GUI
@@ -122,14 +121,14 @@ Never offer a prefilled `releases/new` link: it publishes an empty release at on
 - **Scanners never fail as a whole.** Problems become `Diagnostic`s.
 - **Privacy:** read only the keys a scanner needs; never output secrets (MCP `env`, `headers`, tokens). When inspecting the maintainer's local configuration for research, look at structure and key names only, not values.
 - **Undocumented sources** are marked `heuristic` and get at most medium confidence. They may add access but never make it look smaller.
-- **Texts:** user-facing texts in `inspector-core` are never plain strings but `Message`s with a key from the English catalog (`model/message.rs`). Only the GUI is translated (German, English), the CLI is English only. After changing the catalog, regenerate `src/locales/en.json` with `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to `src/locales/de.json`.
+- **Texts:** user-facing texts in `inspector-core` are never plain strings but `Message`s with a key from the English catalog (`model/message.rs`). The GUI translates them (German, English). After changing the catalog, regenerate `src/locales/en.json` with `UPDATE_EXPECT=1 cargo test -p inspector-core gui_catalog` and add the German text to `src/locales/de.json`.
 - **Fixtures** contain invented paths and values only. `fixtures/*/*/expected.json` are reviewed expectations: after an intended scanner change, regenerate with `UPDATE_EXPECT=1 cargo test -p inspector-core --test claude_code_fixtures` (or `codex_fixtures`, `mistral_vibe_fixtures`) and review the diff before committing.
 - **Dependencies in `inspector-core`** are added sparingly.
 - **Security check:** a change to what is read, shown, opened or exported needs a security check, recorded in [docs/security-checks.md](docs/security-checks.md).
 
 ## Language and commits
 
-- **English** for everything written into the repository: documentation, code, comments, CLI output, commit messages, pull requests, issues. Conversation with the maintainer may be in German.
+- **English** for everything written into the repository: documentation, code, comments, commit messages, pull requests, issues. Conversation with the maintainer may be in German.
 - Commit messages: imperative English subject line (≤ 72 characters), blank line, bullet list of changes.
 - Commits use the repository-local GitHub noreply address; do not change the git identity.
 

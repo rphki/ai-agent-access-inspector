@@ -33,11 +33,7 @@ For every entry, open the documentation page it comes from and read the section,
 
 **Not relevant:** wording, examples, links, network, models, appearance, and settings that are evaluated correctly already.
 
-Check each relevant point against the scanner before you call it a gap. Prefer a scan of an invented configuration in a temporary folder:
-
-```bash
-cargo run -q -p inspector-cli -- scan --agent <id> --home <temporary folder> --format markdown
-```
+Check each relevant point against the scanner before you call it a gap. Prefer a scan of an invented configuration: put it into a temporary fixture ([docs/adding-a-scanner.md](../../../docs/adding-a-scanner.md), section 5), let its test write `expected.json`, read the findings there and delete the fixture again.
 
 If that is not possible, read the code and leave out the word "Confirmed".
 
