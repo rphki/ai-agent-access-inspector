@@ -11,7 +11,7 @@ It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **M
 
 ![Access tree with the details of a folder](docs/images/overview.png)
 
-> **Status:** pre-release (`0.x`). The builds are not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
+> **Status:** pre-release (`0.x`). The macOS app is signed and notarized, the Windows installer is not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
 
 ## An overview, not a guarantee
 
@@ -77,10 +77,10 @@ sha256sum -c SHA256SUMS --ignore-missing        # Linux
 
 On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare with `SHA256SUMS`.
 
-**The builds are not signed yet**, so the operating system warns before the first start:
+**The first start:**
 
-- **macOS:** open the `.dmg` and drag the app to *Applications*. On the first start macOS refuses to open it. Open *System Settings → Privacy & Security*, scroll down and click *Open Anyway* for "AI Agent Access Inspector". Alternatively, in Terminal: `xattr -dr com.apple.quarantine "/Applications/AI Agent Access Inspector.app"`.
-- **Windows:** SmartScreen shows "Windows protected your PC". Click *More info → Run anyway*.
+- **macOS:** open the `.dmg` and drag the app to *Applications*. It is signed and notarized by Apple; on the first start macOS only asks whether you want to open an app from the internet. The command line tool is not signed: remove the quarantine flag with `xattr -d com.apple.quarantine ai-agent-access-inspector`.
+- **Windows:** the installer is not signed yet, so SmartScreen shows "Windows protected your PC". Click *More info → Run anyway*.
 - **Linux:** install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. The GUI needs WebKitGTK 4.1 (included in current Ubuntu and Debian releases). On other distributions, use the command line tool or build the GUI yourself.
 
 ## Usage
@@ -111,7 +111,7 @@ ai-agent-access-inspector list-scanners
 - ChatGPT / Codex: command-line flags (`--sandbox`, `--add-dir`, `--profile`), cloud-managed requirements and a mode changed for a single chat are not visible; plugins such as computer use are only hinted at; the app's state file is undocumented and read heuristically. Only the local agent is covered, not ChatGPT's connectors or uploads. Details: [ChatGPT/Codex scanner, known limitations](docs/codex-scanner.md#11-known-limitations).
 - Mistral Vibe: command-line options, environment variables, cloud settings of an organisation and custom agents are not evaluated. Details: [Mistral Vibe scanner, known limitations](docs/mistral-vibe-scanner.md#11-known-limitations).
 - Redaction of secrets is a heuristic, and anonymisation covers the home directory and user directories only; read an export before you share it ([privacy](docs/privacy.md)).
-- Builds are not signed (see above). The GUI has been tested mainly on macOS.
+- The Windows installer and the command line tool are not signed (see above). The GUI has been tested mainly on macOS.
 
 ## Development
 
