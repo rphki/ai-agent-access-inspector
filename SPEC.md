@@ -184,7 +184,7 @@ Each release contains installers for macOS (Apple Silicon and Intel), Windows x6
 - Heuristic sources, such as project lists and app state, may change without notice.
 - The history shows differences between scans, not when a change was made or by whom. What the scanners do not evaluate does not appear as a change.
 - Redaction and anonymisation can miss something. Read an export before sharing it.
-- The GUI has been tested mainly on macOS.
+- The GUI has been tested mainly on macOS and Windows.
 
 Per agent: [Claude Code](docs/claude-code-scanner.md#11-known-limitations), [ChatGPT / Codex](docs/codex-scanner.md#11-known-limitations), [Mistral Vibe](docs/mistral-vibe-scanner.md#11-known-limitations).
 
