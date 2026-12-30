@@ -101,7 +101,7 @@ Start the application. It scans immediately; *Scan again* repeats the scan after
 - ChatGPT / Codex: command-line flags (`--sandbox`, `--add-dir`, `--profile`), cloud-managed requirements and a mode changed for a single chat are not visible; plugins such as computer use are only hinted at; the app's state file is undocumented and read heuristically. Only the local agent is covered, not ChatGPT's connectors or uploads. Details: [ChatGPT/Codex scanner, known limitations](docs/codex-scanner.md#11-known-limitations).
 - Mistral Vibe: command-line options, environment variables, cloud settings of an organisation and custom agents are not evaluated. Details: [Mistral Vibe scanner, known limitations](docs/mistral-vibe-scanner.md#11-known-limitations).
 - Redaction of secrets is a heuristic, and anonymisation covers the home directory and user directories only; read an export before you share it ([privacy](docs/privacy.md)).
-- The Windows installer is not signed (see above). The application has been tested mainly on macOS.
+- The Windows installer is not signed (see above). The application has been tested mainly on macOS and Windows.
 
 ## Development
 
