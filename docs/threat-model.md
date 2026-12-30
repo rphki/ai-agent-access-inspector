@@ -15,7 +15,7 @@ This document describes what the AI Agent Access Inspector protects, against who
                                        file manager / default app / export file
 ```
 
-Releases are built by GitHub Actions from tagged commits and downloaded by users from GitHub Releases.
+Releases are built by GitHub Actions from `main` and downloaded by users from GitHub Releases.
 
 ## 2. Assets
 
@@ -77,7 +77,7 @@ Out of scope: an attacker with administrator rights on the user's machine, side 
 |---|---|---|
 | Vulnerable or malicious dependency | `cargo deny` (advisories, licenses, sources: crates.io only) locally when dependencies change, in CI on every Dependabot update, weekly and before every release; `pnpm audit`; Dependabot; exact versions in `package.json`; lockfiles with `--locked` / `--frozen-lockfile`; pnpm does not run install scripts of dependencies unless allowed; pnpm's minimum release age for new versions | `ci.yml`, `deny.toml` |
 | A moved or compromised action tag | all actions pinned to commit SHAs; no third-party release action | workflows |
-| Token misuse | workflows default to `contents: read`; only the publish job has `contents: write`, only for `v*` tags; `persist-credentials: false` on checkouts; CI runs on `pull_request`, never `pull_request_target`; no secrets besides `GITHUB_TOKEN` | workflows, [release-process.md](release-process.md) |
+| Token misuse | workflows default to `contents: read`; only the draft job has `contents: write`, only for a new version; publishing is a manual step; `persist-credentials: false` on checkouts; CI runs on `pull_request`, never `pull_request_target`; no secrets besides `GITHUB_TOKEN` | workflows, [release-process.md](release-process.md) |
 | Cache poisoning | release builds use no dependency or build cache | `release.yml` |
 | Tampered downloads | `SHA256SUMS` in every release; the macOS app is signed and notarized; for the other files, checksums prove integrity but not origin | [release-process.md](release-process.md) |
 

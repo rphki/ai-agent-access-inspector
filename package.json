@@ -1,7 +1,7 @@
 {
   "name": "ai-agent-access-inspector",
   "private": true,
-  "version": "0.7.2",
+  "version": "0.7.3",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -19,7 +19,7 @@
     "prepare": "git config core.hooksPath .githooks || echo Git hooks not activated"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/api": "2.12.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

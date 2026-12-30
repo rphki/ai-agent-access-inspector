@@ -4,7 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-## [0.7.2] - 2026-12-30
+## [0.7.3] - 2026-12-30
+
+Version 0.7.2 was not released, because its build failed.
 
 ### Added
 
