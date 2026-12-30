@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - The weekly check of the vendors' documentation is visible in the repository: [change-scans/](change-scans/README.md) explains it and holds a report of each run
 - Every release also contains the installers under names without the version, so that links to the latest version stay valid
+- The release workflow can sign and notarize the macOS app, as soon as the Apple credentials are stored as secrets
 
 ### Changed
 
