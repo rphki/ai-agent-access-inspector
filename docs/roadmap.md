@@ -49,7 +49,7 @@ A local, cross-platform application shows which folders local AI agents are gran
 | `0.6.0` | ChatGPT/Codex scanner |
 | `0.7.0` | compressed access tree, history of the access, Mistral Vibe scanner, About window and third-party licenses |
 | `0.7.1` | new About window, collapsible list of checked agents |
-| `0.7.2` | signed and notarized macOS app |
+| `0.7.3` | signed and notarized macOS app |
 | later | Claude Desktop scanner |
 | `1.0.0` | stable data structure, signed Windows installer, documented extension interface |
 
