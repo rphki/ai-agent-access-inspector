@@ -65,7 +65,7 @@ A repository can have a `STATUS.md` in its root. The maintainer's project dashbo
 - **Dependabot pull requests** are the exception, because nobody has tested them locally: audits, format, Clippy, tests and frontend run automatically, on Ubuntu only.
 - **Weekly:** `cargo deny`, the npm audit and the CodeQL security scan run on `main`; Dependabot proposes updates. Fix failed audits and CodeQL findings soon, they do not go away by themselves.
 - **Windows, macOS and Linux on request.** Suggest a manual run when a change contains platform-specific code, but start it only when the maintainer agrees.
-- **Releases** always require the full checks on all three systems. Never skip, weaken or work around them. Before tagging, run CodeQL on `main` and check that there are no open findings. Never start a release as a test without being asked.
+- **Releases** always require the full checks on all three systems. Never skip, weaken or work around them. Before publishing, run CodeQL on `main` and check that there are no open findings. Never start a release as a test without being asked.
 - **GitHub settings:** `main` accepts changes only through pull requests, and Dependabot alerts and security updates are on. Actions are pinned to commit SHAs.
 
 ## Local checks by change
@@ -108,15 +108,12 @@ If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install tools
 
 ## Releases
 
-When the maintainer asks for a release, follow [docs/release-process.md](docs/release-process.md). The pushed tag starts the build, and **the release is published automatically** when all jobs succeed.
+When the maintainer asks for a release, follow [docs/release-process.md](docs/release-process.md). The maintainer only has to click twice, so always give the links:
 
-Cloud sessions cannot push tags. After the version change is merged, give the maintainer this command with the values filled in. It works in any folder:
+1. Prepare the version change as a pull request and send its link. Merging it starts the release workflow by itself.
+2. When the run is finished, send the link to the draft. The maintainer checks it and clicks *Publish release*, which creates the tag. Never push a tag yourself.
 
-```bash
-gh api repos/rphki/ai-agent-access-inspector/git/refs -f ref=refs/tags/vX.Y.Z -f sha=<full SHA on main>
-```
-
-Never offer a prefilled `releases/new` link: it publishes an empty release at once, the download links of the websites (`releases/latest/download/…`) then lead nowhere, and the workflow fails because the release already exists.
+Never offer a prefilled `releases/new` link: it publishes an empty release at once, and the download links of the websites (`releases/latest/download/…`) then lead nowhere.
 
 ## Rules
 

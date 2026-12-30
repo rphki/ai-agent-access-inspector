@@ -35,29 +35,26 @@ Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All
 1. Make sure `main` contains everything for the release. Merges start no CI; the release workflow itself runs the full checks. To find problems early, start them by hand: `gh workflow run ci.yml`.
 2. Set the version in the root `Cargo.toml` (`[workspace.package] version`) **and** in `package.json`, then run `cargo build` so `Cargo.lock` is updated. The GUI takes its version from `Cargo.toml`; the workflow fails if `package.json` differs.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and add a new empty `## [Unreleased]` section above it. The release notes are taken from this section.
-4. Commit these changes ("Release vX.Y.Z") and push.
-5. Recommended: run the workflow manually (*Actions → Release → Run workflow*, or `gh workflow run release.yml`). This runs the full checks and builds all archives and installers without publishing anything; they are attached to the workflow run. Install at least the installer for your own system from there.
-6. Check the CodeQL findings. The manual run from step 5 includes the scan if it ran on `main`; otherwise start it with `gh workflow run codeql.yml`. There must be no open findings under *Security → Code scanning*, or in the terminal:
+4. Open a pull request with these changes ("Release vX.Y.Z") and merge it. The changed version in `Cargo.toml` starts the release workflow on `main`.
+5. When the run is finished, check the CodeQL findings; the run includes the scan. There must be no open findings under *Security → Code scanning*, or in the terminal:
 
    ```bash
    gh api "repos/{owner}/{repo}/code-scanning/alerts?state=open" -q '.[].rule.id'
    ```
 
-   The release workflow scans the code too, but does not stop on findings.
-7. Tag and push:
+   The release workflow does not stop on findings.
+6. Open the draft under *Releases*. Install at least the installer for your own system from there. If you replace a file, also replace its copy under the fixed name and `SHA256SUMS`.
+7. Click *Publish release*. This creates the tag.
 
-   ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
-   ```
+The workflow
 
-The workflow then
-
-1. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
-2. builds the CLI and the GUI on all three systems and packages the archives and installers,
-3. checks that the tag matches the version in `Cargo.toml` and `package.json` and that `CHANGELOG.md` has a section for it (otherwise it fails before publishing),
+1. checks that `package.json` has the same version, that it is not released yet and that `CHANGELOG.md` has a section for it,
+2. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
+3. builds the CLI and the GUI on all three systems and packages the archives and installers,
 4. copies the installers to their fixed names and creates `SHA256SUMS`,
-5. creates the GitHub release with all files, the checksums and the changelog section as notes.
+5. creates the draft release with all files, the checksums and the changelog section as notes. The run summary links to it.
+
+Started by hand (*Actions → Release → Run workflow*, or `gh workflow run release.yml`), the workflow only checks and builds; the files are attached to the run. With *Prepare a draft release* ticked, it also creates the draft, for example after a failure.
 
 ## 3. Verifying a download
 
@@ -72,9 +69,9 @@ The checksums prove that a download matches what the workflow built, not who bui
 
 ## 4. Permissions
 
-The build jobs only read the repository. The CodeQL job may additionally upload its results (`security-events: write`). Only the final publish job has `contents: write`, and only when the workflow was started by a `v*` tag. It uses the workflow's own `GITHUB_TOKEN`. The only other secrets are the credentials for signing, which only the steps that build the macOS app and the Windows installer receive. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Tags can only be pushed by people with write access to the repository.
+The build jobs only read the repository. The CodeQL job may additionally upload its results (`security-events: write`). Only the final draft job has `contents: write`, and only when a release is prepared. It uses the workflow's own `GITHUB_TOKEN`. The only other secrets are the credentials for signing, which only the steps that build the macOS app and the Windows installer receive. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Drafts can only be published by people with write access to the repository.
 
 ## 5. If something goes wrong
 
-- **Checks or build fail:** fix on `main`, delete the tag locally and on GitHub (`git tag -d vX.Y.Z`, `git push origin :refs/tags/vX.Y.Z`), tag again.
+- **Checks or build fail:** fix on `main`, then start the workflow by hand with *Prepare a draft release* ticked. It replaces a draft that is already there. No tag exists yet.
 - **Release published with a problem:** do not replace artifacts of a published release; publish a new patch version instead.

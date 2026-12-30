@@ -261,7 +261,7 @@ Further settings in the workflow:
 - **`concurrency`** with `cancel-in-progress`: if you push to a pull request twice in a row, the older run is cancelled. Other runs are not cancelled.
 - **`permissions: contents: read`**: the workflow can only read the repository. It cannot push, create releases or comment, and it uses no secrets.
 
-Releases are built by a separate workflow, [`release.yml`](../.github/workflows/release.yml), triggered by a `v*` tag; see [release-process.md](release-process.md).
+Releases are built by a separate workflow, [`release.yml`](../.github/workflows/release.yml), triggered by a new version on `main`; see [release-process.md](release-process.md).
 
 Runners for public repositories are free of charge.
 
