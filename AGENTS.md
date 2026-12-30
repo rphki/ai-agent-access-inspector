@@ -106,6 +106,18 @@ pnpm dev:demo                                       # GUI in the browser with ex
 
 If `cargo` is not on the `PATH`, run `. "$HOME/.cargo/env"` first. Install tools or packages only after asking, in cloud environments too.
 
+## Releases
+
+When the maintainer asks for a release, follow [docs/release-process.md](docs/release-process.md). The pushed tag starts the build, and **the release is published automatically** when all jobs succeed.
+
+Cloud sessions cannot push tags. After the version change is merged, give the maintainer this command with the values filled in. It works in any folder:
+
+```bash
+gh api repos/rphki/ai-agent-access-inspector/git/refs -f ref=refs/tags/vX.Y.Z -f sha=<full SHA on main>
+```
+
+Never offer a prefilled `releases/new` link: it publishes an empty release at once, the download links of the websites (`releases/latest/download/…`) then lead nowhere, and the workflow fails because the release already exists.
+
 ## Rules
 
 - **Never modify agent configuration.** The tool only reads.
