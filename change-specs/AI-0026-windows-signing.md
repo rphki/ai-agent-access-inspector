@@ -1,11 +1,12 @@
 ---
-status: accepted
-updated: 2026-12-30
+status: superseded
+updated: 2027-01-01
 ---
 
 # AI-0026: Signed Windows installer
 
 - **Type:** Change
+- **Superseded by:** [AI-0029](AI-0029-certum-signing.md)
 
 ## Summary
 
