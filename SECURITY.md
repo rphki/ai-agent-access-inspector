@@ -11,7 +11,7 @@ The project is in pre-release (`0.x`). Only the latest release receives security
 | latest `0.x` release | yes |
 | older releases | no |
 
-The macOS app is signed and notarized by Apple. The Windows installer and the Linux package are **not signed** yet. Verify downloads against `SHA256SUMS` from the same release (see [docs/release-process.md](docs/release-process.md)) and download only from this repository's releases page.
+The macOS app is signed and notarized by Apple, the Windows installer is signed. The Linux package is **not signed**. Verify downloads against `SHA256SUMS` from the same release (see [docs/release-process.md](docs/release-process.md)) and download only from this repository's releases page.
 
 ## Reporting a vulnerability
 

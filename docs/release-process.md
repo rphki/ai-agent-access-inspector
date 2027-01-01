@@ -17,7 +17,7 @@ The same three installers are also there under fixed names: `ai-agent-access-ins
 
 The application shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
 
-**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is not signed on GitHub. The maintainer signs it in the draft with a certificate from Certum, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh) and section 2. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen).
+**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is not signed on GitHub. The maintainer signs it in the draft with a certificate from Certum, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh) and section 2. The README explains what to do if SmartScreen warns anyway.
 
 Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All others, including `0.x`, are normal releases, because GitHub leaves pre-releases out of `releases/latest`.
 
@@ -66,4 +66,4 @@ The build jobs only read the repository. The CodeQL job may additionally upload 
 ## 5. If something goes wrong
 
 - **Checks or build fail:** fix on `main`, then start the workflow by hand with *Prepare a draft release* ticked. It replaces a draft that is already there. No tag exists yet.
-- **Release published with a problem:** do not replace artifacts of a published release; publish a new patch version instead.
+- **Release published with a problem:** do not replace artifacts of a published release; publish a new patch version instead. The only exception was the signature of 0.7.3, added afterwards with `scripts/sign-windows.sh --replace v0.7.3`. The program in it is the same.

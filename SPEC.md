@@ -171,7 +171,7 @@ Details and limits: [docs/privacy.md](docs/privacy.md).
 
 ## Distribution
 
-Each release contains installers for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). The macOS app is signed and notarized, the other files are not signed. In `0.x` versions, the JSON format and the scanner interface may still change incompatibly.
+Each release contains installers for macOS (Apple Silicon and Intel), Windows x64 and Linux x64, with checksums. Files and process: [docs/release-process.md](docs/release-process.md). The macOS app is signed and notarized, the Windows installer is signed, the Linux package is not. In `0.x` versions, the JSON format and the scanner interface may still change incompatibly.
 
 ## Known limitations
 

@@ -57,7 +57,7 @@ Until `1.0.0` the scanner interface and export format may change incompatibly.
 
 ### Before `1.0.0`
 
-- **Signing:** a Windows code signing certificate. The macOS app is already signed and notarized. Certificates only as GitHub secrets, never private keys in the repository.
+- **Signing:** done. The macOS app is signed and notarized, the Windows installer is signed. Never private keys in the repository.
 - **Manual platform tests:** macOS on Apple Silicon, Windows 11, Ubuntu LTS; paths with spaces, umlauts and Unicode, very long paths, network drives or mounted volumes.
 
 ### Ideas

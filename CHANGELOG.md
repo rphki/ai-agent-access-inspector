@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The Windows installer is signed, also that of 0.7.3 afterwards
+
 ### Removed
 
 - The command line tool `ai-agent-access-inspector`. Version 0.7.3 is the last one with it. Reports are still available in the application with *Export …*

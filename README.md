@@ -11,7 +11,7 @@ It currently supports three agents: **Claude Code**, **ChatGPT / Codex** and **M
 
 ![Access tree with the details of a folder](docs/images/overview.png)
 
-> **Status:** pre-release (`0.x`). The macOS app is signed and notarized, the Windows installer is not signed yet, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
+> **Status:** pre-release (`0.x`). The macOS app is signed and notarized, the Windows installer is signed, see [Installation](#installation). The GUI is available in English and German ([German detail view](docs/images/detail-de.png)).
 
 ## An overview, not a guarantee
 
@@ -79,7 +79,7 @@ On Windows: `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare wi
 **The first start:**
 
 - **macOS:** open the `.dmg` and drag the app to *Applications*. It is signed and notarized by Apple; on the first start macOS only asks whether you want to open an app from the internet.
-- **Windows:** the installer is not signed yet, so SmartScreen shows "Windows protected your PC". Click *More info → Run anyway*.
+- **Windows:** run the installer. It is signed by "Open Source Developer Raphael Kirchner". At first, "Windows protected your PC" (SmartScreen) may still appear, until enough people have downloaded the app. Click *More info → Run anyway*.
 - **Linux:** install the package with `sudo apt install ./ai-agent-access-inspector-gui-*-linux-amd64.deb`. It needs WebKitGTK 4.1 (included in current Ubuntu and Debian releases). On other distributions, build it yourself.
 
 ## Usage
@@ -101,7 +101,7 @@ Start the application. It scans immediately; *Scan again* repeats the scan after
 - ChatGPT / Codex: command-line flags (`--sandbox`, `--add-dir`, `--profile`), cloud-managed requirements and a mode changed for a single chat are not visible; plugins such as computer use are only hinted at; the app's state file is undocumented and read heuristically. Only the local agent is covered, not ChatGPT's connectors or uploads. Details: [ChatGPT/Codex scanner, known limitations](docs/codex-scanner.md#11-known-limitations).
 - Mistral Vibe: command-line options, environment variables, cloud settings of an organisation and custom agents are not evaluated. Details: [Mistral Vibe scanner, known limitations](docs/mistral-vibe-scanner.md#11-known-limitations).
 - Redaction of secrets is a heuristic, and anonymisation covers the home directory and user directories only; read an export before you share it ([privacy](docs/privacy.md)).
-- The Windows installer is not signed (see above). The application has been tested mainly on macOS and Windows.
+- Windows may still warn about the installer although it is signed (see above). The application has been tested mainly on macOS and Windows.
 
 ## Development
 
