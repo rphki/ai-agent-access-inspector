@@ -17,7 +17,7 @@ The same three installers are also there under fixed names: `ai-agent-access-ins
 
 The application shows the third-party licenses in its About window. The build stops if a license is not approved, see [third-party/README.md](../third-party/README.md), which also explains why there is no AppImage and no MSI.
 
-**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is signed in the same way with Microsoft Artifact Signing, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh); without its secrets it carries no signature. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen).
+**Signing:** the macOS app is signed with an Apple Developer ID and notarized if the repository has the Apple credentials as secrets. [`scripts/sign-macos.sh`](../scripts/sign-macos.sh) lists them, runs the build and then checks the app inside the DMG. Without the secrets, the run shows a warning and the app is only signed ad hoc (`bundle.macOS.signingIdentity: "-"` in `src-tauri/tauri.conf.json`), which lets it run on Apple Silicon but does not satisfy Gatekeeper. With some of them missing, the build fails. The Windows installer is not signed on GitHub. The maintainer signs it in the draft with a certificate from Certum, see [`scripts/sign-windows.sh`](../scripts/sign-windows.sh) and section 2. The README explains how users open the unsigned Windows installer (*Run anyway* in SmartScreen).
 
 Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All others, including `0.x`, are normal releases, because GitHub leaves pre-releases out of `releases/latest`.
 
@@ -34,8 +34,9 @@ Versions with a suffix such as `1.0.0-beta.1` are published as pre-releases. All
    ```
 
    The release workflow does not stop on findings.
-6. Open the draft under *Releases*. Install at least the installer for your own system from there. If you replace a file, also replace its copy under the fixed name and `SHA256SUMS`.
-7. Click *Publish release*. This creates the tag.
+6. On the Mac, run `scripts/sign-windows.sh` and enter the code from the app SimplySign. It signs the Windows installer in the draft, replaces it under both names, renews `SHA256SUMS` and removes the word UNSIGNED from the title. To try the command without changing anything, give it a published version, for example `scripts/sign-windows.sh v0.7.3`.
+7. Open the draft under *Releases*. Install at least the installer for your own system from there. If you replace a file, also replace its copy under the fixed name and `SHA256SUMS`.
+8. Click *Publish release*. Never do this while the draft is called UNSIGNED. This creates the tag.
 
 The workflow
 
@@ -43,7 +44,7 @@ The workflow
 2. runs the full checks of `ci.yml` on macOS, Linux and Windows (format, Clippy, tests, frontend, audits); if one fails, nothing is built,
 3. builds the installers on all three systems,
 4. copies the installers to their fixed names and creates `SHA256SUMS`,
-5. creates the draft release with all files, the checksums and the changelog section as notes. The run summary links to it.
+5. creates the draft release with all files, the checksums and the changelog section as notes. It is called UNSIGNED until the Windows installer is signed. The run summary links to it.
 
 Started by hand (*Actions → Release → Run workflow*, or `gh workflow run release.yml`), the workflow only checks and builds; the files are attached to the run. With *Prepare a draft release* ticked, it also creates the draft, for example after a failure.
 
@@ -56,11 +57,11 @@ sha256sum -c SHA256SUMS --ignore-missing        # Linux
 
 On Windows: `Get-FileHash <file> -Algorithm SHA256` and compare with `SHA256SUMS`.
 
-The checksums prove that a download matches what the workflow built, not who built it; that is what the signature of the macOS app adds.
+The checksums prove that a download matches the release, not who built it; that is what the signatures add.
 
 ## 4. Permissions
 
-The build jobs only read the repository. The CodeQL job may additionally upload its results (`security-events: write`). Only the final draft job has `contents: write`, and only when a release is prepared. It uses the workflow's own `GITHUB_TOKEN`. The only other secrets are the credentials for signing, which only the steps that build the macOS app and the Windows installer receive. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Drafts can only be published by people with write access to the repository.
+The build jobs only read the repository. The CodeQL job may additionally upload its results (`security-events: write`). Only the final draft job has `contents: write`, and only when a release is prepared. It uses the workflow's own `GITHUB_TOKEN`. The only other secrets are the Apple credentials for signing, which only the step that builds the macOS app receives. There are none for Windows, because the maintainer signs on the Mac. No third-party release action is used: the GUI is built with the project's own `@tauri-apps/cli` from `pnpm-lock.yaml`, and the release is created with `gh`. Drafts can only be published by people with write access to the repository.
 
 ## 5. If something goes wrong
 
